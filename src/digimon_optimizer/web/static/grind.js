@@ -5,6 +5,8 @@
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const KEY = "grind-settings";
   let games = [];
+  let selected = null; // lugar escolhido para o campo "EXP por batalha" do otimizador
+  let last = null;
 
   function save() {
     localStorage.setItem(KEY, JSON.stringify({
@@ -32,7 +34,20 @@
     save();
   }
 
+  // Preenche o "EXP por batalha" do otimizador com a média do lugar (já com o setup) e liga o modo batalhas.
+  function useSpot(name) {
+    const a = last && last.areas.find((x) => x.name === name);
+    if (!a) return;
+    selected = name;
+    $("exp_per_battle").value = a.avg_exp_setup;
+    const radio = document.querySelector("input[name=mode][value=battles]");
+    if (!radio.checked) { radio.checked = true; radio.dispatchEvent(new Event("change")); }
+    document.querySelectorAll(".spot").forEach((li) => li.classList.toggle("selected", li.dataset.name === name));
+    $("grind-used").textContent = `EXP por batalha do otimizador = ${fmt(a.avg_exp_setup)} (média de ${a.name}${last.multiplier > 1 ? `, ×${last.multiplier}` : ""}).`;
+  }
+
   function render(d) {
+    last = d;
     const boosted = d.multiplier > 1;
     const unit = boosted ? `EXP por inimigo com o seu setup (×${d.multiplier})` : "EXP base por inimigo";
     let h = `<p class="mult muted">${unit}. Some os inimigos da batalha para ter o total.</p>`;
@@ -49,8 +64,11 @@
       h += `<h3>Dicas para este ponto</h3><ul class="tips">` + d.tips.map((t) =>
         `<li>${esc(t.text)} <a class="src" href="${esc(t.url)}" target="_blank" rel="noopener">${esc(t.source)}</a></li>`).join("") + `</ul>`;
     }
+    h += `<p id="grind-used" class="used" aria-live="polite"></p>`;
     h += `<p class="src muted">EXP por inimigo e capítulos: <a href="${esc(d.source.url)}" target="_blank" rel="noopener">${esc(d.source.name)}</a>. Valores aproximados; o capítulo é quando o guia entra na área.</p>`;
     $("grind-out").innerHTML = h;
+    if (selected && d.areas.some((a) => a.name === selected)) useSpot(selected);
+    else selected = null;
   }
 
   function spot(a, top, boosted) {
@@ -61,9 +79,10 @@
       `<span class="badge">desde o cap. ${a.chapter}</span>`,
     ].join(" ");
     const rare = a.rare.map((e) => `${esc(e.name)} (${fmt(boosted ? e.exp_setup : e.exp)})`).join(", ");
-    return `<li class="spot${top ? " top" : ""}">
+    return `<li class="spot${top ? " top" : ""}" data-name="${esc(a.name)}">
       <div class="spot-head"><b>${esc(a.name)}</b> ${badges}
-        <span class="spot-exp">média <strong>${fmt(avg)}</strong> · máx. ${fmt(max)}</span></div>
+        <span class="spot-exp">média <strong>${fmt(avg)}</strong> · máx. ${fmt(max)}</span>
+        <button type="button" class="use" data-use="${esc(a.name)}">Usar no otimizador</button></div>
       ${rare ? `<p class="rare">Raro: ${rare}</p>` : ""}
       ${a.note ? `<p>${esc(a.note)}</p>` : ""}
       <details><summary>Inimigos (${a.enemies.length})</summary><ul class="enemies">${a.enemies.map((e) =>
@@ -82,6 +101,10 @@
     if (s.usb !== undefined) $("grind-usb").value = s.usb;
     $("grind-game").addEventListener("change", () => { fillChapters($("grind-chapter").value); run(); });
     ["grind-chapter", "grind-pn", "grind-usb"].forEach((id) => $(id).addEventListener("change", run));
+    $("grind-out").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-use]");
+      if (b) useSpot(b.dataset.use);
+    });
     $("grind-form").addEventListener("submit", (e) => { e.preventDefault(); run(); });
     run();
   }

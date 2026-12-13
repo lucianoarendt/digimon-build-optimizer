@@ -88,3 +88,7 @@ select { width: 100%; margin-top: 4px; padding: 8px 10px; border: 1px solid var(
 .tips li { margin-bottom: 6px; }
 .src { font-size: 12px; }
 a { color: var(--accent); }
+.spot .use { margin: 0; padding: 4px 10px; font-size: 13px; }
+.spot.selected { background: var(--bg); border-color: var(--start); border-width: 2px; }
+.used { color: var(--start); font-weight: 600; font-size: 14px; }
+.used:empty { display: none; }
