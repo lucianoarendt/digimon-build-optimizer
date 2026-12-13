@@ -26,6 +26,9 @@ def load() -> GameData:
             evolves_to=tuple(s["evolves_to"]),
             evolves_from=tuple(s["evolves_from"]),
             skills=s["skills"],
+            base_stats=tuple(s["base_stats"]),
+            growth_type=s["growth_type"],
+            signature_skills=s["signature_skills"],
         )
         for sid, s in raw["species"].items()
     }
@@ -36,4 +39,11 @@ def load() -> GameData:
         exp_curves=raw["exp_curves"],
         skills=raw["skills"],
         species=species,
+        growth=raw["growth"],
     )
+
+
+def make_rules():
+    from digimon_optimizer.games.cyber_sleuth_ce.rules import CyberSleuthRules
+
+    return CyberSleuthRules(load())

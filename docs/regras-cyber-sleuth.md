@@ -26,9 +26,38 @@
 Saltos de mais de um estágio têm constantes próprias (ex.: Champion→Mega 4 + L/10, volta 9 + L/5;
 Rookie→Mega 6 + L/10, volta 12 + L/5). ABI máximo: 200.
 
-## A confirmar antes do passo 2
+## Nível e nível máximo (confirmado pelo Luciano + guia de nível máximo)
 
-- [ ] O nível volta para 1 ao digievoluir **e** ao devolver?
-- [ ] Como o nível máximo cresce (ex.: Lilithmon tem máximo base 60, mas outras megas ensinam skills no nível 80)?
-- [ ] Há limite de skills herdáveis por Digimon?
-- [ ] Stats (HP, INT, SPD...) entram como restrição ou assumimos que treino/farm resolve?
+- O nível volta para 1 ao digievoluir **e** ao devolver. Por isso cada passo do caminho é
+  "upar a espécie atual até o nível L" (custo = EXP da curva da espécie até L) e trocar.
+- Nível máximo base por estágio: Baby 5, In-Training 9, Rookie 15, Champion 25, Ultimate 40, Mega 60, Ultra 80
+  (vem de `max_level` de cada espécie).
+- O bônus de nível máximo acumula a cada troca (`extra`), e o máximo efetivo é `min(99, base + extra)`:
+  - digievoluir: `extra += floor(L/5) + GenUp[estágio atual]`, GenUp = 3, 6, 9, 12, 15, 18 (Baby..Mega)
+  - devolver: `extra += floor((L+X)/10) + GenDown[estágio atual]`, GenDown = 0, 1, 1, 2, 2, 3 (In-Training..Ultra),
+    X = 5 se o estágio atual é In-Training, Champion ou Mega
+- ABI não mexe no nível máximo.
+
+## Stats
+
+- Stats ganhos só upando: `floor((base + crescimento * (L - 1)) / 100)` (HP vezes 10), conferido contra a
+  tabela de stats no nível 99 de todas as 343 espécies. Personalidade (+5%) e equipamentos são ignorados.
+- Se a espécie atual não atinge um requisito de stat nem no nível máximo, o otimizador digievolui no nível
+  exigido e mostra quanto falta treinar no DigiFarm. Pontos de treino disponíveis: `ABI/2 + 50`
+  (HP custa 1 ponto a cada 10). Se não couber, a evolução é descartada.
+
+## Skills
+
+- Até 20 skills aprendidas (contando 1 ou 2 signatures) e até 6 equipadas (contando signatures).
+  O otimizador avisa quando o alvo não consegue equipar todas as skills pedidas.
+- Skills que não foram pedidas podem ser esquecidas, então não limitam o caminho.
+
+## CAM
+
+- O limite vale para os requisitos de CAM das **digievoluções** do caminho. Devolver não exige CAM.
+- Se não existe caminho com o limite pedido, o limite sobe para o menor valor de CAM que torna o alvo possível.
+
+## Ainda não modelado
+
+- Evoluções com requisito especial (item, quest, DNA, Mode Change): desligadas por padrão (`--allow-special`).
+- Miracle Meat e outras comidas de ABI: o otimizador só conta ABI de digievolução/devolução.

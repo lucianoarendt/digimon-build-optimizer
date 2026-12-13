@@ -13,8 +13,9 @@ Exemplo de pergunta que o otimizador responde:
 
 1. **Base de dados** (feito): espécies, estágios, evoluções, requisitos (nível, stats, ABI, CAM),
    skills herdáveis por nível e curvas de EXP, em `src/digimon_optimizer/games/cyber_sleuth_ce/data/`.
-2. **A\* em Python (CLI)**: estado = (Digimon, nível, ABI, skills aprendidas); custo = EXP total;
-   limite de CAM que sobe só quando obrigatório.
+2. **A\* em Python (CLI)** (feito): estado = (Digimon, ABI, bônus de nível máximo, skills aprendidas);
+   custo = EXP total; limite de CAM que sobe só quando obrigatório. Heurística = custo exato do problema
+   relaxado (sem ABI e sem nível máximo), calculado com Dijkstra reverso.
 3. **Serviço web**: API (FastAPI) + página para escolher alvo, ABI, skills, CAM e Digimon inicial.
 
 ## Estrutura
@@ -22,6 +23,9 @@ Exemplo de pergunta que o otimizador responde:
 ```
 src/digimon_optimizer/
   core/models.py               # modelo comum (Species, GameData), sem nada específico de jogo
+  core/rules.py                # interface GameRules que cada jogo implementa
+  core/search.py               # A*
+  cli.py
   games/__init__.py            # registro de jogos: load_game("cyber_sleuth_ce")
   games/cyber_sleuth_ce/       # dados e regras do Cyber Sleuth CE
 scripts/build_cyber_sleuth_ce_data.py   # regenera o JSON a partir das fontes
@@ -29,15 +33,24 @@ docs/regras-cyber-sleuth.md             # mecânicas usadas e o que ainda falta 
 tests/
 ```
 
-Para adicionar um jogo: crie `games/<jogo>/` com uma função `load()` que devolve `GameData`
-e registre em `games/__init__.py`.
+Para adicionar um jogo: crie `games/<jogo>/` com `load()` (devolve `GameData`) e `make_rules()`
+(implementa `GameRules`) e registre em `games/__init__.py`.
 
 ## Rodando
 
 ```
 pip install -e .[dev]
 pytest
+
+python -m digimon_optimizer.cli --target Lilithmon --abi 200 --cam 100 \
+    --skill "Acceleration Boost" --skill "Mental Charge" --skill "Safety Guard" --skill "Spirit Drain"
 ```
+
+Opções: `--start Agumon --start-abi 10` (Digimon inicial; padrão é o Baby mais próximo),
+`--allow-special` (aceita evoluções com item/quest/DNA), `--json`.
+
+Resultado do exemplo acima: [examples/lilithmon-200-abi.txt](examples/lilithmon-200-abi.txt)
+(521.511 EXP; a busca leva uns 4 minutos, otimizar isso é o próximo passo).
 
 ## Fontes dos dados
 

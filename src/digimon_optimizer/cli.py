@@ -1,0 +1,114 @@
+"""Linha de comando do otimizador.
+
+Exemplo:
+  python -m digimon_optimizer.cli --target Lilithmon --abi 200 --cam 100 \\
+      --skill "Acceleration Boost" --skill "Mental Charge" --skill "Safety Guard" --skill "Spirit Drain"
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import time
+from dataclasses import asdict
+
+from digimon_optimizer.core.search import Query, Result, Step, optimize
+from digimon_optimizer.games import GAMES, load_rules
+
+ACTIONS = {"evolve": "digievolui para", "devolve": "devolve para", "finish": "pronto"}
+STAT_NAMES = {"hp": "HP", "sp": "SP", "atk": "ATK", "def": "DEF", "int": "INT", "spd": "SPD"}
+
+
+def fmt(n: int) -> str:
+    return f"{n:,}".replace(",", ".")
+
+
+def _key(s: Step):
+    return (s.species, s.level, s.action, s.to)
+
+
+def format_result(res: Result, data) -> str:
+    name = lambda sid: data.species[sid].name  # noqa: E731
+    lines = [f"EXP total: {fmt(res.total_exp)}"]
+    if res.cam_used:
+        lines.append(f"Maior CAM exigido no caminho: {res.cam_used}")
+    for w in res.warnings:
+        lines.append(f"Aviso: {w}")
+    lines.append("")
+    steps, i, n = res.steps, 0, 1
+    while i < len(steps):
+        # ciclos de 2 passos repetidos (ex.: farm de ABI entre Baby e In-Training)
+        j = i
+        while j + 3 < len(steps) and _key(steps[j]) == _key(steps[j + 2]) and _key(steps[j + 1]) == _key(steps[j + 3]):
+            j += 2
+        if j > i:
+            a, b = steps[i], steps[i + 1]
+            reps = (j - i) // 2 + 1
+            exp = (a.exp + b.exp) * reps
+            lines.append(f"{n:>2}. Repita {reps}x: {name(a.species)} até nível {a.level}, {ACTIONS[a.action]} "
+                         f"{name(a.to)}; {name(b.species)} até nível {b.level}, {ACTIONS[b.action]} {name(b.to)} "
+                         f"({fmt(exp)} EXP no total). ABI fica {steps[j + 1].abi_after}.")
+            i = j + 2
+        else:
+            s = steps[i]
+            txt = f"{n:>2}. {name(s.species)} até nível {s.level} ({fmt(s.exp)} EXP)"
+            if s.learned:
+                txt += f", aprende {', '.join(data.skills[k] for k in s.learned)}"
+            if s.action == "finish":
+                txt += ". Pronto!"
+            else:
+                txt += f", {ACTIONS[s.action]} {name(s.to)}. ABI {s.abi_after}, nível máx. {s.max_level_after}"
+                if s.cam_required:
+                    txt += f", CAM {s.cam_required}"
+            if s.training:
+                pts = ", ".join(f"{STAT_NAMES[k]} +{v}" for k, v in s.training.items())
+                txt += f". Precisa de treino no DigiFarm: {pts}"
+            lines.append(txt)
+            i += 1
+        n += 1
+    return "\n".join(lines)
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description="Otimizador de builds de Digimon (A*, custo em EXP)")
+    ap.add_argument("--game", default="cyber_sleuth_ce", choices=list(GAMES))
+    ap.add_argument("--target", required=True, help="Digimon alvo, ex.: Lilithmon")
+    ap.add_argument("--abi", type=int, default=0, help="ABI desejado no final")
+    ap.add_argument("--skill", action="append", default=[], help="skill herdável desejada (repita)")
+    ap.add_argument("--cam", type=int, default=100, help="CAM máximo aceito nas digievoluções")
+    ap.add_argument("--start", action="append", default=[], help="Digimon inicial (padrão: Baby mais próximo)")
+    ap.add_argument("--start-abi", type=int, default=0)
+    ap.add_argument("--allow-special", action="store_true", help="aceita evoluções com item/quest/DNA")
+    ap.add_argument("--json", action="store_true")
+    a = ap.parse_args(argv)
+
+    rules = load_rules(a.game)
+    d = rules.data
+    try:
+        q = Query(
+            target=d.by_name(a.target).id,
+            target_abi=a.abi,
+            skills=tuple(d.skill_id(s) for s in a.skill),
+            cam_max=a.cam,
+            start=tuple(d.by_name(s).id for s in a.start),
+            start_abi=a.start_abi,
+            allow_special=a.allow_special,
+        )
+        t = time.time()
+        res = optimize(rules, q)
+    except (KeyError, ValueError) as e:
+        print(f"Erro: {e.args[0]}", file=sys.stderr)
+        return 2
+    if res is None:
+        print("Nenhum caminho encontrado.", file=sys.stderr)
+        return 1
+    if a.json:
+        print(json.dumps(asdict(res), ensure_ascii=False, indent=1))
+    else:
+        print(format_result(res, d))
+        print(f"\n({time.time() - t:.1f}s, {fmt(res.expansions)} estados expandidos)")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

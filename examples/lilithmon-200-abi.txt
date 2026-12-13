@@ -1,0 +1,29 @@
+EXP total: 521.511
+Maior CAM exigido no caminho: 10
+
+ 1. Repita 32x: Poyomon até nível 3, digievolui para Bukamon; Bukamon até nível 1, devolve para Poyomon (1.408 EXP no total). ABI fica 32.
+ 2. Poyomon até nível 5 (164 EXP), digievolui para Tokomon. ABI 33, nível máx. 99
+ 3. Tokomon até nível 7 (400 EXP), digievolui para Patamon. ABI 34, nível máx. 99, CAM 10
+ 4. Patamon até nível 13 (2.182 EXP), aprende Mental Charge, digievolui para Unimon. ABI 36, nível máx. 99, CAM 10
+ 5. Unimon até nível 26 (19.675 EXP), digievolui para HippoGryphonmon. ABI 40, nível máx. 99
+ 6. HippoGryphonmon até nível 55 (175.608 EXP), digievolui para Varodurumon. ABI 48, nível máx. 99
+ 7. Varodurumon até nível 35 (53.631 EXP), aprende Safety Guard, devolve para Garudamon. ABI 60, nível máx. 99
+ 8. Garudamon até nível 1 (0 EXP), devolve para Angemon. ABI 64, nível máx. 99
+ 9. Angemon até nível 1 (0 EXP), devolve para Kudamon. ABI 67, nível máx. 99
+10. Kudamon até nível 1 (0 EXP), devolve para Wanyamon. ABI 69, nível máx. 99
+11. Wanyamon até nível 1 (0 EXP), devolve para Botamon. ABI 70, nível máx. 99
+12. Repita 102x: Botamon até nível 3, digievolui para Koromon; Koromon até nível 1, devolve para Botamon (4.488 EXP no total). ABI fica 172.
+13. Botamon até nível 3 (44 EXP), digievolui para Koromon. ABI 172, nível máx. 99
+14. Koromon até nível 7 (400 EXP), digievolui para Guilmon. ABI 173, nível máx. 99
+15. Guilmon até nível 14 (2.686 EXP), digievolui para Tyrannomon. ABI 175, nível máx. 99
+16. Tyrannomon até nível 10 (1.323 EXP), aprende Acceleration Boost, devolve para Agumon (Blk). ABI 180, nível máx. 99
+17. Agumon (Blk) até nível 1 (0 EXP), devolve para Tsumemon. ABI 182, nível máx. 99
+18. Tsumemon até nível 1 (0 EXP), devolve para Kuramon. ABI 183, nível máx. 99
+19. Kuramon até nível 5 (164 EXP), digievolui para Pagumon. ABI 184, nível máx. 99
+20. Pagumon até nível 7 (400 EXP), digievolui para Impmon. ABI 185, nível máx. 99
+21. Impmon até nível 13 (2.182 EXP), digievolui para Bakemon. ABI 187, nível máx. 99
+22. Bakemon até nível 30 (29.783 EXP), digievolui para LadyDevimon. ABI 192, nível máx. 99
+23. LadyDevimon até nível 60 (226.973 EXP), aprende Spirit Drain, digievolui para Lilithmon. ABI 200, nível máx. 99. Precisa de treino no DigiFarm: SP +24, INT +79
+24. Lilithmon até nível 1 (0 EXP). Pronto!
+
+(262.1s, 442.934 estados expandidos)

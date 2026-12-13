@@ -36,7 +36,7 @@ def build(pathfinder: Path, stats: Path) -> dict:
     st = json.loads(stats.read_text(encoding="utf-8"))
     names = pf["digimonNames"]["English"]
     move_names = pf["moveNames"]["English"]
-    curve_of = {s["id"]: s["curve"] for s in st["species"]}
+    vb = {s["id"]: s for s in st["species"]}
 
     species: dict[str, dict] = {}
     skipped = []
@@ -51,7 +51,11 @@ def build(pathfinder: Path, stats: Path) -> dict:
             "name": names[sid],
             "stage": STAGES[base["level"]],
             "max_level": int(base["maxLevel"]),
-            "exp_curve": str(curve_of[int(sid)]),
+            "exp_curve": str(vb[int(sid)]["curve"]),
+            # stats do jogo em centésimos (HP: exibido = armazenado * 10), ordem HP SP ATK DEF INT SPD
+            "base_stats": vb[int(sid)]["base"],
+            "growth_type": str(vb[int(sid)]["growthType"]),
+            "signature_skills": len(raw["moveDetails"].get("signature", {})),
             "memory": int(base["memoryUse"]),
             "attribute": base["attribute"],
             "type": base["type"],
@@ -74,7 +78,9 @@ def build(pathfinder: Path, stats: Path) -> dict:
         "game": "cyber_sleuth_ce",
         "title": "Digimon Story Cyber Sleuth: Complete Edition",
         "stages": list(STAGES.values()),
-        "exp_curves": st["expCurves"],  # EXP total para atingir os níveis 1..99
+        "exp_curves": st["expCurves"],
+        # ganho de stats por nível (centésimos), ordem HP SP ATK DEF INT SPD
+        "growth": st["growth"],  # EXP total para atingir os níveis 1..99
         "skills": {m: move_names[m] for m in sorted(used, key=int)},
         "species": species,
         "_skipped": skipped,

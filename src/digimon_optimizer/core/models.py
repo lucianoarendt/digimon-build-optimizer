@@ -21,6 +21,9 @@ class Species:
     evolves_to: tuple[str, ...]
     evolves_from: tuple[str, ...]
     skills: dict[str, int] = field(default_factory=dict)  # skill id -> nível em que aprende
+    base_stats: tuple[int, ...] = ()  # formato do jogo (ver regras do jogo)
+    growth_type: str = ""
+    signature_skills: int = 1
 
     @property
     def cam_required(self) -> int:
@@ -35,6 +38,7 @@ class GameData:
     exp_curves: dict[str, list[int]]  # EXP acumulada para atingir os níveis 1..N
     skills: dict[str, str]  # id -> nome
     species: dict[str, Species]
+    growth: dict[str, list[int]] = field(default_factory=dict)
 
     def stage_index(self, stage: str) -> int:
         return self.stages.index(stage)

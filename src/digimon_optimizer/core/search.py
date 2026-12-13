@@ -1,0 +1,480 @@
+"""A* sobre o grafo de digievoluções, com custo = EXP total gasta.
+
+Estado: (espécie, ABI, bônus de nível máximo acumulado, skills-alvo já aprendidas).
+Toda troca de espécie volta o Digimon para o nível 1, então cada passo é:
+"upar a espécie atual até o nível L" (custa a EXP da curva da espécie) e depois
+digievoluir ou devolver. Independe de jogo: as mecânicas vêm de GameRules.
+"""
+from __future__ import annotations
+
+import heapq
+import itertools
+from dataclasses import dataclass, field
+
+from digimon_optimizer.core.models import Species
+from digimon_optimizer.core.rules import STATS, GameRules
+
+
+@dataclass
+class Query:
+    target: str  # id da espécie alvo
+    target_abi: int = 0
+    skills: tuple[str, ...] = ()  # ids das skills desejadas
+    cam_max: int = 100  # CAM máximo aceito nas digievoluções
+    start: tuple[str, ...] = ()  # ids das espécies iniciais (vazio = todos os Baby)
+    start_abi: int = 0
+    allow_special: bool = False  # aceita evoluções com item/quest/DNA
+    max_expansions: int = 2_000_000
+
+
+@dataclass
+class Step:
+    species: str
+    level: int  # nível a atingir antes de trocar
+    exp: int
+    learned: list[str]
+    action: str  # "evolve", "devolve" ou "finish"
+    to: str | None
+    abi_after: int
+    max_level_after: int | None
+    cam_required: int = 0
+    training: dict[str, int] = field(default_factory=dict)  # stat -> déficit que precisa de treino
+
+
+@dataclass
+class Result:
+    total_exp: int
+    steps: list[Step]
+    cam_used: int  # maior CAM exigido no caminho
+    cam_limit: int  # limite efetivo (sobe se o pedido for impossível)
+    expansions: int
+    warnings: list[str] = field(default_factory=list)
+
+
+class _Search:
+    def __init__(self, rules: GameRules, q: Query, cam_limit: int):
+        self.r = rules
+        self.d = rules.data
+        self.q = q
+        self.cam_limit = cam_limit
+        self.target = self.d.species[q.target]
+        self.skill_bit = {s: 1 << i for i, s in enumerate(q.skills)}
+        self.full = (1 << len(q.skills)) - 1
+        # menor EXP possível para aprender cada skill (para a heurística)
+        self.skill_floor = {}
+        for s in q.skills:
+            costs = [self.d.exp_to_level(sp, lv) for sp in self.d.species.values()
+                     if (lv := sp.skills.get(s)) and self._reachable_species(sp)]
+            self.skill_floor[s] = min(costs) if costs else None
+        self.dist = self._distances_to_target()
+        self._build_cover()
+        self.relaxed = None  # calculado em run(), depois do _prepare
+        # ABI acima do maior valor que ainda pode ser exigido não muda nada: corta o estado aí
+        self.abi_ceiling = max([q.target_abi] + [sp.requirements.get("abi", 0) for sp in self.d.species.values()])
+
+    def _distances_to_target(self) -> dict[str, int]:
+        """Dijkstra reverso: EXP mínima de cada espécie até a alvo, ignorando ABI, CAM e nível máximo."""
+        dist = {self.target.id: 0}
+        heap = [(0, self.target.id)]
+        while heap:
+            c, t = heapq.heappop(heap)
+            if c > dist.get(t, 1 << 60):
+                continue
+            tgt = self.d.species[t]
+            # chegar em t digievoluindo de p: precisa upar p até o nível exigido
+            for p in tgt.evolves_from:
+                lvl = max(1, tgt.requirements.get("level", 1))
+                nc = c + self.d.exp_to_level(self.d.species[p], lvl)
+                if nc < dist.get(p, 1 << 60):
+                    dist[p] = nc
+                    heapq.heappush(heap, (nc, p))
+            # chegar em t devolvendo de n: dá para fazer no nível 1, custo 0
+            for n in tgt.evolves_to:
+                if c < dist.get(n, 1 << 60):
+                    dist[n] = c
+                    heapq.heappush(heap, (c, n))
+        return dist
+
+    def _build_cover(self):
+        """Heurística admissível: menor EXP para cobrir o que falta (skills + entrar na alvo).
+
+        Cada item precisa ser conseguido upando alguma espécie até certo nível. Para cada
+        subconjunto de itens, cover[subconjunto] é o custo mínimo de um conjunto de "grinds"
+        (espécie, nível) que cobre todos. Como toda troca volta ao nível 1, grinds são
+        independentes e somam: o valor nunca passa do custo real.
+        """
+        n = len(self.q.skills)
+        self.enter_bit = 0 if self.target.evolves_to else 1 << n
+        nbits = n + (1 if self.enter_bit else 0)
+        # para cada espécie, o que ela cobre e a que nível
+        offers = []
+        for sp in self.d.species.values():
+            if sp.id not in self.dist:
+                continue
+            items = []  # (nível, bit)
+            for sk, bit in self.skill_bit.items():
+                if sk in sp.skills:
+                    items.append((sp.skills[sk], bit))
+            if self.enter_bit and sp.id in self.target.evolves_from:
+                items.append((max(1, self.target.requirements.get("level", 1)), self.enter_bit))
+            if not items:
+                continue
+            curve = self.d.exp_curves[sp.exp_curve]
+            # cada nível candidato cobre todos os itens até ele
+            for L, _ in items:
+                m = 0
+                for L2, b in items:
+                    if L2 <= L:
+                        m |= b
+                offers.append((m, curve[L - 1]))
+        INF = 1 << 60
+        size = 1 << nbits
+        cover = [INF] * size
+        cover[0] = 0
+        for m in range(1, size):
+            low = m & -m  # o item de menor índice precisa ser coberto por alguma oferta
+            best = INF
+            for om, c in offers:
+                if om & low:
+                    rest = cover[m & ~om]
+                    if rest + c < best:
+                        best = rest + c
+            cover[m] = best
+        self.cover = cover
+
+        # Segundo limite: cada item, sozinho, custa no mínimo entrar numa espécie que o dá + upar lá.
+        entry = self._entry_costs()
+        self.item_floor = {}
+        for sk, bit in self.skill_bit.items():
+            vals = [entry[sp.id] + self.d.exp_to_level(sp, sp.skills[sk])
+                    for sp in self.d.species.values() if sk in sp.skills and sp.id in entry and sp.id in self.dist]
+            self.item_floor[bit] = min(vals) if vals else INF
+        if self.enter_bit:
+            self.item_floor[self.enter_bit] = entry.get(self.target.id, INF)
+
+    def _relaxed_costs(self) -> dict[tuple[str, int], int]:
+        """Heurística principal: custo exato do problema relaxado (sem ABI e sem nível máximo).
+
+        Estado (espécie, skills aprendidas). Dijkstra de trás para frente a partir do objetivo.
+        Como o problema real só tem restrições a mais, o valor nunca passa do custo real.
+        """
+        d, full = self.d, self.full
+        INF = 1 << 60
+        subsets = {}
+
+        def subs(m):  # todos os submasks de m
+            r = subsets.get(m)
+            if r is None:
+                r, x = [], m
+                while True:
+                    r.append(x)
+                    if x == 0:
+                        break
+                    x = (x - 1) & m
+                subsets[m] = r
+            return r
+
+        # níveis relevantes por espécie: 1, níveis de skills-alvo e níveis exigidos pelas evoluções
+        rel_levels = {}
+        for sid, sp in d.species.items():
+            lv = {1} | {sp.skills[k] for k in self.skill_bit if k in sp.skills}
+            rel_levels[sid] = sorted(lv)
+        dist: dict[tuple[str, int], int] = {}
+        heap = []
+        tgt = self.target
+        curve = self.exp[tgt.id]
+        for m in range(full + 1):
+            best = INF
+            for L in [1] + rel_levels[tgt.id]:
+                if m | self.mask_at[tgt.id][L] == full:
+                    best = min(best, curve[L - 1])
+            if best < INF:
+                dist[(tgt.id, m)] = best
+                heap.append((best, tgt.id, m))
+        heapq.heapify(heap)
+        while heap:
+            c, t, m2 = heapq.heappop(heap)
+            if c > dist.get((t, m2), INF):
+                continue
+            ts = d.species[t]
+            # quem chega em t: quem digievolui para t (ts.evolves_from) ou quem devolve para t (ts.evolves_to)
+            for sid, evo in [(p, True) for p in ts.evolves_from] + [(n, False) for n in ts.evolves_to]:
+                if evo:
+                    edge = next((e for e in self.evo_edges[sid] if e[0].id == t), None)
+                    if edge is None:
+                        continue
+                    lmin = edge[1]
+                else:
+                    lmin = 1
+                curve = self.exp[sid]
+                levels = sorted({lmin} | {L for L in rel_levels[sid] if L > lmin})
+                mask_at = self.mask_at[sid]
+                for m in subs(m2):
+                    for L in levels:
+                        if m | mask_at[L] == m2:
+                            nc = c + curve[L - 1]
+                            if nc < dist.get((sid, m), INF):
+                                dist[(sid, m)] = nc
+                                heapq.heappush(heap, (nc, sid, m))
+                            break  # níveis crescentes: o primeiro que serve é o mais barato
+        return dist
+
+    def _entry_costs(self) -> dict[str, int]:
+        """EXP mínima para um Digimon (começando do nível 1 numa espécie inicial) estar na espécie X."""
+        d = self.d
+        starts = self.q.start or [s.id for s in d.species.values() if s.stage == d.stages[0]]
+        cost = {s: 0 for s in starts}
+        heap = [(0, s) for s in starts]
+        while heap:
+            c, sid = heapq.heappop(heap)
+            if c > cost.get(sid, 1 << 60):
+                continue
+            sp = d.species[sid]
+            for t in sp.evolves_to:
+                tgt = d.species[t]
+                nc = c + d.exp_to_level(sp, max(1, tgt.requirements.get("level", 1)))
+                if nc < cost.get(t, 1 << 60):
+                    cost[t] = nc
+                    heapq.heappush(heap, (nc, t))
+            for t in sp.evolves_from:
+                if c < cost.get(t, 1 << 60):
+                    cost[t] = c
+                    heapq.heappush(heap, (c, t))
+        return cost
+
+    def _reachable_species(self, sp: Species) -> bool:
+        return bool(sp.evolves_to or sp.evolves_from)
+
+    def h(self, sid: str, mask: int) -> int:
+        best = 0
+        for s, bit in self.skill_bit.items():
+            if not mask & bit and self.skill_floor[s] is not None:
+                best = max(best, self.skill_floor[s])
+        return max(best, self.dist.get(sid, 1 << 60))
+
+    def learned_mask(self, sp: Species, level: int) -> int:
+        m = 0
+        for s, bit in self.skill_bit.items():
+            lv = sp.skills.get(s)
+            if lv is not None and lv <= level:
+                m |= bit
+        return m
+
+    def evolution_level(self, sp: Species, tgt: Species, cap: int):
+        """Menor nível em que sp pode digievoluir para tgt só upando.
+
+        Retorna (nível, treino) onde treino é {} ou o déficit de stats que precisa de DigiFarm.
+        None se impossível.
+        """
+        req = tgt.requirements
+        lvl = max(1, req.get("level", 1))
+        if lvl > cap:
+            return None
+        for L in range(lvl, cap + 1):
+            st = self.r.stats_at(sp, L)
+            if all(st[s] >= req.get(s, 0) for s in STATS):
+                return L, {}
+        # nem no nível máximo dá: digievolui no nível exigido e completa com treino no DigiFarm
+        st = self.r.stats_at(sp, lvl)
+        return lvl, {s: req[s] - st[s] for s in STATS if req.get(s, 0) > st[s]}
+
+    def _prepare(self):
+        """Pré-calcula, por espécie, tudo que não depende do estado."""
+        d, q = self.d, self.q
+        self.exp = {sid: d.exp_curves[sp.exp_curve] for sid, sp in d.species.items()}
+        self.mask_at = {}
+        for sid, sp in d.species.items():
+            arr = [0] * (self.r.level_cap + 1)
+            for L in range(1, self.r.level_cap + 1):
+                arr[L] = self.learned_mask(sp, L)
+            self.mask_at[sid] = arr
+        self.skill_levels = {sid: sorted(set(sp.skills.values())) for sid, sp in d.species.items()}
+        # arestas de evolução válidas: (destino, nível mínimo, precisa de treino?)
+        self.evo_edges = {}
+        for sid, sp in d.species.items():
+            edges = []
+            for t in sp.evolves_to:
+                tgt = d.species[t]
+                if tgt.cam_required > self.cam_limit:
+                    continue
+                if tgt.special_requirement and not q.allow_special:
+                    continue
+                ev = self.evolution_level(sp, tgt, self.r.level_cap)
+                if ev is None:
+                    continue
+                cost = sum(self.r.training_cost(k, v) for k, v in ev[1].items())
+                edges.append((tgt, ev[0], cost, tgt.requirements.get("abi", 0)))
+            self.evo_edges[sid] = edges
+
+    def run(self) -> Result | None:
+        q, r, d = self.q, self.r, self.d
+        self._prepare()
+        starts = q.start or tuple(s.id for s in d.species.values() if s.stage == d.stages[0])
+        counter = itertools.count()
+        heap = []
+        pareto: dict[tuple[str, int], list[tuple[int, int, int]]] = {}
+        parents = {}
+        h_cache = {}
+        INF = 1 << 60
+
+        target_id = self.target.id
+        cover = self.cover
+        relaxed = self.relaxed = self._relaxed_costs()
+        enter_bit = self.enter_bit
+
+        def h(sid, mask):
+            if sid == "__goal__":
+                return 0
+            key = (sid, mask)
+            v = h_cache.get(key)
+            if v is None:
+                need = self.full & ~mask
+                if sid != target_id:
+                    need |= enter_bit
+                v = max(cover[need], relaxed.get(key, INF))
+                m = need
+                while m:
+                    low = m & -m
+                    f = self.item_floor[low]
+                    if f > v:
+                        v = f
+                    m &= m - 1
+                h_cache[key] = v
+            return v
+
+        def push(g, sid, abi, extra, mask, parent, move):
+            hv = h(sid, mask)
+            if hv >= INF:
+                return  # não chega no objetivo daqui
+            key = (sid, mask)
+            lst = pareto.get(key)
+            if lst:
+                for a, e, c in lst:
+                    if a >= abi and e >= extra and c <= g:
+                        return
+                lst = [t for t in lst if not (abi >= t[0] and extra >= t[1] and g <= t[2])]
+            else:
+                lst = []
+            lst.append((abi, extra, g))
+            pareto[key] = lst
+            node = next(counter)
+            parents[node] = (parent, move)
+            heapq.heappush(heap, (g + hv, -g, node, sid, abi, extra, mask))
+
+        for s0 in starts:
+            push(0, s0, q.start_abi, 0, 0, None, None)
+
+        target_id = self.target.id
+        expansions = 0
+        while heap:
+            f, ng, node, sid, abi, extra, mask = heapq.heappop(heap)
+            g = -ng
+            if sid == "__goal__":
+                return self._build(g, node, parents, expansions)
+            if (abi, extra, g) not in pareto.get((sid, mask), ()):
+                continue  # dominado depois de entrar na fila
+            expansions += 1
+            if expansions > q.max_expansions:
+                return None
+            sp = d.species[sid]
+            cap = r.max_level(sp, extra)
+            exp = self.exp[sid]
+            mask_at = self.mask_at[sid]
+            levels = {1, cap}
+            levels.update(range(5, cap + 1, 5))
+            levels.update(L for L in self.skill_levels[sid] if L <= cap)
+            levels = sorted(levels)
+
+            if sid == target_id and abi >= q.target_abi:
+                for L in levels:
+                    if mask | mask_at[L] == self.full:
+                        push(g + exp[L - 1], "__goal__", abi, 0, self.full, node, (sid, L, None, "finish"))
+                        break
+
+            for tgt, L0, train, abi_req in self.evo_edges[sid]:
+                if abi_req > abi or L0 > cap:
+                    continue
+                if train and train > r.training_points(abi):
+                    continue
+                for L in levels:
+                    if L < L0:
+                        continue
+                    gain = r.abi_gain(sp, tgt, L, True)
+                    na = min(r.abi_cap, self.abi_ceiling, abi + gain)
+                    ne = min(r.max_extra, extra + r.extra_max_level_gain(sp, tgt, L, True))
+                    push(g + exp[L - 1], tgt.id, na, ne, mask | mask_at[L], node, (sid, L, tgt.id, "evolve"))
+                if L0 not in levels:
+                    L = L0
+                    gain = r.abi_gain(sp, tgt, L, True)
+                    na = min(r.abi_cap, self.abi_ceiling, abi + gain)
+                    ne = min(r.max_extra, extra + r.extra_max_level_gain(sp, tgt, L, True))
+                    push(g + exp[L - 1], tgt.id, na, ne, mask | mask_at[L], node, (sid, L, tgt.id, "evolve"))
+
+            for t in sp.evolves_from:
+                tgt = d.species[t]
+                for L in levels:
+                    gain = r.abi_gain(sp, tgt, L, False)
+                    na = min(r.abi_cap, self.abi_ceiling, abi + gain)
+                    ne = min(r.max_extra, extra + r.extra_max_level_gain(sp, tgt, L, False))
+                    push(g + exp[L - 1], t, na, ne, mask | mask_at[L], node, (sid, L, t, "devolve"))
+        return None
+
+    def _training(self, sp: Species, tgt: Species, level: int) -> dict[str, int]:
+        st = self.r.stats_at(sp, level)
+        return {s: tgt.requirements[s] - st[s] for s in STATS if tgt.requirements.get(s, 0) > st[s]}
+
+    def _new_skills(self, old: int, new: int) -> list[str]:
+        return [s for s, bit in self.skill_bit.items() if new & bit and not old & bit]
+
+    def _build(self, g, node, parents, expansions) -> Result:
+        moves = []
+        while node is not None:
+            parent, move = parents[node]
+            if move:
+                moves.append(move)
+            node = parent
+        moves.reverse()
+        r, d = self.r, self.d
+        steps = []
+        abi, extra, mask = self.q.start_abi, 0, 0
+        for sid, L, t, action in moves:
+            sp = d.species[sid]
+            new_mask = mask | self.mask_at[sid][L]
+            learned = self._new_skills(mask, new_mask)
+            mask = new_mask
+            exp = d.exp_to_level(sp, L)
+            if action == "finish":
+                steps.append(Step(sid, L, exp, learned, action, None, abi, r.max_level(sp, extra)))
+                continue
+            tgt = d.species[t]
+            evo = action == "evolve"
+            abi = min(r.abi_cap, self.abi_ceiling, abi + r.abi_gain(sp, tgt, L, evo))
+            extra = min(r.max_extra, extra + r.extra_max_level_gain(sp, tgt, L, evo))
+            training = self._training(sp, tgt, L) if evo else {}
+            steps.append(Step(sid, L, exp, learned, action, t, abi, r.max_level(tgt, extra),
+                              tgt.cam_required if evo else 0, training))
+        cam_used = max((s.cam_required for s in steps), default=0)
+        return Result(g, steps, cam_used, self.cam_limit, expansions)
+
+
+def optimize(rules: GameRules, q: Query) -> Result | None:
+    """Roda o A*. Se for impossível com q.cam_max, sobe o limite para o menor CAM obrigatório."""
+    warnings = []
+    tgt = rules.data.species[q.target]
+    for s in q.skills:
+        if not any(s in sp.skills for sp in rules.data.species.values()):
+            raise ValueError(f"Nenhum Digimon ensina a skill {rules.data.skills.get(s, s)}")
+    if len(q.skills) + tgt.signature_skills > rules.max_learned_skills:
+        raise ValueError(f"Mais de {rules.max_learned_skills} skills, contando as signatures")
+    if len(q.skills) + tgt.signature_skills > rules.max_equipped_skills:
+        warnings.append(f"{tgt.name} não consegue equipar todas: limite de {rules.max_equipped_skills} "
+                        f"skills contando {tgt.signature_skills} signature(s)")
+    cams = sorted({sp.cam_required for sp in rules.data.species.values()} | {q.cam_max})
+    for limit in [c for c in cams if c >= q.cam_max]:
+        res = _Search(rules, q, limit).run()
+        if res:
+            if limit > q.cam_max:
+                warnings.append(f"Impossível com CAM até {q.cam_max}; o limite subiu para {limit}, o mínimo obrigatório")
+            res.warnings = warnings + res.warnings
+            return res
+    return None
