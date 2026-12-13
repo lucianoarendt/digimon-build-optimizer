@@ -14,7 +14,9 @@ from pathlib import Path
 from digimon_optimizer.core.search import Result, _Search
 
 ROOT = Path(__file__).resolve().parents[3]
-BATTLE_WEIGHT = 10_000_000  # 1 batalha pesa mais que qualquer diferença de EXP
+# Modo batalhas: minimiza batalhas, depois trocas de espécie, depois EXP (ordem lexicográfica).
+BATTLE_WEIGHT = 10**12  # 1 batalha pesa mais que qualquer número de trocas
+TRADE_WEIGHT = 10**7  # 1 troca pesa mais que qualquer diferença de EXP
 
 
 def find_binary() -> str | None:
@@ -65,7 +67,7 @@ def build_problem(search: _Search) -> tuple[dict, list[str]]:
         "abi_max": search.abi_ceiling,
         "max_extra": r.max_extra,
         "level_cap": cap,
-        "step_cost": q.step_cost,
+        "step_cost": q.step_cost + (TRADE_WEIGHT if q.exp_per_battle else 0),
         "weight": q.weight,
         "starts": [[index[s], min(q.start_abi, search.abi_ceiling)] for s in starts],
         "training_points": [r.training_points(a) for a in range(search.abi_ceiling + 1)],
