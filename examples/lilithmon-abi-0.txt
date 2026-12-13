@@ -1,0 +1,26 @@
+EXP total: 525.575 em 37 trocas de espécie
+Maior CAM exigido no caminho: 10
+
+ 1. Botamon até nível 5 (164 EXP), digievolui para Koromon. ABI 1, nível máx. 13
+ 2. Repita 9x: Koromon até nível 6, digievolui para Dracomon; Dracomon até nível 5, devolve para Koromon (3.861 EXP no total). ABI fica 37.
+ 3. Koromon até nível 7 (400 EXP), digievolui para Guilmon. ABI 38, nível máx. 98
+ 4. Guilmon até nível 15 (3.262 EXP), digievolui para Tyrannomon. ABI 41, nível máx. 99
+ 5. Tyrannomon até nível 10 (1.323 EXP), aprende Acceleration Boost, devolve para Agumon. ABI 46, nível máx. 99
+ 6. Agumon até nível 12 (1.745 EXP), digievolui para Sukamon. ABI 48, nível máx. 99
+ 7. Sukamon até nível 5 (164 EXP), devolve para Elecmon. ABI 52, nível máx. 99
+ 8. Elecmon até nível 12 (1.745 EXP), digievolui para Geremon. ABI 54, nível máx. 99
+ 9. Geremon até nível 5 (164 EXP), devolve para Armadillomon. ABI 58, nível máx. 99
+10. Armadillomon até nível 5 (164 EXP), devolve para Nyaromon. ABI 61, nível máx. 99
+11. Nyaromon até nível 10 (1.053 EXP), digievolui para Terriermon. ABI 63, nível máx. 99, CAM 10
+12. Terriermon até nível 13 (2.182 EXP), digievolui para Unimon. ABI 65, nível máx. 99, CAM 10
+13. Unimon até nível 26 (19.675 EXP), digievolui para HippoGryphonmon. ABI 69, nível máx. 99
+14. HippoGryphonmon até nível 55 (175.608 EXP), digievolui para Varodurumon. ABI 77, nível máx. 99
+15. Varodurumon até nível 35 (53.631 EXP), aprende Safety Guard, devolve para Garudamon. ABI 89, nível máx. 99
+16. Garudamon até nível 5 (208 EXP), devolve para Aquilamon. ABI 94, nível máx. 99
+17. Aquilamon até nível 5 (208 EXP), devolve para Biyomon. ABI 98, nível máx. 99
+18. Biyomon até nível 15 (3.262 EXP), aprende Mental Charge, digievolui para Kyubimon. ABI 101, nível máx. 99
+19. Kyubimon até nível 30 (29.783 EXP), digievolui para LadyDevimon. ABI 106, nível máx. 99
+20. LadyDevimon até nível 60 (226.973 EXP), aprende Spirit Drain, digievolui para Lilithmon. ABI 114, nível máx. 99. Precisa de treino no DigiFarm: SP +24, INT +79
+21. Lilithmon até nível 1 (0 EXP). Pronto!
+
+(7.9s, 38 estados expandidos)

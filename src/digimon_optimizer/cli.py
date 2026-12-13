@@ -30,6 +30,8 @@ def _key(s: Step):
 def format_result(res: Result, data) -> str:
     name = lambda sid: data.species[sid].name  # noqa: E731
     lines = [f"EXP total: {fmt(res.total_exp)} em {res.transformations} trocas de espécie"]
+    if res.battles is not None:
+        lines.append(f"Batalhas estimadas: {res.battles}")
     if res.cam_used:
         lines.append(f"Maior CAM exigido no caminho: {res.cam_used}")
     for w in res.warnings:
@@ -52,6 +54,8 @@ def format_result(res: Result, data) -> str:
         else:
             s = steps[i]
             txt = f"{n:>2}. {name(s.species)} até nível {s.level} ({fmt(s.exp)} EXP)"
+            if s.level == 1:
+                txt = f"{n:>2}. {name(s.species)} no nível 1"
             if s.learned:
                 txt += f", aprende {', '.join(data.skills[k] for k in s.learned)}"
             if s.action == "finish":
@@ -80,8 +84,10 @@ def main(argv=None) -> int:
     ap.add_argument("--start-abi", type=int, default=0)
     ap.add_argument("--step-cost", type=int, default=1000,
                     help="custo extra em EXP por troca de espécie, para evitar centenas de trocas (0 = só EXP)")
-    ap.add_argument("--weight", type=float, default=1.5,
+    ap.add_argument("--weight", type=float, default=1.0,
                     help="1.0 = ótimo garantido; 1.1 = até 10%% acima do ótimo, bem mais rápido")
+    ap.add_argument("--exp-per-battle", type=int, default=0,
+                    help="late game: minimiza batalhas, cada uma dando essa EXP (ex.: 45000 em Kowloon Lv. 5)")
     ap.add_argument("--allow-special", action="store_true", help="aceita evoluções com item/quest/DNA")
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args(argv)
@@ -99,6 +105,7 @@ def main(argv=None) -> int:
             allow_special=a.allow_special,
             step_cost=a.step_cost,
             weight=a.weight,
+            exp_per_battle=a.exp_per_battle,
         )
         t = time.time()
         res = optimize(rules, q)

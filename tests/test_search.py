@@ -32,3 +32,31 @@ def test_start_species_and_abi_goal():
     assert res is not None
     assert res.steps[0].species == D.by_name("Agumon").id
     assert res.steps[-1].abi_after >= 20
+
+
+def test_rust_matches_python():
+    import pytest
+
+    from digimon_optimizer.core.fast import find_binary
+
+    if not find_binary():
+        pytest.skip("binário Rust não compilado")
+    for target, skills, abi, step in [
+        ("Greymon", ["Acceleration Boost"], 30, 1000),
+        ("Garudamon", ["Spirit Drain", "Mental Charge"], 40, 0),
+    ]:
+        q = Query(target=D.by_name(target).id, skills=tuple(D.skill_id(s) for s in skills),
+                  target_abi=abi, step_cost=step)
+        assert optimize(R, q, engine="python").total_cost == optimize(R, q, engine="rust").total_cost
+
+
+def test_battles_mode():
+    import pytest
+
+    from digimon_optimizer.core.fast import find_binary
+
+    if not find_binary():
+        pytest.skip("binário Rust não compilado")
+    q = Query(target=D.by_name("Greymon").id, skills=(D.skill_id("Acceleration Boost"),), exp_per_battle=5000)
+    res = optimize(R, q, engine="rust")
+    assert res.battles == sum(-(-s.exp // 5000) for s in res.steps)

@@ -30,6 +30,9 @@ class Query:
     # A* ponderado: f = g + weight * h. 1.0 = ótimo garantido; 1.1 = no máximo 10% acima do ótimo,
     # bem mais rápido.
     weight: float = 1.0
+    # Se > 0, minimiza o número de batalhas (cada uma dá essa EXP) e só depois a EXP.
+    # Modela o late game: upar o máximo que uma batalha dá e já trocar. Só no motor Rust.
+    exp_per_battle: int = 0
     max_expansions: int = 5_000_000
 
 
@@ -57,6 +60,8 @@ class Result:
     warnings: list[str] = field(default_factory=list)
     transformations: int = 0  # número de digievoluções + devoluções
     total_cost: int = 0  # EXP + step_cost * trocas (o que o A* minimiza)
+    timing_ms: dict = field(default_factory=dict)
+    battles: int | None = None  # batalhas estimadas, quando exp_per_battle > 0
 
 
 class _Search:
@@ -476,6 +481,10 @@ class _Search:
                 moves.append(move)
             node = parent
         moves.reverse()
+        return self.build_result(moves, g, expansions)
+
+    def build_result(self, moves, g, expansions) -> Result:
+        """Monta os passos a partir de (espécie, nível, destino, ação)."""
         r, d = self.r, self.d
         steps = []
         abi, extra, mask = self.q.start_abi, 0, 0
@@ -501,7 +510,7 @@ class _Search:
                       transformations=trans, total_cost=g)
 
 
-def optimize(rules: GameRules, q: Query) -> Result | None:
+def optimize(rules: GameRules, q: Query, engine: str = "auto") -> Result | None:
     """Roda o A*. Se for impossível com q.cam_max, sobe o limite para o menor CAM obrigatório."""
     warnings = []
     tgt = rules.data.species[q.target]
@@ -515,7 +524,21 @@ def optimize(rules: GameRules, q: Query) -> Result | None:
                         f"skills contando {tgt.signature_skills} signature(s)")
     cams = sorted({sp.cam_required for sp in rules.data.species.values()} | {q.cam_max})
     for limit in [c for c in cams if c >= q.cam_max]:
-        res = _Search(rules, q, limit).run()
+        search = _Search(rules, q, limit)
+        if engine in ("auto", "rust"):
+            from digimon_optimizer.core.fast import find_binary, run_rust
+
+            binary = find_binary()
+            if binary:
+                res = run_rust(search, binary)
+            elif engine == "rust":
+                raise RuntimeError("Binário dbo-search não encontrado: rode `cargo build --release` em search-rs/")
+            else:
+                res = search.run()
+        else:
+            if q.exp_per_battle:
+                raise ValueError("exp_per_battle só funciona no motor Rust")
+            res = search.run()
         if res:
             if limit > q.cam_max:
                 warnings.append(f"Impossível com CAM até {q.cam_max}; o limite subiu para {limit}, o mínimo obrigatório")

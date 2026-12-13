@@ -38,7 +38,11 @@ Para adicionar um jogo: crie `games/<jogo>/` com `load()` (devolve `GameData`) e
 
 ## Rodando
 
+O A* roda num núcleo em Rust (`search-rs/`), chamado pelo Python. Sem o binário, o Python usa a
+implementação própria (bem mais lenta).
+
 ```
+cargo build --release --manifest-path search-rs/Cargo.toml
 pip install -e .[dev]
 pytest
 
@@ -48,13 +52,29 @@ python -m digimon_optimizer.cli --target Lilithmon --abi 200 --cam 100 \
 
 Opções: `--start Agumon --start-abi 10` (Digimon inicial; padrão é o Baby mais próximo),
 `--step-cost 1000` (custo extra em EXP por troca de espécie, evita centenas de ciclos de farm de ABI;
-0 = só EXP), `--weight 1.5` (A* ponderado: 1.0 garante o ótimo, valores maiores são mais rápidos e
-ficam no máximo esse fator acima do ótimo), `--allow-special` (aceita evoluções com item/quest/DNA), `--json`.
+0 = só EXP), `--exp-per-battle 45000` (late game: minimiza o número de batalhas, cada uma dando essa EXP,
+e só depois a EXP), `--weight 1.0` (A* ponderado; 1.0 garante o ótimo), `--allow-special` (aceita
+evoluções com item/quest/DNA), `--json`.
 
-Exemplos:
-- [examples/lilithmon-200-abi.txt](examples/lilithmon-200-abi.txt): só EXP, ótimo exato (521.511 EXP, 134 ciclos Baby/In-Training, ~4 min).
-- [examples/lilithmon-200-abi-custo-por-troca.txt](examples/lilithmon-200-abi-custo-por-troca.txt): padrão atual
-  (custo por troca 1000, peso 1.5): 610.753 EXP em 75 trocas, ~1 min.
+Exemplos (Lilithmon com Acceleration Boost, Mental Charge, Safety Guard e Spirit Drain, todos ótimos exatos):
+
+| Exemplo | Modo | Resultado | Tempo |
+|---|---|---|---|
+| [lilithmon-200-abi.txt](examples/lilithmon-200-abi.txt) | ABI 200, só EXP | 521.511 EXP, 289 trocas | ~16s |
+| [lilithmon-200-abi-custo-por-troca.txt](examples/lilithmon-200-abi-custo-por-troca.txt) | ABI 200, 1000 por troca | 533.861 EXP, 81 trocas | ~20s |
+| [lilithmon-abi-0.txt](examples/lilithmon-abi-0.txt) | ABI 0, 1000 por troca | 525.575 EXP, 37 trocas | ~8s |
+| [lilithmon-abi-0-late-game.txt](examples/lilithmon-abi-0-late-game.txt) | ABI 0, 45.000 EXP por batalha | 23 batalhas, 19 trocas | ~6s |
+
+Para o late game: Kowloon Lv. 5 com 3 PlatinumNumemon equipados com Tactician USBs dá algo como
+30 a 60 mil EXP por luta ([guia](https://www.magicgameworld.com/digimon-story-cyber-sleuth-complete-edition-xp-farm-guide/)).
+
+## Como a busca funciona
+
+- Estado: (espécie, skills-alvo aprendidas, ABI, bônus de nível máximo). Custo: EXP + custo por troca
+  (ou batalhas). Estados dominados (mesmo lugar, menos ABI, menos nível máximo e custo maior) são descartados.
+- Heurística: custo exato do problema relaxado sem nível máximo, sobre (espécie, skills, ABI), por
+  Dijkstra reverso. É admissível e quase exata: o A* expande poucas dezenas de estados além do caminho.
+  O tempo vai quase todo nesse cálculo (6 a 20s na Lilithmon).
 
 ## Fontes dos dados
 
