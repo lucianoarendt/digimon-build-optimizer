@@ -30,6 +30,7 @@ src/digimon_optimizer/
   core/fast.py                 # ponte para o núcleo em Rust
   core/present.py              # passos agrupados e grafo do caminho
   cli.py
+  grinding/                    # "Onde upar": locais de grind por capítulo (CS e HM), separado do otimizador
   web/                         # FastAPI + página (static/)
 search-rs/                     # núcleo do A* em Rust
   games/__init__.py            # registro de jogos: load_game("cyber_sleuth_ce")
@@ -79,6 +80,11 @@ docker run -p 8000:8000 digimon-build-optimizer
 API: `GET /api/games`, `GET /api/{jogo}/species`, `GET /api/{jogo}/skills`,
 `POST /api/{jogo}/optimize` (documentação interativa em `/docs`).
 
+A página também tem a seção **Onde upar**: escolha Cyber Sleuth ou Hacker's Memory e o capítulo, e ela
+lista os lugares já liberados com mais EXP por inimigo (e o total com PlatinumNumemon e Tactician USBs),
+o que abre em breve e dicas do ponto do jogo. API: `GET /api/grinding` e
+`GET /api/grinding/{cyber_sleuth|hackers_memory}?chapter=8&platinum_numemon=3&tactician_usbs=9`.
+
 Exemplos (Lilithmon com Acceleration Boost, Mental Charge, Safety Guard e Spirit Drain, todos ótimos exatos):
 
 | Exemplo | Modo | Resultado | Tempo |
@@ -98,6 +104,9 @@ Exemplos (Lilithmon com Acceleration Boost, Mental Charge, Safety Guard e Spirit
   O tempo vai quase todo nesse cálculo (6 a 20s na Lilithmon).
 
 ## Fontes dos dados
+
+Locais de grind (EXP por inimigo e capítulo de cada área), citados em `grinding/data.py`: walkthroughs do
+GameFAQs de Draken70 (Cyber Sleuth), Jadebell e vreaper (Hacker's Memory).
 
 Tabelas extraídas dos arquivos do jogo pela comunidade:
 

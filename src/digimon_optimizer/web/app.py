@@ -8,7 +8,7 @@ import time
 from functools import lru_cache
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Query as Q
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -17,6 +17,7 @@ from digimon_optimizer.core.fast import find_binary
 from digimon_optimizer.core.present import group_steps, path_graph
 from digimon_optimizer.core.search import Query, optimize
 from digimon_optimizer.games import GAMES, load_rules
+from digimon_optimizer import grinding
 
 STATIC = Path(__file__).parent / "static"
 
@@ -51,6 +52,22 @@ def index():
 @app.get("/api/games")
 def games():
     return [{"id": g, "title": load_rules(g).data.title} for g in GAMES]
+
+
+@app.get("/api/grinding")
+def grinding_games():
+    return [{"id": k, "title": g["title"], "chapters": g["chapters"]} for k, g in grinding.GAMES.items()]
+
+
+@app.get("/api/grinding/{game}")
+def grinding_recommend(game: str, chapter: int = Q(ge=1, le=30), platinum_numemon: int = Q(0, ge=0, le=3),
+                       tactician_usbs: int = Q(0, ge=0, le=9), top: int = Q(5, ge=1, le=50)):
+    if game not in grinding.GAMES:
+        raise HTTPException(404, f"Jogo desconhecido: {game}")
+    try:
+        return grinding.recommend(game, chapter, platinum_numemon, tactician_usbs, top)
+    except ValueError as e:
+        raise HTTPException(400, str(e)) from None
 
 
 @app.get("/api/{game}/species")
