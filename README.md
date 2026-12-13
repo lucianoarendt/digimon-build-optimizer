@@ -16,7 +16,8 @@ Exemplo de pergunta que o otimizador responde:
 2. **A\* em Python (CLI)** (feito): estado = (Digimon, ABI, bônus de nível máximo, skills aprendidas);
    custo = EXP total; limite de CAM que sobe só quando obrigatório. Heurística = custo exato do problema
    relaxado (sem ABI e sem nível máximo), calculado com Dijkstra reverso.
-3. **Serviço web**: API (FastAPI) + página para escolher alvo, ABI, skills, CAM e Digimon inicial.
+3. **Serviço web** (feito): API (FastAPI) + página para escolher alvo, ABI, skills, CAM e Digimon inicial,
+   com o grafo do caminho (seta dupla nas idas e voltas) e o passo a passo.
 
 ## Estrutura
 
@@ -25,7 +26,11 @@ src/digimon_optimizer/
   core/models.py               # modelo comum (Species, GameData), sem nada específico de jogo
   core/rules.py                # interface GameRules que cada jogo implementa
   core/search.py               # A*
+  core/fast.py                 # ponte para o núcleo em Rust
+  core/present.py              # passos agrupados e grafo do caminho
   cli.py
+  web/                         # FastAPI + página (static/)
+search-rs/                     # núcleo do A* em Rust
   games/__init__.py            # registro de jogos: load_game("cyber_sleuth_ce")
   games/cyber_sleuth_ce/       # dados e regras do Cyber Sleuth CE
 scripts/build_cyber_sleuth_ce_data.py   # regenera o JSON a partir das fontes
@@ -56,6 +61,23 @@ Opções: `--start Agumon --start-abi 10` (Digimon inicial; padrão é o Baby ma
 e só depois a EXP), `--weight 1.0` (A* ponderado; 1.0 garante o ótimo), `--allow-special` (aceita
 evoluções com item/quest/DNA), `--json`.
 
+### Serviço web
+
+```
+pip install -e .[web]
+uvicorn digimon_optimizer.web.app:app --reload     # http://localhost:8000
+```
+
+Ou com Docker (compila o núcleo Rust junto):
+
+```
+docker build -t digimon-build-optimizer .
+docker run -p 8000:8000 digimon-build-optimizer
+```
+
+API: `GET /api/games`, `GET /api/{jogo}/species`, `GET /api/{jogo}/skills`,
+`POST /api/{jogo}/optimize` (documentação interativa em `/docs`).
+
 Exemplos (Lilithmon com Acceleration Boost, Mental Charge, Safety Guard e Spirit Drain, todos ótimos exatos):
 
 | Exemplo | Modo | Resultado | Tempo |
@@ -65,8 +87,6 @@ Exemplos (Lilithmon com Acceleration Boost, Mental Charge, Safety Guard e Spirit
 | [lilithmon-abi-0.txt](examples/lilithmon-abi-0.txt) | ABI 0, 1000 por troca | 525.575 EXP, 37 trocas | ~8s |
 | [lilithmon-abi-0-late-game.txt](examples/lilithmon-abi-0-late-game.txt) | ABI 0, 45.000 EXP por batalha | 23 batalhas, 19 trocas | ~6s |
 
-Para o late game: Kowloon Lv. 5 com 3 PlatinumNumemon equipados com Tactician USBs dá algo como
-30 a 60 mil EXP por luta ([guia](https://www.magicgameworld.com/digimon-story-cyber-sleuth-complete-edition-xp-farm-guide/)).
 
 ## Como a busca funciona
 

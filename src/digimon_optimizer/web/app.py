@@ -1,0 +1,115 @@
+"""API e página do otimizador.
+
+Rodar:  uvicorn digimon_optimizer.web.app:app --reload
+"""
+from __future__ import annotations
+
+import time
+from functools import lru_cache
+from pathlib import Path
+
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
+
+from digimon_optimizer.core.fast import find_binary
+from digimon_optimizer.core.present import group_steps, path_graph
+from digimon_optimizer.core.search import Query, optimize
+from digimon_optimizer.games import GAMES, load_rules
+
+STATIC = Path(__file__).parent / "static"
+
+app = FastAPI(title="Digimon Build Optimizer", version="0.1.0")
+app.mount("/static", StaticFiles(directory=STATIC), name="static")
+
+
+class OptimizeRequest(BaseModel):
+    target: str = Field(description="Digimon alvo, ex.: Lilithmon")
+    target_abi: int = Field(0, ge=0, le=200)
+    skills: list[str] = Field(default_factory=list, max_length=19)
+    cam_max: int = Field(100, ge=0, le=100)
+    start: list[str] = Field(default_factory=list, description="vazio = Baby mais próximo")
+    start_abi: int = Field(0, ge=0, le=200)
+    step_cost: int = Field(1000, ge=0, le=1_000_000)
+    exp_per_battle: int = Field(0, ge=0, le=10_000_000, description="0 = conta EXP; >0 = conta batalhas")
+    allow_special: bool = False
+
+
+def _rules(game: str):
+    if game not in GAMES:
+        raise HTTPException(404, f"Jogo desconhecido: {game}")
+    return load_rules(game)
+
+
+@app.get("/")
+def index():
+    return FileResponse(STATIC / "index.html")
+
+
+@app.get("/api/games")
+def games():
+    return [{"id": g, "title": load_rules(g).data.title} for g in GAMES]
+
+
+@app.get("/api/{game}/species")
+def species(game: str):
+    d = _rules(game).data
+    return [{"id": s.id, "name": s.name, "stage": s.stage} for s in sorted(d.species.values(), key=lambda s: s.name)
+            if s.evolves_to or s.evolves_from]
+
+
+@app.get("/api/{game}/skills")
+def skills(game: str):
+    d = _rules(game).data
+    return sorted(d.skills.values())
+
+
+@lru_cache(maxsize=256)
+def _cached(game: str, key: tuple):
+    rules = load_rules(game)
+    d = rules.data
+    (target, target_abi, skills, cam_max, start, start_abi, step_cost, exp_per_battle, allow_special) = key
+    q = Query(
+        target=d.by_name(target).id,
+        target_abi=target_abi,
+        skills=tuple(d.skill_id(s) for s in skills),
+        cam_max=cam_max,
+        start=tuple(d.by_name(s).id for s in start),
+        start_abi=start_abi,
+        step_cost=step_cost,
+        exp_per_battle=exp_per_battle,
+        allow_special=allow_special,
+    )
+    t = time.time()
+    engine = "rust" if (find_binary() or exp_per_battle) else "python"
+    res = optimize(rules, q, engine=engine)
+    if res is None:
+        return {"found": False}
+    return {
+        "found": True,
+        "total_exp": res.total_exp,
+        "battles": res.battles,
+        "transformations": res.transformations,
+        "cam_used": res.cam_used,
+        "cam_limit": res.cam_limit,
+        "warnings": res.warnings,
+        "expansions": res.expansions,
+        "seconds": round(time.time() - t, 2),
+        "steps": group_steps(res, d),
+        "graph": path_graph(res, d),
+    }
+
+
+@app.post("/api/{game}/optimize")
+def optimize_endpoint(game: str, req: OptimizeRequest):
+    _rules(game)
+    # ordem das skills não importa: normaliza para aproveitar o cache
+    key = (req.target, req.target_abi, tuple(sorted(set(req.skills))), req.cam_max, tuple(req.start),
+           req.start_abi, req.step_cost, req.exp_per_battle, req.allow_special)
+    try:
+        return _cached(game, key)
+    except KeyError as e:
+        raise HTTPException(400, e.args[0]) from None
+    except (ValueError, RuntimeError) as e:
+        raise HTTPException(400, str(e)) from None

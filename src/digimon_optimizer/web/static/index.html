@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Digimon Build Optimizer</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%232f6fed'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>Digimon Build Optimizer</h1>
+  <p class="sub">Cyber Sleuth Complete Edition · caminho de digievoluções com menos EXP (ou menos batalhas)</p>
+</header>
+
+<main>
+<form id="form" autocomplete="off">
+  <section class="card">
+    <h2>Objetivo</h2>
+    <label>Digimon alvo
+      <input id="target" list="species-list" required placeholder="ex.: Lilithmon">
+    </label>
+    <label>ABI mínimo no final
+      <input id="target_abi" type="number" min="0" max="200" value="0">
+    </label>
+    <label>Skills herdáveis
+      <div class="chips" id="skill-chips"></div>
+      <div class="row">
+        <input id="skill-input" list="skill-list" placeholder="ex.: Spirit Drain">
+        <button type="button" id="add-skill">Adicionar</button>
+      </div>
+    </label>
+  </section>
+
+  <section class="card">
+    <h2>Regras</h2>
+    <label>CAM máximo nas digievoluções
+      <input id="cam_max" type="number" min="0" max="100" value="100">
+      <small>Se não der com esse limite, ele sobe até o mínimo obrigatório.</small>
+    </label>
+    <fieldset>
+      <legend>O que minimizar</legend>
+      <label class="inline"><input type="radio" name="mode" value="exp" checked> EXP total</label>
+      <label class="inline"><input type="radio" name="mode" value="battles"> Batalhas (late game)</label>
+    </fieldset>
+    <label id="battle-wrap" hidden>EXP por batalha
+      <input id="exp_per_battle" type="number" min="1" value="45000">
+    </label>
+    <label>Custo extra por troca de espécie (em EXP)
+      <input id="step_cost" type="number" min="0" value="1000">
+      <small>Evita centenas de ciclos que economizam pouca EXP. 0 = só EXP.</small>
+    </label>
+  </section>
+
+  <section class="card">
+    <h2>Começo <span class="opt">(opcional)</span></h2>
+    <label>Digimon inicial
+      <input id="start" list="species-list" placeholder="vazio = Baby mais próximo">
+    </label>
+    <label>ABI atual
+      <input id="start_abi" type="number" min="0" max="200" value="0">
+    </label>
+    <label class="inline"><input type="checkbox" id="allow_special"> Aceitar evoluções com item, quest ou DNA</label>
+  </section>
+
+  <button type="submit" id="go" class="primary">Otimizar</button>
+</form>
+
+<section id="out" hidden>
+  <div id="status" class="card"></div>
+  <div id="result" hidden>
+    <div class="card summary" id="summary"></div>
+    <div class="card">
+      <h2>Caminho</h2>
+      <p class="legend">
+        <span class="sw start"></span> início
+        <span class="sw target"></span> alvo
+        <span class="arrow-key">⇄</span> ida e volta
+        <span class="muted">Colunas = estágio. Número na seta = quantas vezes a troca acontece (em ida e volta, quantas voltas).</span>
+      </p>
+      <div class="graph-wrap"><svg id="graph" role="img" aria-label="Grafo do caminho"></svg></div>
+    </div>
+    <div class="card">
+      <h2>Passo a passo</h2>
+      <ol id="steps"></ol>
+    </div>
+  </div>
+</section>
+</main>
+
+<datalist id="species-list"></datalist>
+<datalist id="skill-list"></datalist>
+<script src="/static/app.js"></script>
+</body>
+</html>

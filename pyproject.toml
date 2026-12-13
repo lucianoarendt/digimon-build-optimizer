@@ -10,13 +10,15 @@ requires-python = ">=3.11"
 dependencies = []
 
 [project.optional-dependencies]
-dev = ["pytest>=8"]
+web = ["fastapi>=0.110", "uvicorn>=0.29"]
+dev = ["pytest>=8", "fastapi>=0.110", "uvicorn>=0.29", "httpx>=0.27"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
 "digimon_optimizer.games.cyber_sleuth_ce" = ["data/*.json"]
+"digimon_optimizer.web" = ["static/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

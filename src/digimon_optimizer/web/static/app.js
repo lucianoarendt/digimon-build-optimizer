@@ -1,0 +1,232 @@
+const GAME = "cyber_sleuth_ce";
+const $ = (id) => document.getElementById(id);
+const fmt = (n) => n.toLocaleString("pt-BR");
+const STAGE_NAMES = { baby: "Baby", in_training: "In-Training", rookie: "Rookie", champion: "Champion",
+  ultimate: "Ultimate", mega: "Mega", ultra: "Ultra" };
+const STAT = { hp: "HP", sp: "SP", atk: "ATK", def: "DEF", int: "INT", spd: "SPD" };
+const skills = [];
+let speciesNames = new Set(), skillNames = new Set();
+
+async function loadLists() {
+  const [sp, sk] = await Promise.all([
+    fetch(`/api/${GAME}/species`).then((r) => r.json()),
+    fetch(`/api/${GAME}/skills`).then((r) => r.json()),
+  ]);
+  speciesNames = new Set(sp.map((s) => s.name));
+  skillNames = new Set(sk);
+  $("species-list").innerHTML = sp.map((s) => `<option value="${esc(s.name)}">${STAGE_NAMES[s.stage] || s.stage}</option>`).join("");
+  $("skill-list").innerHTML = sk.map((s) => `<option value="${esc(s)}">`).join("");
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+function renderChips() {
+  $("skill-chips").innerHTML = skills.map((s, i) =>
+    `<span class="chip">${esc(s)}<button type="button" aria-label="Remover ${esc(s)}" data-i="${i}">×</button></span>`).join("");
+}
+
+function addSkill() {
+  const v = $("skill-input").value.trim();
+  if (!v) return;
+  if (!skillNames.has(v)) { alertStatus(`Skill não encontrada: ${v}`); return; }
+  if (!skills.includes(v)) skills.push(v);
+  $("skill-input").value = "";
+  renderChips();
+}
+
+$("add-skill").addEventListener("click", addSkill);
+$("skill-input").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); addSkill(); } });
+$("skill-chips").addEventListener("click", (e) => {
+  const i = e.target.dataset.i;
+  if (i !== undefined) { skills.splice(+i, 1); renderChips(); }
+});
+document.querySelectorAll("input[name=mode]").forEach((r) => r.addEventListener("change", () => {
+  const battles = document.querySelector("input[name=mode]:checked").value === "battles";
+  $("battle-wrap").hidden = !battles;
+  if (battles && $("step_cost").value === "1000") $("step_cost").value = "0";
+  if (!battles && $("step_cost").value === "0") $("step_cost").value = "1000";
+}));
+
+function alertStatus(html) {
+  $("out").hidden = false;
+  $("result").hidden = true;
+  $("status").hidden = false;
+  $("status").innerHTML = html;
+}
+
+$("form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if ($("skill-input").value.trim()) addSkill();
+  const target = $("target").value.trim();
+  if (!speciesNames.has(target)) { alertStatus(`Digimon não encontrado: ${esc(target)}`); return; }
+  const start = $("start").value.trim();
+  const battles = document.querySelector("input[name=mode]:checked").value === "battles";
+  const body = {
+    target, skills,
+    target_abi: +$("target_abi").value || 0,
+    cam_max: +$("cam_max").value,
+    start: start ? [start] : [],
+    start_abi: +$("start_abi").value || 0,
+    step_cost: +$("step_cost").value || 0,
+    exp_per_battle: battles ? (+$("exp_per_battle").value || 0) : 0,
+    allow_special: $("allow_special").checked,
+  };
+  $("go").disabled = true;
+  alertStatus(`<span class="spinner"></span>Calculando… buscas grandes levam até uns 20 segundos.`);
+  try {
+    const r = await fetch(`/api/${GAME}/optimize`, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+    });
+    const data = await r.json();
+    if (!r.ok) { alertStatus(`Erro: ${esc(data.detail ?? r.statusText)}`); return; }
+    if (!data.found) { alertStatus("Nenhum caminho encontrado com essas regras."); return; }
+    render(data);
+  } catch (err) {
+    alertStatus(`Erro de conexão: ${esc(err.message)}`);
+  } finally {
+    $("go").disabled = false;
+  }
+});
+
+function render(d) {
+  $("status").hidden = true;
+  $("result").hidden = false;
+  const stats = [
+    d.battles != null ? [fmt(d.battles), "batalhas"] : null,
+    [fmt(d.total_exp), "EXP total"],
+    [fmt(d.transformations), "trocas de espécie"],
+    [d.cam_used, "maior CAM exigido"],
+    [`${d.seconds}s`, "tempo da busca"],
+  ].filter(Boolean);
+  $("summary").innerHTML = stats.map(([v, l]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("")
+    + d.warnings.map((w) => `<p class="warn">${esc(w)}</p>`).join("");
+  $("steps").innerHTML = d.steps.map(stepHtml).join("");
+  drawGraph(d.graph);
+}
+
+function stepText(s) {
+  let t = s.level === 1 ? `<b>${esc(s.species)}</b> no nível 1` : `<b>${esc(s.species)}</b> até nível ${s.level} (${fmt(s.exp)} EXP)`;
+  if (s.learned.length) t += `, <span class="learn">aprende ${s.learned.map(esc).join(", ")}</span>`;
+  if (s.action === "finish") return t + ". Pronto!";
+  t += `, ${s.action === "evolve" ? "digievolui" : "devolve"} para <b>${esc(s.to)}</b>`;
+  return t;
+}
+
+function stepHtml(s) {
+  if (s.kind === "loop") {
+    const [a, b] = s.steps;
+    return `<li class="loop">Repita <b>${s.repeat}x</b>: ${stepText(a)}; ${stepText(b)}. `
+      + `<span class="muted">${fmt(s.exp)} EXP no total, ABI fica ${s.abi_after}.</span></li>`;
+  }
+  let t = stepText(s);
+  if (s.action !== "finish") {
+    t += `. <span class="muted">ABI ${s.abi_after}, nível máx. ${s.max_level_after}${s.cam_required ? `, CAM ${s.cam_required}` : ""}</span>`;
+  }
+  const tr = Object.entries(s.training || {});
+  if (tr.length) t += `<br><span class="train">Treino no DigiFarm antes de digievoluir: ${tr.map(([k, v]) => `${STAT[k]} +${v}`).join(", ")}</span>`;
+  return `<li>${t}</li>`;
+}
+
+// ---------- grafo ----------
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs = {}, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+function drawGraph(g) {
+  const svg = $("graph");
+  svg.innerHTML = "";
+  const NW = 150, NH = 40, COLW = 240, ROWH = 74, PADX = 24, PADY = 44;
+  const cols = [...new Set(g.nodes.map((n) => n.stage_index))].sort((a, b) => a - b);
+  const colOf = Object.fromEntries(cols.map((c, i) => [c, i]));
+  const rowsUsed = {};
+  const pos = {};
+  for (const n of g.nodes) {
+    const c = colOf[n.stage_index];
+    const r = rowsUsed[c] = (rowsUsed[c] ?? -1) + 1;
+    pos[n.id] = { x: PADX + c * COLW, y: PADY + r * ROWH, c };
+  }
+  const maxRows = Math.max(...Object.values(rowsUsed)) + 1;
+  const W = PADX * 2 + (cols.length - 1) * COLW + NW;
+  const H = PADY + maxRows * ROWH + 10;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.setAttribute("width", W);
+  svg.setAttribute("height", H);
+
+  const defs = el("defs");
+  for (const [id, cls] of [["arr", "muted"], ["arr-both", "accent"]]) {
+    const m = el("marker", { id, viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: "auto-start-reverse" });
+    m.appendChild(el("path", { d: "M0,0 L10,5 L0,10 z", fill: `var(--${cls})` }));
+    defs.appendChild(m);
+  }
+  svg.appendChild(defs);
+
+  cols.forEach((c, i) => {
+    svg.appendChild(el("text", { x: PADX + i * COLW + NW / 2, y: 22, "text-anchor": "middle", class: "stage-label" },
+      STAGE_NAMES[g.stages[c]] || g.stages[c]));
+  });
+
+  // ponto na borda do retângulo, na direção de (dx, dy)
+  const border = (p, dx, dy) => {
+    const cx = p.x + NW / 2, cy = p.y + NH / 2;
+    const sx = dx === 0 ? Infinity : (NW / 2) / Math.abs(dx);
+    const sy = dy === 0 ? Infinity : (NH / 2) / Math.abs(dy);
+    const s = Math.min(sx, sy);
+    return [cx + dx * s, cy + dy * s];
+  };
+
+  for (const e of g.edges) {
+    const a = pos[e.a], b = pos[e.b];
+    const both = e.a_to_b > 0 && e.b_to_a > 0;
+    const ax = a.x + NW / 2, ay = a.y + NH / 2, bx = b.x + NW / 2, by = b.y + NH / 2;
+    const len = Math.hypot(bx - ax, by - ay) || 1;
+    const [dx, dy] = [(bx - ax) / len, (by - ay) / len];
+    const [x1, y1] = border(a, dx, dy);
+    const [x2, y2] = border(b, -dx, -dy);
+    // curva leve para não esconder arestas que passam por trás de outros nós
+    const bend = a.c === b.c ? 60 : 18;
+    const mx = (x1 + x2) / 2 - dy * bend, my = (y1 + y2) / 2 + dx * bend;
+    const attrs = { d: `M${x1},${y1} Q${mx},${my} ${x2},${y2}`, class: both ? "edge both" : "edge" };
+    const marker = both ? "url(#arr-both)" : "url(#arr)";
+    if (e.a_to_b) attrs["marker-end"] = marker;
+    if (e.b_to_a) attrs["marker-start"] = marker;
+    const path = el("path", attrs);
+    const title = el("title", {}, describeEdge(e, g));
+    path.appendChild(title);
+    svg.appendChild(path);
+    // ida e volta: conta as voltas completas; só ida: conta as vezes
+    const times = Math.max(e.a_to_b, e.b_to_a);
+    if (times > 1) {
+      const lx = 0.25 * x1 + 0.5 * mx + 0.25 * x2, ly = 0.25 * y1 + 0.5 * my + 0.25 * y2;
+      svg.appendChild(el("text", { x: lx, y: ly - 6, "text-anchor": "middle", class: "count" }, `×${times}`));
+    }
+  }
+
+  for (const n of g.nodes) {
+    const p = pos[n.id];
+    const gEl = el("g", { class: `node${n.start ? " start" : ""}${n.target ? " target" : ""}` });
+    gEl.appendChild(el("rect", { x: p.x, y: p.y, width: NW, height: NH, rx: 8, fill: `var(--stage${n.stage_index})` }));
+    gEl.appendChild(el("text", { x: p.x + NW / 2, y: p.y + (n.learned ? 17 : 25), "text-anchor": "middle", "font-weight": 600 }, n.name));
+    if (n.learned) {
+      gEl.appendChild(el("text", { x: p.x + NW / 2, y: p.y + 32, "text-anchor": "middle", class: "skill" }, "+ " + [...new Set(n.learned)].join(", ")));
+    }
+    gEl.appendChild(el("title", {}, n.name + (n.learned ? `\nAprende: ${[...new Set(n.learned)].join(", ")}` : "")));
+    svg.appendChild(gEl);
+  }
+}
+
+function describeEdge(e, g) {
+  const name = (id) => g.nodes.find((n) => n.id === id).name;
+  const parts = [];
+  if (e.a_to_b) parts.push(`${name(e.a)} → ${name(e.b)}: ${e.a_to_b}x`);
+  if (e.b_to_a) parts.push(`${name(e.b)} → ${name(e.a)}: ${e.b_to_a}x`);
+  return parts.join("\n");
+}
+
+loadLists();
+renderChips();
