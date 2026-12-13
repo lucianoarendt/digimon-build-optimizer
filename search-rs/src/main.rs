@@ -56,6 +56,9 @@ struct Problem {
     starts: Vec<(usize, usize)>,
     training_points: Vec<u32>,
     max_expansions: u64,
+    /// upar o alvo no final não custa nada (ele vai ao nível máximo de qualquer jeito)
+    #[serde(default)]
+    free_target: bool,
     /// Tamanho da faixa de ABI na heurística: 1 = exata (cara de calcular, quase não expande),
     /// 0 = ignora ABI (barata, expande mais). Valores no meio equilibram os dois.
     #[serde(default = "default_bucket")]
@@ -142,7 +145,7 @@ fn relaxed(p: &Problem, bw: usize) -> (Vec<u64>, usize) {
         let mut best = INF;
         for &l in &lv[t] {
             if (m as u32 | tsp.mask_at[l]) == p.full {
-                best = best.min(tsp.exp[l]);
+                best = best.min(if p.free_target { 0 } else { tsp.exp[l] });
                 break;
             }
         }
@@ -349,7 +352,8 @@ fn main() {
         if s == p.target && a >= p.target_abi {
             for &l in &lv {
                 if (m | sp.mask_at[l]) == p.full {
-                    push(&mut nodes, &mut best, &mut heap, g + sp.exp[l], goal, p.full, 0, 0,
+                    let fin = if p.free_target { 0 } else { sp.exp[l] };
+                    push(&mut nodes, &mut best, &mut heap, g + fin, goal, p.full, 0, 0,
                          Node { parent: id, species: s as u16, level: l as u8, to: 0, action: 3 });
                     break;
                 }

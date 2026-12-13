@@ -60,3 +60,14 @@ def test_battles_mode():
     q = Query(target=D.by_name("Greymon").id, skills=(D.skill_id("Acceleration Boost"),), exp_per_battle=5000)
     res = optimize(R, q, engine="rust")
     assert res.battles == sum(-(-s.exp // 5000) for s in res.steps)
+
+
+def test_free_target_leveling():
+    # MarineAngemon aprende Final Aura (65) e Safety Guard (80) upando: de graça por padrão
+    m = D.by_name("MarineAngemon")
+    sk = tuple(D.skill_id(s) for s in ["Final Aura", "Safety Guard"])
+    free = optimize(R, Query(target=m.id, skills=sk))
+    paid = optimize(R, Query(target=m.id, skills=sk, free_target_leveling=False))
+    assert free.steps[-1].exp == 0
+    assert free.total_exp < paid.total_exp
+    assert set(free.steps[-1].learned) == set(sk)

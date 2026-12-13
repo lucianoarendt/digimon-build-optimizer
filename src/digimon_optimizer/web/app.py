@@ -34,6 +34,7 @@ class OptimizeRequest(BaseModel):
     step_cost: int = Field(1000, ge=0, le=1_000_000)
     exp_per_battle: int = Field(0, ge=0, le=10_000_000, description="0 = conta EXP; >0 = conta batalhas")
     allow_special: bool = False
+    count_target_leveling: bool = Field(False, description="conta a EXP de upar o alvo no final")
 
 
 def _rules(game: str):
@@ -69,7 +70,8 @@ def skills(game: str):
 def _cached(game: str, key: tuple):
     rules = load_rules(game)
     d = rules.data
-    (target, target_abi, skills, cam_max, start, start_abi, step_cost, exp_per_battle, allow_special) = key
+    (target, target_abi, skills, cam_max, start, start_abi, step_cost, exp_per_battle, allow_special,
+     count_target) = key
     q = Query(
         target=d.by_name(target).id,
         target_abi=target_abi,
@@ -80,6 +82,7 @@ def _cached(game: str, key: tuple):
         step_cost=step_cost,
         exp_per_battle=exp_per_battle,
         allow_special=allow_special,
+        free_target_leveling=not count_target,
     )
     t = time.time()
     engine = "rust" if (find_binary() or exp_per_battle) else "python"
@@ -106,7 +109,7 @@ def optimize_endpoint(game: str, req: OptimizeRequest):
     _rules(game)
     # ordem das skills não importa: normaliza para aproveitar o cache
     key = (req.target, req.target_abi, tuple(sorted(set(req.skills))), req.cam_max, tuple(req.start),
-           req.start_abi, req.step_cost, req.exp_per_battle, req.allow_special)
+           req.start_abi, req.step_cost, req.exp_per_battle, req.allow_special, req.count_target_leveling)
     try:
         return _cached(game, key)
     except KeyError as e:

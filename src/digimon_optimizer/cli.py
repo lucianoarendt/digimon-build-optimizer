@@ -56,6 +56,8 @@ def format_result(res: Result, data) -> str:
             txt = f"{n:>2}. {name(s.species)} até nível {s.level} ({fmt(s.exp)} EXP)"
             if s.level == 1:
                 txt = f"{n:>2}. {name(s.species)} no nível 1"
+            elif s.action == "finish" and s.exp == 0:
+                txt = f"{n:>2}. {name(s.species)} upando normalmente até o nível {s.level} (EXP não contada)"
             if s.learned:
                 txt += f", aprende {', '.join(data.skills[k] for k in s.learned)}"
             if s.action == "finish":
@@ -88,6 +90,8 @@ def main(argv=None) -> int:
                     help="1.0 = ótimo garantido; 1.1 = até 10%% acima do ótimo, bem mais rápido")
     ap.add_argument("--exp-per-battle", type=int, default=0,
                     help="late game: minimiza batalhas, cada uma dando essa EXP (ex.: 45000 em Kowloon Lv. 5)")
+    ap.add_argument("--count-target-leveling", action="store_true",
+                    help="conta a EXP de upar o alvo no final (padrão: não conta, ele vai ao máximo de qualquer jeito)")
     ap.add_argument("--allow-special", action="store_true", help="aceita evoluções com item/quest/DNA")
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args(argv)
@@ -106,6 +110,7 @@ def main(argv=None) -> int:
             step_cost=a.step_cost,
             weight=a.weight,
             exp_per_battle=a.exp_per_battle,
+            free_target_leveling=not a.count_target_leveling,
         )
         t = time.time()
         res = optimize(rules, q)

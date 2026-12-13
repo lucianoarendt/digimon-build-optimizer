@@ -72,6 +72,7 @@ $("form").addEventListener("submit", async (e) => {
     step_cost: +$("step_cost").value || 0,
     exp_per_battle: battles ? (+$("exp_per_battle").value || 0) : 0,
     allow_special: $("allow_special").checked,
+    count_target_leveling: $("count_target").checked,
   };
   $("go").disabled = true;
   alertStatus(`<span class="spinner"></span>Calculando… buscas grandes levam até uns 20 segundos.`);
@@ -108,6 +109,7 @@ function render(d) {
 
 function stepText(s) {
   let t = s.level === 1 ? `<b>${esc(s.species)}</b> no nível 1` : `<b>${esc(s.species)}</b> até nível ${s.level} (${fmt(s.exp)} EXP)`;
+  if (s.action === "finish" && s.exp === 0 && s.level > 1) t = `<b>${esc(s.species)}</b> upando normalmente até o nível ${s.level} <span class="muted">(EXP não contada)</span>`;
   if (s.learned.length) t += `, <span class="learn">aprende ${s.learned.map(esc).join(", ")}</span>`;
   if (s.action === "finish") return t + ". Pronto!";
   t += `, ${s.action === "evolve" ? "digievolui" : "devolve"} para <b>${esc(s.to)}</b>`;

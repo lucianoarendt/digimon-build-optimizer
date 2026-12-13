@@ -67,6 +67,7 @@ def build_problem(search: _Search) -> tuple[dict, list[str]]:
         "abi_max": search.abi_ceiling,
         "max_extra": r.max_extra,
         "level_cap": cap,
+        "free_target": q.free_target_leveling,
         "step_cost": q.step_cost + (TRADE_WEIGHT if q.exp_per_battle else 0),
         "weight": q.weight,
         "starts": [[index[s], min(q.start_abi, search.abi_ceiling)] for s in starts],

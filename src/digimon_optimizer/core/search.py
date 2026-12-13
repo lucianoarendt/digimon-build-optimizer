@@ -33,6 +33,9 @@ class Query:
     # Se > 0, minimiza o número de batalhas (cada uma dá essa EXP) e só depois a EXP.
     # Modela o late game: upar o máximo que uma batalha dá e já trocar. Só no motor Rust.
     exp_per_battle: int = 0
+    # O alvo vai ser upado até o nível máximo de qualquer jeito: a EXP de upar o alvo no final
+    # não conta, e as skills que ele aprende até o nível máximo saem de graça.
+    free_target_leveling: bool = True
     max_expansions: int = 5_000_000
 
 
@@ -139,7 +142,8 @@ class _Search:
                 for L2, b in items:
                     if L2 <= L:
                         m |= b
-                offers.append((m, curve[L - 1]))
+                free = self.q.free_target_leveling and sp.id == self.target.id
+                offers.append((m, 0 if free else curve[L - 1]))
         INF = 1 << 60
         size = 1 << nbits
         cover = [INF] * size
@@ -159,7 +163,8 @@ class _Search:
         entry = self._entry_costs()
         self.item_floor = {}
         for sk, bit in self.skill_bit.items():
-            vals = [entry[sp.id] + self.d.exp_to_level(sp, sp.skills[sk])
+            vals = [entry[sp.id] + (0 if self.q.free_target_leveling and sp.id == self.target.id
+                                    else self.d.exp_to_level(sp, sp.skills[sk]))
                     for sp in self.d.species.values() if sk in sp.skills and sp.id in entry and sp.id in self.dist]
             self.item_floor[bit] = min(vals) if vals else INF
         if self.enter_bit:
@@ -201,7 +206,7 @@ class _Search:
             best = INF
             for L in [1] + rel_levels[tgt.id]:
                 if m | self.mask_at[tgt.id][L] == full:
-                    best = min(best, curve[L - 1])
+                    best = min(best, 0 if self.q.free_target_leveling else curve[L - 1])
             if best < INF:
                 dist[(tgt.id, m)] = best
                 heap.append((best, tgt.id, m))
@@ -435,7 +440,8 @@ class _Search:
             if sid == target_id and abi >= q.target_abi:
                 for L in levels:
                     if mask | mask_at[L] == self.full:
-                        push(g + exp[L - 1], "__goal__", abi, 0, self.full, node, (sid, L, None, "finish"))
+                        fin = 0 if q.free_target_leveling else exp[L - 1]
+                        push(g + fin, "__goal__", abi, 0, self.full, node, (sid, L, None, "finish"))
                         break
 
             for tgt, L0, train, abi_req in self.evo_edges[sid]:
@@ -495,6 +501,8 @@ class _Search:
             mask = new_mask
             exp = d.exp_to_level(sp, L)
             if action == "finish":
+                if self.q.free_target_leveling:
+                    exp = 0
                 steps.append(Step(sid, L, exp, learned, action, None, abi, r.max_level(sp, extra)))
                 continue
             tgt = d.species[t]
