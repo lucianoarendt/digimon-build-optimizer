@@ -56,23 +56,58 @@ function alertStatus(html) {
   $("status").innerHTML = html;
 }
 
+// ---------- formulário ----------
+function readForm() {
+  return {
+    target: $("target").value.trim(),
+    target_abi: +$("target_abi").value || 0,
+    skills: [...skills],
+    cam_max: +$("cam_max").value,
+    mode: document.querySelector("input[name=mode]:checked").value,
+    exp_per_battle: +$("exp_per_battle").value || 0,
+    step_cost: +$("step_cost").value || 0,
+    count_target_leveling: $("count_target").checked,
+    start: $("start").value.trim(),
+    start_abi: +$("start_abi").value || 0,
+    allow_special: $("allow_special").checked,
+  };
+}
+
+function writeForm(f) {
+  $("target").value = f.target ?? "";
+  $("target_abi").value = f.target_abi ?? 0;
+  skills.splice(0, skills.length, ...(f.skills ?? []));
+  renderChips();
+  $("cam_max").value = f.cam_max ?? 100;
+  document.querySelector(`input[name=mode][value=${f.mode === "battles" ? "battles" : "exp"}]`).checked = true;
+  $("battle-wrap").hidden = f.mode !== "battles";
+  $("exp_per_battle").value = f.exp_per_battle || 45000;
+  $("step_cost").value = f.step_cost ?? 1000;
+  $("count_target").checked = !!f.count_target_leveling;
+  $("start").value = f.start ?? "";
+  $("start_abi").value = f.start_abi ?? 0;
+  $("allow_special").checked = !!f.allow_special;
+}
+
+let last = null;  // {form, data} do último resultado mostrado
+
 $("form").addEventListener("submit", async (e) => {
   e.preventDefault();
   if ($("skill-input").value.trim()) addSkill();
-  const target = $("target").value.trim();
+  const form = readForm();
+  const target = form.target;
   if (!speciesNames.has(target)) { alertStatus(`Digimon não encontrado: ${esc(target)}`); return; }
-  const start = $("start").value.trim();
-  const battles = document.querySelector("input[name=mode]:checked").value === "battles";
+  const battles = form.mode === "battles";
   const body = {
-    target, skills,
-    target_abi: +$("target_abi").value || 0,
-    cam_max: +$("cam_max").value,
-    start: start ? [start] : [],
-    start_abi: +$("start_abi").value || 0,
-    step_cost: +$("step_cost").value || 0,
-    exp_per_battle: battles ? (+$("exp_per_battle").value || 0) : 0,
-    allow_special: $("allow_special").checked,
-    count_target_leveling: $("count_target").checked,
+    target, skills: form.skills,
+    target_abi: form.target_abi,
+    cam_max: form.cam_max,
+    start: form.start ? [form.start] : [],
+    start_abi: form.start_abi,
+    step_cost: form.step_cost,
+    exp_per_battle: battles ? form.exp_per_battle : 0,
+    allow_special: form.allow_special,
+    count_target_leveling: form.count_target_leveling,
   };
   $("go").disabled = true;
   alertStatus(`<span class="spinner"></span>Calculando… buscas grandes levam até uns 20 segundos.`);
@@ -83,7 +118,9 @@ $("form").addEventListener("submit", async (e) => {
     const data = await r.json();
     if (!r.ok) { alertStatus(`Erro: ${esc(data.detail ?? r.statusText)}`); return; }
     if (!data.found) { alertStatus("Nenhum caminho encontrado com essas regras."); return; }
+    last = { form, data };
     render(data);
+    $("save-name").value = defaultName(form, data);
   } catch (err) {
     alertStatus(`Erro de conexão: ${esc(err.message)}`);
   } finally {
@@ -92,6 +129,7 @@ $("form").addEventListener("submit", async (e) => {
 });
 
 function render(d) {
+  $("out").hidden = false;
   $("status").hidden = true;
   $("result").hidden = false;
   const stats = [
@@ -253,5 +291,57 @@ function describeEdge(e, g) {
   return parts.join("\n");
 }
 
+// ---------- builds salvas (localStorage) ----------
+const STORE = `dbo:builds:${GAME}`;
+const loadBuilds = () => { try { return JSON.parse(localStorage.getItem(STORE)) || []; } catch { return []; } };
+const storeBuilds = (b) => localStorage.setItem(STORE, JSON.stringify(b));
+
+function defaultName(f, d) {
+  const sk = f.skills.length ? `${f.skills.length} skill${f.skills.length > 1 ? "s" : ""}` : "sem skills";
+  const how = f.mode === "battles" ? `${fmt(d.battles)} batalhas` : `${fmt(d.total_exp)} EXP`;
+  return `${f.target} · ABI ${d.final_abi} · ${sk} · ${how}`;
+}
+
+function renderBuilds() {
+  const b = loadBuilds();
+  $("builds-empty").hidden = b.length > 0;
+  $("builds").innerHTML = b.map((x, i) => `<li>
+      <button type="button" class="link" data-open="${i}" title="Abrir sem recalcular">${esc(x.name)}</button>
+      <span class="muted">${new Date(x.saved_at).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}</span>
+      <button type="button" class="del" data-del="${i}" aria-label="Apagar ${esc(x.name)}">×</button>
+    </li>`).join("");
+}
+
+$("save-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  if (!last) return;
+  const name = $("save-name").value.trim() || defaultName(last.form, last.data);
+  const b = loadBuilds();
+  const i = b.findIndex((x) => x.name === name);  // mesmo nome = substitui
+  const entry = { name, saved_at: Date.now(), form: last.form, result: last.data };
+  if (i >= 0) b[i] = entry; else b.unshift(entry);
+  try { storeBuilds(b); } catch (err) { $("save-msg").textContent = "Não coube no armazenamento do navegador."; return; }
+  $("save-msg").textContent = i >= 0 ? "Build atualizada." : "Build salva.";
+  renderBuilds();
+});
+
+$("builds").addEventListener("click", (e) => {
+  const b = loadBuilds();
+  const { open, del } = e.target.dataset;
+  if (open !== undefined) {
+    const x = b[+open];
+    writeForm(x.form);
+    last = { form: x.form, data: x.result };
+    render(x.result);
+    $("save-name").value = x.name;
+    $("save-msg").textContent = `Aberta: salva em ${new Date(x.saved_at).toLocaleString("pt-BR")}.`;
+  } else if (del !== undefined) {
+    b.splice(+del, 1);
+    storeBuilds(b);
+    renderBuilds();
+  }
+});
+
 loadLists();
 renderChips();
+renderBuilds();

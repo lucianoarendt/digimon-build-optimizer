@@ -18,6 +18,7 @@ Exemplo de pergunta que o otimizador responde:
    relaxado (sem ABI e sem nível máximo), calculado com Dijkstra reverso.
 3. **Serviço web** (feito): API (FastAPI) + página para escolher alvo, ABI, skills, CAM e Digimon inicial,
    com o grafo do caminho (seta dupla nas idas e voltas) e o passo a passo.
+   Builds podem ser salvas no navegador (localStorage) e reabertas sem recalcular.
 
 ## Estrutura
 

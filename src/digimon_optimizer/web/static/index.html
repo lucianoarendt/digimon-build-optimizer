@@ -14,6 +14,13 @@
 </header>
 
 <main>
+<div class="left">
+<section class="card" id="saved">
+  <h2>Builds salvas</h2>
+  <p id="builds-empty" class="muted">Nenhuma ainda. Depois de otimizar, use "Salvar build" no resultado.</p>
+  <ul id="builds"></ul>
+  <small>Ficam só neste navegador.</small>
+</section>
 <form id="form" autocomplete="off">
   <section class="card">
     <h2>Objetivo</h2>
@@ -67,11 +74,19 @@
 
   <button type="submit" id="go" class="primary">Otimizar</button>
 </form>
+</div>
 
 <section id="out" hidden>
   <div id="status" class="card"></div>
   <div id="result" hidden>
-    <div class="card summary" id="summary"></div>
+    <div class="card">
+      <div class="summary" id="summary"></div>
+      <form id="save-form" class="save row">
+        <input id="save-name" placeholder="Nome da build" aria-label="Nome da build">
+        <button type="submit">Salvar build</button>
+      </form>
+      <small id="save-msg" aria-live="polite"></small>
+    </div>
     <div class="card">
       <h2>Caminho</h2>
       <p class="legend">
