@@ -47,10 +47,14 @@ python -m digimon_optimizer.cli --target Lilithmon --abi 200 --cam 100 \
 ```
 
 Opções: `--start Agumon --start-abi 10` (Digimon inicial; padrão é o Baby mais próximo),
-`--allow-special` (aceita evoluções com item/quest/DNA), `--json`.
+`--step-cost 1000` (custo extra em EXP por troca de espécie, evita centenas de ciclos de farm de ABI;
+0 = só EXP), `--weight 1.5` (A* ponderado: 1.0 garante o ótimo, valores maiores são mais rápidos e
+ficam no máximo esse fator acima do ótimo), `--allow-special` (aceita evoluções com item/quest/DNA), `--json`.
 
-Resultado do exemplo acima: [examples/lilithmon-200-abi.txt](examples/lilithmon-200-abi.txt)
-(521.511 EXP; a busca leva uns 4 minutos, otimizar isso é o próximo passo).
+Exemplos:
+- [examples/lilithmon-200-abi.txt](examples/lilithmon-200-abi.txt): só EXP, ótimo exato (521.511 EXP, 134 ciclos Baby/In-Training, ~4 min).
+- [examples/lilithmon-200-abi-custo-por-troca.txt](examples/lilithmon-200-abi-custo-por-troca.txt): padrão atual
+  (custo por troca 1000, peso 1.5): 610.753 EXP em 75 trocas, ~1 min.
 
 ## Fontes dos dados
 

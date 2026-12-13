@@ -24,7 +24,13 @@ class Query:
     start: tuple[str, ...] = ()  # ids das espécies iniciais (vazio = todos os Baby)
     start_abi: int = 0
     allow_special: bool = False  # aceita evoluções com item/quest/DNA
-    max_expansions: int = 2_000_000
+    # custo extra, em EXP, para cada digievolução/devolução. Evita caminhos com centenas de trocas
+    # que economizam pouca EXP (ex.: farm de ABI Baby <-> In-Training). 0 = só EXP.
+    step_cost: int = 0
+    # A* ponderado: f = g + weight * h. 1.0 = ótimo garantido; 1.1 = no máximo 10% acima do ótimo,
+    # bem mais rápido.
+    weight: float = 1.0
+    max_expansions: int = 5_000_000
 
 
 @dataclass
@@ -49,6 +55,8 @@ class Result:
     cam_limit: int  # limite efetivo (sobe se o pedido for impossível)
     expansions: int
     warnings: list[str] = field(default_factory=list)
+    transformations: int = 0  # número de digievoluções + devoluções
+    total_cost: int = 0  # EXP + step_cost * trocas (o que o A* minimiza)
 
 
 class _Search:
@@ -159,6 +167,7 @@ class _Search:
         Como o problema real só tem restrições a mais, o valor nunca passa do custo real.
         """
         d, full = self.d, self.full
+        step = self.q.step_cost
         INF = 1 << 60
         subsets = {}
 
@@ -212,12 +221,39 @@ class _Search:
                 for m in subs(m2):
                     for L in levels:
                         if m | mask_at[L] == m2:
-                            nc = c + curve[L - 1]
+                            nc = c + curve[L - 1] + step
                             if nc < dist.get((sid, m), INF):
                                 dist[(sid, m)] = nc
                                 heapq.heappush(heap, (nc, sid, m))
                             break  # níveis crescentes: o primeiro que serve é o mais barato
         return dist
+
+    def _abi_costs(self) -> list[int]:
+        """abi_cost[D] = custo mínimo para ganhar D de ABI, olhando só o ABI.
+
+        Cada troca no nível L custa pelo menos EXP(L) + step_cost e dá no máximo o ganho daquela
+        troca nesse nível. Mochila sem limite sobre esses "itens": nunca passa do custo real.
+        """
+        d, r, step = self.d, self.r, self.q.step_cost
+        INF = 1 << 60
+        top = max(1, self.q.target_abi)
+        best_for_gain = [INF] * (top + 1)  # custo mínimo de uma troca que dá >= k de ABI
+        for sp in d.species.values():
+            if not (sp.evolves_to or sp.evolves_from):
+                continue
+            curve = d.exp_curves[sp.exp_curve]
+            for t, evo in [(x, True) for x in sp.evolves_to] + [(x, False) for x in sp.evolves_from]:
+                tgt = d.species[t]
+                for L in range(1, r.level_cap + 1):
+                    g = min(top, r.abi_gain(sp, tgt, L, evo))
+                    c = curve[L - 1] + step
+                    for k in range(1, g + 1):
+                        if c < best_for_gain[k]:
+                            best_for_gain[k] = c
+        cost = [0] + [INF] * top
+        for D in range(1, top + 1):
+            cost[D] = min(best_for_gain[k] + cost[max(0, D - k)] for k in range(1, top + 1))
+        return cost
 
     def _entry_costs(self) -> dict[str, int]:
         """EXP mínima para um Digimon (começando do nível 1 numa espécie inicial) estar na espécie X."""
@@ -320,6 +356,9 @@ class _Search:
         target_id = self.target.id
         cover = self.cover
         relaxed = self.relaxed = self._relaxed_costs()
+        abi_cost = self._abi_costs()
+        weight = q.weight
+        target_abi = q.target_abi
         enter_bit = self.enter_bit
 
         def h(sid, mask):
@@ -344,6 +383,8 @@ class _Search:
 
         def push(g, sid, abi, extra, mask, parent, move):
             hv = h(sid, mask)
+            if abi < target_abi and abi_cost[target_abi - abi] > hv:
+                hv = abi_cost[target_abi - abi]
             if hv >= INF:
                 return  # não chega no objetivo daqui
             key = (sid, mask)
@@ -359,12 +400,13 @@ class _Search:
             pareto[key] = lst
             node = next(counter)
             parents[node] = (parent, move)
-            heapq.heappush(heap, (g + hv, -g, node, sid, abi, extra, mask))
+            heapq.heappush(heap, (g + weight * hv, -g, node, sid, abi, extra, mask))
 
         for s0 in starts:
             push(0, s0, q.start_abi, 0, 0, None, None)
 
         target_id = self.target.id
+        step = q.step_cost
         expansions = 0
         while heap:
             f, ng, node, sid, abi, extra, mask = heapq.heappop(heap)
@@ -402,13 +444,13 @@ class _Search:
                     gain = r.abi_gain(sp, tgt, L, True)
                     na = min(r.abi_cap, self.abi_ceiling, abi + gain)
                     ne = min(r.max_extra, extra + r.extra_max_level_gain(sp, tgt, L, True))
-                    push(g + exp[L - 1], tgt.id, na, ne, mask | mask_at[L], node, (sid, L, tgt.id, "evolve"))
+                    push(g + exp[L - 1] + step, tgt.id, na, ne, mask | mask_at[L], node, (sid, L, tgt.id, "evolve"))
                 if L0 not in levels:
                     L = L0
                     gain = r.abi_gain(sp, tgt, L, True)
                     na = min(r.abi_cap, self.abi_ceiling, abi + gain)
                     ne = min(r.max_extra, extra + r.extra_max_level_gain(sp, tgt, L, True))
-                    push(g + exp[L - 1], tgt.id, na, ne, mask | mask_at[L], node, (sid, L, tgt.id, "evolve"))
+                    push(g + exp[L - 1] + step, tgt.id, na, ne, mask | mask_at[L], node, (sid, L, tgt.id, "evolve"))
 
             for t in sp.evolves_from:
                 tgt = d.species[t]
@@ -416,7 +458,7 @@ class _Search:
                     gain = r.abi_gain(sp, tgt, L, False)
                     na = min(r.abi_cap, self.abi_ceiling, abi + gain)
                     ne = min(r.max_extra, extra + r.extra_max_level_gain(sp, tgt, L, False))
-                    push(g + exp[L - 1], t, na, ne, mask | mask_at[L], node, (sid, L, t, "devolve"))
+                    push(g + exp[L - 1] + step, t, na, ne, mask | mask_at[L], node, (sid, L, t, "devolve"))
         return None
 
     def _training(self, sp: Species, tgt: Species, level: int) -> dict[str, int]:
@@ -454,7 +496,9 @@ class _Search:
             steps.append(Step(sid, L, exp, learned, action, t, abi, r.max_level(tgt, extra),
                               tgt.cam_required if evo else 0, training))
         cam_used = max((s.cam_required for s in steps), default=0)
-        return Result(g, steps, cam_used, self.cam_limit, expansions)
+        trans = sum(1 for s in steps if s.action != "finish")
+        return Result(sum(s.exp for s in steps), steps, cam_used, self.cam_limit, expansions,
+                      transformations=trans, total_cost=g)
 
 
 def optimize(rules: GameRules, q: Query) -> Result | None:

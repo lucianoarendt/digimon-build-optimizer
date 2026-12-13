@@ -29,7 +29,7 @@ def _key(s: Step):
 
 def format_result(res: Result, data) -> str:
     name = lambda sid: data.species[sid].name  # noqa: E731
-    lines = [f"EXP total: {fmt(res.total_exp)}"]
+    lines = [f"EXP total: {fmt(res.total_exp)} em {res.transformations} trocas de espécie"]
     if res.cam_used:
         lines.append(f"Maior CAM exigido no caminho: {res.cam_used}")
     for w in res.warnings:
@@ -78,6 +78,10 @@ def main(argv=None) -> int:
     ap.add_argument("--cam", type=int, default=100, help="CAM máximo aceito nas digievoluções")
     ap.add_argument("--start", action="append", default=[], help="Digimon inicial (padrão: Baby mais próximo)")
     ap.add_argument("--start-abi", type=int, default=0)
+    ap.add_argument("--step-cost", type=int, default=1000,
+                    help="custo extra em EXP por troca de espécie, para evitar centenas de trocas (0 = só EXP)")
+    ap.add_argument("--weight", type=float, default=1.5,
+                    help="1.0 = ótimo garantido; 1.1 = até 10%% acima do ótimo, bem mais rápido")
     ap.add_argument("--allow-special", action="store_true", help="aceita evoluções com item/quest/DNA")
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args(argv)
@@ -93,6 +97,8 @@ def main(argv=None) -> int:
             start=tuple(d.by_name(s).id for s in a.start),
             start_abi=a.start_abi,
             allow_special=a.allow_special,
+            step_cost=a.step_cost,
+            weight=a.weight,
         )
         t = time.time()
         res = optimize(rules, q)

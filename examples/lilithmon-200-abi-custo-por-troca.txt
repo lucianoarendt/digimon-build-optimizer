@@ -1,0 +1,36 @@
+EXP total: 610.753 em 75 trocas de espécie
+Maior CAM exigido no caminho: 10
+
+ 1. Botamon até nível 5 (164 EXP), digievolui para Koromon. ABI 1, nível máx. 13
+ 2. Koromon até nível 7 (400 EXP), digievolui para Guilmon. ABI 2, nível máx. 26
+ 3. Guilmon até nível 15 (3.262 EXP), digievolui para Tyrannomon. ABI 5, nível máx. 48
+ 4. Tyrannomon até nível 10 (1.323 EXP), aprende Acceleration Boost, devolve para Agumon. ABI 10, nível máx. 40
+ 5. Agumon até nível 12 (1.745 EXP), digievolui para Sukamon. ABI 12, nível máx. 61
+ 6. Sukamon até nível 5 (164 EXP), devolve para Elecmon. ABI 16, nível máx. 53
+ 7. Elecmon até nível 12 (1.745 EXP), digievolui para Geremon. ABI 18, nível máx. 74
+ 8. Geremon até nível 5 (164 EXP), devolve para Armadillomon. ABI 22, nível máx. 66
+ 9. Armadillomon até nível 5 (164 EXP), devolve para Nyaromon. ABI 25, nível máx. 61
+10. Nyaromon até nível 10 (1.053 EXP), digievolui para Terriermon. ABI 27, nível máx. 75, CAM 10
+11. Terriermon até nível 5 (164 EXP), devolve para Nyaromon. ABI 30, nível máx. 70
+12. Nyaromon até nível 10 (1.053 EXP), digievolui para Terriermon. ABI 32, nível máx. 84, CAM 10
+13. Terriermon até nível 15 (3.262 EXP), digievolui para Unimon. ABI 35, nível máx. 99, CAM 10
+14. Unimon até nível 30 (29.783 EXP), digievolui para HippoGryphonmon. ABI 40, nível máx. 99
+15. HippoGryphonmon até nível 55 (175.608 EXP), digievolui para Varodurumon. ABI 48, nível máx. 99
+16. Varodurumon até nível 35 (53.631 EXP), aprende Safety Guard, devolve para Garudamon. ABI 60, nível máx. 99
+17. Garudamon até nível 5 (208 EXP), devolve para Aquilamon. ABI 65, nível máx. 99
+18. Aquilamon até nível 5 (208 EXP), devolve para Biyomon. ABI 69, nível máx. 99
+19. Biyomon até nível 5 (164 EXP), devolve para Yokomon. ABI 72, nível máx. 99
+20. Yokomon até nível 10 (1.053 EXP), digievolui para Elecmon. ABI 74, nível máx. 99
+21. Elecmon até nível 12 (1.745 EXP), digievolui para Geremon. ABI 76, nível máx. 99
+22. Geremon até nível 5 (164 EXP), devolve para Solarmon. ABI 80, nível máx. 99
+23. Repita 23x: Solarmon até nível 5, devolve para Motimon; Motimon até nível 6, digievolui para Solarmon (9.867 EXP no total). ABI fica 172.
+24. Solarmon até nível 12 (1.745 EXP), digievolui para Geremon. ABI 174, nível máx. 99
+25. Geremon até nível 5 (164 EXP), devolve para Elecmon. ABI 178, nível máx. 99
+26. Elecmon até nível 5 (164 EXP), devolve para Yokomon. ABI 181, nível máx. 99
+27. Yokomon até nível 10 (1.053 EXP), digievolui para Biyomon. ABI 183, nível máx. 99, CAM 10
+28. Biyomon até nível 15 (3.262 EXP), aprende Mental Charge, digievolui para Kyubimon. ABI 186, nível máx. 99
+29. Kyubimon até nível 30 (29.783 EXP), digievolui para LadyDevimon. ABI 191, nível máx. 99
+30. LadyDevimon até nível 65 (287.488 EXP), aprende Spirit Drain, digievolui para Lilithmon. ABI 200, nível máx. 99. Precisa de treino no DigiFarm: SP +17, INT +72
+31. Lilithmon até nível 1 (0 EXP). Pronto!
+
+(55.1s, 124.369 estados expandidos)
