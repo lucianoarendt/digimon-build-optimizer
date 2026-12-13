@@ -98,6 +98,7 @@ function render(d) {
     d.battles != null ? [fmt(d.battles), "batalhas"] : null,
     [fmt(d.total_exp), "EXP total"],
     [fmt(d.transformations), "trocas de espécie"],
+    [d.final_abi, "ABI final"],
     [d.cam_used, "maior CAM exigido"],
     [`${d.seconds}s`, "tempo da busca"],
   ].filter(Boolean);
@@ -108,11 +109,12 @@ function render(d) {
 }
 
 function stepText(s) {
-  let t = s.level === 1 ? `<b>${esc(s.species)}</b> no nível 1` : `<b>${esc(s.species)}</b> até nível ${s.level} (${fmt(s.exp)} EXP)`;
+  let t = s.level === 1 ? `<b>${esc(s.species)}</b> no nível 1` : `<b>${esc(s.species)}</b> até nível <b>${s.level}</b> (${fmt(s.exp)} EXP)`;
   if (s.action === "finish" && s.exp === 0 && s.level > 1) t = `<b>${esc(s.species)}</b> upando normalmente até o nível ${s.level} <span class="muted">(EXP não contada)</span>`;
   if (s.learned.length) t += `, <span class="learn">aprende ${s.learned.map(esc).join(", ")}</span>`;
   if (s.action === "finish") return t + ". Pronto!";
   t += `, ${s.action === "evolve" ? "digievolui" : "devolve"} para <b>${esc(s.to)}</b>`;
+  if (s.cam_required > 0) t += ` <span class="cam-badge">CAM ${s.cam_required}</span>`;
   return t;
 }
 
@@ -124,7 +126,7 @@ function stepHtml(s) {
   }
   let t = stepText(s);
   if (s.action !== "finish") {
-    t += `. <span class="muted">ABI ${s.abi_after}, nível máx. ${s.max_level_after}${s.cam_required ? `, CAM ${s.cam_required}` : ""}</span>`;
+    t += `. <span class="muted">ABI ${s.abi_after}, nível máx. ${s.max_level_after}</span>`;
   }
   const tr = Object.entries(s.training || {});
   if (tr.length) t += `<br><span class="train">Treino no DigiFarm antes de digievoluir: ${tr.map(([k, v]) => `${STAT[k]} +${v}`).join(", ")}</span>`;
@@ -182,6 +184,7 @@ function drawGraph(g) {
     return [cx + dx * s, cy + dy * s];
   };
 
+  const labels = [];
   for (const e of g.edges) {
     const a = pos[e.a], b = pos[e.b];
     const both = e.a_to_b > 0 && e.b_to_a > 0;
@@ -203,10 +206,25 @@ function drawGraph(g) {
     svg.appendChild(path);
     // ida e volta: conta as voltas completas; só ida: conta as vezes
     const times = Math.max(e.a_to_b, e.b_to_a);
+    const at = (t) => [(1 - t) ** 2 * x1 + 2 * (1 - t) * t * mx + t * t * x2, (1 - t) ** 2 * y1 + 2 * (1 - t) * t * my + t * t * y2];
     if (times > 1) {
-      const lx = 0.25 * x1 + 0.5 * mx + 0.25 * x2, ly = 0.25 * y1 + 0.5 * my + 0.25 * y2;
+      const [lx, ly] = at(0.5);
       svg.appendChild(el("text", { x: lx, y: ly - 6, "text-anchor": "middle", class: "count" }, `×${times}`));
     }
+    // nível a atingir antes de trocar, perto do Digimon de onde sai
+    const lvl = (ls, cam, t) => {
+      if (!ls.length) return;
+      const [lx, ly] = at(t);
+      const lo = Math.min(...ls), hi = Math.max(...ls);
+      const tx = el("text", { x: lx, y: ly + 12, "text-anchor": "middle", class: "lvl" }, lo === hi ? `Nv ${lo}` : `Nv ${lo}–${hi}`);
+      if (cam > 0) {
+        const c = el("tspan", { class: "cam" }, ` · CAM ${cam}`);
+        tx.appendChild(c);
+      }
+      labels.push(tx);  // desenhados depois dos nós, por cima
+    };
+    lvl(e.levels_a_to_b, e.cam_a_to_b, 0.3);
+    lvl(e.levels_b_to_a, e.cam_b_to_a, 0.7);
   }
 
   for (const n of g.nodes) {
@@ -217,16 +235,21 @@ function drawGraph(g) {
     if (n.learned) {
       gEl.appendChild(el("text", { x: p.x + NW / 2, y: p.y + 32, "text-anchor": "middle", class: "skill" }, "+ " + [...new Set(n.learned)].join(", ")));
     }
+    if (n.final_abi != null) {
+      svg.appendChild(el("text", { x: p.x + NW / 2, y: p.y + NH + 14, "text-anchor": "middle", class: "lvl" }, `ABI final ${n.final_abi}`));
+    }
     gEl.appendChild(el("title", {}, n.name + (n.learned ? `\nAprende: ${[...new Set(n.learned)].join(", ")}` : "")));
     svg.appendChild(gEl);
   }
+  labels.forEach((t) => svg.appendChild(t));
 }
 
 function describeEdge(e, g) {
   const name = (id) => g.nodes.find((n) => n.id === id).name;
   const parts = [];
-  if (e.a_to_b) parts.push(`${name(e.a)} → ${name(e.b)}: ${e.a_to_b}x`);
-  if (e.b_to_a) parts.push(`${name(e.b)} → ${name(e.a)}: ${e.b_to_a}x`);
+  const lv = (ls) => [...new Set(ls)].join(", ");
+  if (e.a_to_b) parts.push(`${name(e.a)} → ${name(e.b)}: ${e.a_to_b}x, no nível ${lv(e.levels_a_to_b)}${e.cam_a_to_b ? `, CAM ${e.cam_a_to_b}` : ""}`);
+  if (e.b_to_a) parts.push(`${name(e.b)} → ${name(e.a)}: ${e.b_to_a}x, no nível ${lv(e.levels_b_to_a)}${e.cam_b_to_a ? `, CAM ${e.cam_b_to_a}` : ""}`);
   return parts.join("\n");
 }
 

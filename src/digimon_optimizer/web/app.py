@@ -96,6 +96,7 @@ def _cached(game: str, key: tuple):
         "transformations": res.transformations,
         "cam_used": res.cam_used,
         "cam_limit": res.cam_limit,
+        "final_abi": res.steps[-1].abi_after if res.steps else 0,
         "warnings": res.warnings,
         "expansions": res.expansions,
         "seconds": round(time.time() - t, 2),

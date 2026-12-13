@@ -71,6 +71,13 @@ def path_graph(res: Result, d: GameData) -> dict:
         if not s.to:
             continue
         a, b = sorted((s.species, s.to))
-        e = edges.setdefault((a, b), {"a": a, "b": b, "a_to_b": 0, "b_to_a": 0, "first_step": n})
-        e["a_to_b" if s.species == a else "b_to_a"] += 1
+        e = edges.setdefault((a, b), {"a": a, "b": b, "a_to_b": 0, "b_to_a": 0, "first_step": n,
+                                      "levels_a_to_b": [], "levels_b_to_a": [],
+                                      "cam_a_to_b": 0, "cam_b_to_a": 0})
+        key = "a_to_b" if s.species == a else "b_to_a"
+        e[key] += 1
+        e["levels_" + key].append(s.level)  # nível a atingir antes de trocar
+        e["cam_" + key] = max(e["cam_" + key], s.cam_required)
+    if res.steps:
+        nodes[res.steps[-1].species]["final_abi"] = res.steps[-1].abi_after
     return {"nodes": [nodes[sid] for sid in order], "edges": list(edges.values()), "stages": d.stages}
