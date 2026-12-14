@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Sistermon Ciel chibi</title>
+  <g stroke="#0d1f4d" stroke-width="1.6" stroke-linejoin="round">
+    <!-- orelhas do capuz -->
+    <ellipse cx="19" cy="15" rx="7" ry="13.5" fill="#2f6fed" transform="rotate(-18 19 15)"/>
+    <ellipse cx="45" cy="15" rx="7" ry="13.5" fill="#2f6fed" transform="rotate(18 45 15)"/>
+    <ellipse cx="19.4" cy="16" rx="3.2" ry="9" fill="#9cc8ff" stroke="none" transform="rotate(-18 19.4 16)"/>
+    <ellipse cx="44.6" cy="16" rx="3.2" ry="9" fill="#9cc8ff" stroke="none" transform="rotate(18 44.6 16)"/>
+    <!-- capuz -->
+    <ellipse cx="32" cy="39" rx="25" ry="24" fill="#2f6fed"/>
+    <!-- faixa branca do véu -->
+    <ellipse cx="32" cy="42" rx="18" ry="17.5" fill="#f4f8ff"/>
+    <!-- rosto -->
+    <ellipse cx="32" cy="44" rx="14.5" ry="14" fill="#ffe2d1"/>
+  </g>
+  <!-- franja -->
+  <path d="M17.6 42c0-8 6.4-13.5 14.4-13.5S46.4 34 46.4 42c-2.4-1.6-4.6-3.6-6.2-6-1.4 2.6-3.6 4.2-6.2 5.2 0-2-.6-4-2-5.6-1.6 2.6-4.4 4.6-7.4 5.4.4-1.8.4-3.4-.2-5-1.6 2.6-4 4.6-6.8 6z" fill="#f2d48a" stroke="#0d1f4d" stroke-width="1.2" stroke-linejoin="round"/>
+  <!-- olhos -->
+  <ellipse cx="25.2" cy="46.6" rx="3.8" ry="5" fill="#16306e"/>
+  <ellipse cx="38.8" cy="46.6" rx="3.8" ry="5" fill="#16306e"/>
+  <ellipse cx="25.2" cy="48.6" rx="2.4" ry="2.6" fill="#3f8bff"/>
+  <ellipse cx="38.8" cy="48.6" rx="2.4" ry="2.6" fill="#3f8bff"/>
+  <circle cx="23.8" cy="45.3" r="1.5" fill="#fff"/>
+  <circle cx="37.4" cy="45.3" r="1.5" fill="#fff"/>
+  <!-- bochechas e boca -->
+  <ellipse cx="20.8" cy="52.4" rx="2.6" ry="1.5" fill="#ff9fb0" opacity=".75"/>
+  <ellipse cx="43.2" cy="52.4" rx="2.6" ry="1.5" fill="#ff9fb0" opacity=".75"/>
+  <path d="M30.2 53.4q1.8 1.6 3.6 0" fill="none" stroke="#8a3a3a" stroke-width="1.1" stroke-linecap="round"/>
+  <!-- cruz dourada -->
+  <path d="M30.6 17.2h2.8v3.4h3.2v2.8h-3.2v4.4h-2.8v-4.4h-3.2v-2.8h3.2z" fill="#ffd24a" stroke="#0d1f4d" stroke-width=".9" stroke-linejoin="round"/>
+</svg>
