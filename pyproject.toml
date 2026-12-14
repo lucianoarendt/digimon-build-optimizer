@@ -18,7 +18,7 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 "digimon_optimizer.games.cyber_sleuth_ce" = ["data/*.json"]
-"digimon_optimizer.web" = ["static/*"]
+"digimon_optimizer.web" = ["static/*", "static/img/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
