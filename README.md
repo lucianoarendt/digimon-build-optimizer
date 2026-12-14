@@ -5,9 +5,9 @@
 </p>
 
 <p align="center">
-  <img src="https://media.tenor.com/IDAo1CPkMCMAAAAC/victory-pose-alphamon.gif" alt="Alphamon (Cyber Sleuth)" width="260">
-  <img src="https://media.tenor.com/AjuNYIXWZMQAAAAC/special-attack-digimon-special-attack.gif" alt="MetalGarurumon (Cyber Sleuth)" width="260">
-  <img src="https://media.tenor.com/SgPzhggOj68AAAAC/digimon-story-cyber-sleuth-hacker%27s-memory-digimon.gif" alt="Gallantmon (Hacker's Memory)" width="260">
+  <img src="https://media.tenor.com/IDAo1CPkMCMAAAAd/victory-pose-alphamon.gif" alt="Alphamon (Cyber Sleuth)" width="260">
+  <img src="https://media.tenor.com/AjuNYIXWZMQAAAAd/special-attack-digimon-special-attack.gif" alt="MetalGarurumon (Cyber Sleuth)" width="260">
+  <img src="https://media.tenor.com/SgPzhggOj68AAAAd/digimon-story-cyber-sleuth-hacker%27s-memory-digimon.gif" alt="Gallantmon (Hacker's Memory)" width="260">
 </p>
 
 Otimizador de builds de Digimon usando A*. Começa pelo **Digimon Story Cyber Sleuth: Complete Edition**,
@@ -142,13 +142,13 @@ Tabelas extraídas dos arquivos do jogo pela comunidade:
 
 <p align="center">
   <img src="https://media.tenor.com/5W8Z9j4ep5kAAAAC/lilithmon-ojo.gif" alt="Lilithmon" width="260">
-  <img src="https://media.tenor.com/rwanYxzlU7kAAAAC/lilithmon.gif" alt="Lilithmon" width="260">
-  <img src="https://media.tenor.com/x7XN-eAAh-wAAAAC/beelzemon-digimon.gif" alt="Beelzemon" width="260">
+  <img src="https://media.tenor.com/rwanYxzlU7kAAAAd/lilithmon.gif" alt="Lilithmon" width="260">
+  <img src="https://media.tenor.com/x7XN-eAAh-wAAAAd/beelzemon-digimon.gif" alt="Beelzemon" width="260">
 </p>
 <p align="center">
-  <img src="https://media.tenor.com/rozlXoSDE8UAAAAC/digimon-story-time-stranger-imperialdramon.gif" alt="Imperialdramon (Time Stranger)" width="260">
-  <img src="https://media.tenor.com/muqNiLG_fx4AAAAC/digimon-story-time-stranger-alphamon.gif" alt="Alphamon (Time Stranger)" width="260">
-  <img src="https://media.tenor.com/OCJZuz2ew9UAAAAC/digimon-evolution.gif" alt="Digievolução do Gabumon" width="260">
+  <img src="https://media.tenor.com/rozlXoSDE8UAAAAd/digimon-story-time-stranger-imperialdramon.gif" alt="Imperialdramon (Time Stranger)" width="260">
+  <img src="https://media.tenor.com/muqNiLG_fx4AAAAd/digimon-story-time-stranger-alphamon.gif" alt="Alphamon (Time Stranger)" width="260">
+  <img src="https://media.tenor.com/OCJZuz2ew9UAAAAd/digimon-evolution.gif" alt="Digievolução do Gabumon" width="260">
 </p>
 
 ### Personagens
@@ -156,10 +156,10 @@ Tabelas extraídas dos arquivos do jogo pela comunidade:
 | King Drasil | Nokia Shiramine | Yuuko Kamishiro | Kyoko Kuremi |
 |:---:|:---:|:---:|:---:|
 | <img src="https://static.wikia.nocookie.net/digimon/images/1/1c/King_Drasil_%28Time_Stranger%29_b.jpg/revision/latest" alt="King Drasil (Time Stranger)" height="300"> | <img src="https://static.wikia.nocookie.net/digimon/images/9/9a/Nokia_Shiramine_b.jpg/revision/latest" alt="Nokia Shiramine" height="300"> | <img src="https://static.wikia.nocookie.net/digimon/images/d/d9/Yuuko_Kamishiro_b.jpg/revision/latest" alt="Yuuko Kamishiro" height="300"> | <img src="https://static.wikia.nocookie.net/digimon/images/9/9f/Kyoko_Kuremi_b.jpg/revision/latest" alt="Kyoko Kuremi" height="300"> |
-| a forma de garota do King Drasil (Time Stranger) | <img src="https://media.tenor.com/mfaSIVVHQSIAAAAC/digimon-digimon-cyber-sleuth.gif" alt="Nokia" width="200"> | <img src="https://media.tenor.com/BZshIGM2H10AAAAC/digimon-digimon-cyber-sleuth.gif" alt="Yuuko" width="200"> | detetive dona da agência Kuremi |
+| a forma de garota do King Drasil (Time Stranger) | <img src="https://media.tenor.com/mfaSIVVHQSIAAAAd/digimon-digimon-cyber-sleuth.gif" alt="Nokia" width="200"> | <img src="https://media.tenor.com/BZshIGM2H10AAAAd/digimon-digimon-cyber-sleuth.gif" alt="Yuuko" width="200"> | detetive dona da agência Kuremi |
 
 <p align="center">
-  <img src="https://media.tenor.com/ScrHcV7TWssAAAAC/digimon-digimon-cyber-sleuth.gif" alt="Nokia" width="320">
+  <img src="https://media.tenor.com/ScrHcV7TWssAAAAd/digimon-digimon-cyber-sleuth.gif" alt="Nokia" width="320">
   <img src="https://static.wikia.nocookie.net/digimon/images/1/15/DotAgumon_vg.gif/revision/latest" alt="Agumon em pixel" width="60">
 </p>
 
