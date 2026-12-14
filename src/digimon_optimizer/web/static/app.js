@@ -54,6 +54,13 @@ function alertStatus(html) {
   $("result").hidden = true;
   $("status").hidden = false;
   $("status").innerHTML = html;
+  toOutput("status");
+}
+
+// no celular o resultado fica abaixo do formulário: rola até ele
+const narrow = matchMedia("(max-width: 900px)");
+function toOutput(id) {
+  if (narrow.matches) $(id).scrollIntoView({ block: "start" });
 }
 
 // ---------- formulário ----------
@@ -121,6 +128,7 @@ $("form").addEventListener("submit", async (e) => {
     last = { form, data };
     render(data);
     $("save-name").value = defaultName(form, data);
+    toOutput("result");
   } catch (err) {
     alertStatus(`Erro de conexão: ${esc(err.message)}`);
   } finally {

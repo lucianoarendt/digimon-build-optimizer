@@ -93,8 +93,16 @@ function show(id, { push = true } = {}) {
   renderHistory();
   document.title = `${sp.name} · Árvore de evoluções`;
   requestAnimationFrame(drawLines);
-  const c = $("tree-wrap").querySelector(".tnode.center");
-  if (c) c.scrollIntoView({ block: "nearest", inline: "center" });
+  centerSelected();
+}
+
+// centraliza o selecionado dentro da caixa da árvore, sem mexer na rolagem da página
+function centerSelected() {
+  const wrap = $("tree-wrap"), c = wrap.querySelector(".tnode.center");
+  if (!c) return;
+  const w = wrap.getBoundingClientRect(), r = c.getBoundingClientRect();
+  wrap.scrollLeft += (r.left + r.width / 2) - (w.left + w.width / 2);
+  wrap.scrollTop += (r.top + r.height / 2) - (w.top + w.height / 2);
 }
 
 function renderHistory() {
