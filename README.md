@@ -14,6 +14,8 @@
 Otimizador de builds de Digimon usando A*. Começa pelo **Digimon Story Cyber Sleuth: Complete Edition**,
 com a arquitetura pronta para outros jogos (ex.: Time Stranger).
 
+**🌐 Use online: [digimon-build-optimizer.onrender.com](https://digimon-build-optimizer.onrender.com)** (plano free do Render: o primeiro acesso depois de um tempo parado leva uns 30-60 s para acordar)
+
 Exemplo de pergunta que o otimizador responde:
 
 > Quero uma Lilithmon com 200 de ABI e as skills Acceleration Boost, Mental Charge, Safety Guard e
