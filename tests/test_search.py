@@ -71,3 +71,12 @@ def test_free_target_leveling():
     assert free.steps[-1].exp == 0
     assert free.total_exp < paid.total_exp
     assert set(free.steps[-1].learned) == set(sk)
+
+
+def test_final_abi_is_not_capped_at_highest_requirement():
+    # o maior ABI exigido por uma digievolução é 120, mas o ABI real vai até 200 no Complete Edition
+    q = Query(target=D.by_name("Greymon").id, start=(D.by_name("Agumon").id,), start_abi=150)
+    res = optimize(R, q)
+    assert res is not None
+    assert res.steps[-1].abi_after > 150
+    assert all(s.abi_after <= 200 for s in res.steps)

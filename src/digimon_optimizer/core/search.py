@@ -351,6 +351,14 @@ class _Search:
                 cost = sum(self.r.training_cost(k, v) for k, v in ev[1].items())
                 edges.append((tgt, ev[0], cost, tgt.requirements.get("abi", 0)))
             self.evo_edges[sid] = edges
+        # o treino no DigiFarm também depende do ABI: o teto precisa cobrir o treino mais caro
+        # (treinos que nem com ABI máximo dá para pagar ficam de fora: são impossíveis de qualquer jeito)
+        top_points = self.r.training_points(self.r.abi_cap)
+        max_train = max((e[2] for es in self.evo_edges.values() for e in es if e[2] <= top_points), default=0)
+        abi_for_train = 0
+        while abi_for_train < self.r.abi_cap and self.r.training_points(abi_for_train) < max_train:
+            abi_for_train += 1
+        self.abi_ceiling = min(self.r.abi_cap, max(self.abi_ceiling, abi_for_train))
 
     def run(self) -> Result | None:
         q, r, d = self.q, self.r, self.d
@@ -493,7 +501,7 @@ class _Search:
         """Monta os passos a partir de (espécie, nível, destino, ação)."""
         r, d = self.r, self.d
         steps = []
-        abi, extra, mask = self.q.start_abi, 0, 0
+        abi, extra, mask = min(r.abi_cap, self.q.start_abi), 0, 0
         for sid, L, t, action in moves:
             sp = d.species[sid]
             new_mask = mask | self.mask_at[sid][L]
@@ -507,7 +515,8 @@ class _Search:
                 continue
             tgt = d.species[t]
             evo = action == "evolve"
-            abi = min(r.abi_cap, self.abi_ceiling, abi + r.abi_gain(sp, tgt, L, evo))
+            # o teto da busca só serve para podar estados; o ABI mostrado é o real (até o máximo do jogo)
+            abi = min(r.abi_cap, abi + r.abi_gain(sp, tgt, L, evo))
             extra = min(r.max_extra, extra + r.extra_max_level_gain(sp, tgt, L, evo))
             training = self._training(sp, tgt, L) if evo else {}
             steps.append(Step(sid, L, exp, learned, action, t, abi, r.max_level(tgt, extra),
