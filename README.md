@@ -77,6 +77,15 @@ docker build -t digimon-build-optimizer .
 docker run -p 8000:8000 digimon-build-optimizer
 ```
 
+A imagem escuta na porta de `$PORT` (padrão 8000), como o Render e outras plataformas esperam.
+
+### Hospedagem no Render (grátis)
+
+O `render.yaml` descreve o serviço (Docker, plano free). No Render: **New > Blueprint**, escolha este
+repositório e confirme. Cada push na `main` faz um deploy novo. O plano free hiberna após ~15 min sem
+acesso (o primeiro acesso depois disso leva uns 30-60 s) e tem CPU fraca, então as buscas mais pesadas
+demoram mais que no PC.
+
 API: `GET /api/games`, `GET /api/{jogo}/species`, `GET /api/{jogo}/skills`,
 `POST /api/{jogo}/optimize` (documentação interativa em `/docs`).
 
