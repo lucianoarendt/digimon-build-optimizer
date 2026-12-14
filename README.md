@@ -2,12 +2,6 @@
   <img src="docs/img/preview.png" alt="Digimon Build Optimizer: Nokia, Yuuko, Kyoko e Mirei" width="100%">
 </p>
 
-# digimon-build-optimizer
-
-<p align="center">
-  <img src="https://static.wikia.nocookie.net/digimon/images/0/08/Digimon_Story_Cyber_Sleuth_Logo.jpg/revision/latest" alt="Digimon Story Cyber Sleuth" width="420">
-</p>
-
 <img src="https://static.wikia.nocookie.net/digimon/images/1/1c/King_Drasil_%28Time_Stranger%29_b.jpg/revision/latest" alt="King Drasil" width="130" align="right">
 
 
