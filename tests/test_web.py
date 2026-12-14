@@ -46,3 +46,24 @@ def test_evolution_tree():
         for t in s["to"]:
             assert sid in sp[t]["from"], (s["name"], sp[t]["name"])
     assert client.get("/api/outro_jogo/evolutions").status_code == 404
+
+
+def test_recommend_skills():
+    assert client.get("/skills").status_code == 200
+    assert "Character Reversal" in client.get("/api/skill-presets").json()["todos"]
+    d = client.post("/api/cyber_sleuth_ce/recommend-skills", json={"digimon": "Lilithmon"}).json()
+    assert d["role"] == "magico"
+    names = [x["skill"] for x in d["skills"]]
+    assert names[0] == "Character Reversal" and "Spirit Drain" in names and "Physical Drain" not in names
+    assert sum(x["equip"] for x in d["skills"]) <= d["slots"]
+    # suporte físico leva Physical Drain e não Spirit Drain
+    d = client.post("/api/cyber_sleuth_ce/recommend-skills",
+                    json={"digimon": "WarGreymon", "role": "suporte"}).json()
+    names = [x["skill"] for x in d["skills"]]
+    assert "Physical Drain" in names and "Spirit Drain" not in names and "Acceleration Boost" not in names
+    # preset do usuário substitui o padrão
+    d = client.post("/api/cyber_sleuth_ce/recommend-skills",
+                    json={"digimon": "WarGreymon", "presets": {"todos": [], "fisico": ["Dispel"]}}).json()
+    assert [x["skill"] for x in d["skills"]] == ["Dispel"]
+    r = client.post("/api/cyber_sleuth_ce/recommend-skills", json={"digimon": "WarGreymon", "presets": {"todos": ["Xyz"]}})
+    assert r.status_code == 400

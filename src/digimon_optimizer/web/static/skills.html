@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recomendação de skills · Digimon Build Optimizer</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%232f6fed'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <nav class="nav"><a href="/">Otimizador</a><a href="/arvore">Árvore de evoluções</a><a href="/skills" aria-current="page">Skills</a></nav>
+  <h1>Recomendação de skills</h1>
+  <p class="sub">Cyber Sleuth Complete Edition · escolhe as skills herdáveis pelo papel do Digimon, usando os seus presets</p>
+</header>
+
+<main>
+<div class="left">
+  <form id="reco-form" class="card" autocomplete="off">
+    <h2>Digimon</h2>
+    <label>Digimon
+      <input id="digimon" list="species-list" required placeholder="ex.: Lilithmon">
+    </label>
+    <label>Papel
+      <select id="role">
+        <option value="auto">Automático (ATK x INT)</option>
+        <option value="fisico">Atacante físico</option>
+        <option value="magico">Atacante mágico</option>
+        <option value="suporte">Suporte</option>
+      </select>
+    </label>
+    <label id="side-wrap" hidden>Lado do suporte (escolhe o dreno)
+      <select id="side">
+        <option value="auto">Automático (ATK x INT)</option>
+        <option value="fisico">Físico: Physical Drain</option>
+        <option value="magico">Mágico: Spirit Drain</option>
+      </select>
+    </label>
+    <button type="submit" class="primary">Recomendar</button>
+  </form>
+
+  <section class="card" id="presets">
+    <h2>Meus presets</h2>
+    <p class="muted">Em ordem de prioridade: as primeiras que cabem nos espaços de equipar entram. Use ↑ ↓ para reordenar. Fica salvo neste navegador.</p>
+    <div id="preset-lists"></div>
+    <button type="button" id="reset-presets">Restaurar padrão</button>
+    <small id="preset-msg" aria-live="polite"></small>
+  </section>
+</div>
+
+<section id="reco-out">
+  <div class="card" id="reco-status"><p class="muted">Escolha um Digimon para ver as skills recomendadas.</p></div>
+  <div class="card" id="reco-result" hidden></div>
+</section>
+</main>
+
+<datalist id="species-list"></datalist>
+<datalist id="skill-list"></datalist>
+<script src="/static/skills.js"></script>
+</body>
+</html>
