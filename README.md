@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/img/preview.png" alt="Digimon Build Optimizer: Nokia, Yuuko, Kyoko e Mirei" width="100%">
+</p>
+
 # digimon-build-optimizer
 
 <p align="center">
