@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Árvore de evoluções · Digimon Build Optimizer</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%232f6fed'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <nav class="nav"><a href="/">Otimizador</a><a href="/arvore" aria-current="page">Árvore de evoluções</a></nav>
+  <h1>Árvore de evoluções</h1>
+  <p class="sub">Cyber Sleuth Complete Edition · clique num Digimon para andar pela árvore</p>
+</header>
+
+<div class="tree-page">
+  <form id="tree-form" class="card tree-controls" autocomplete="off">
+    <label>Digimon
+      <div class="row">
+        <input id="tree-search" list="species-list" placeholder="ex.: Lilithmon" aria-label="Digimon">
+        <button type="submit">Ver</button>
+      </div>
+    </label>
+    <label>Níveis de cada lado
+      <select id="tree-depth">
+        <option value="1">1</option>
+        <option value="2" selected>2</option>
+        <option value="3">3</option>
+      </select>
+    </label>
+    <div class="tree-hist">
+      <span class="muted">Visitados:</span>
+      <span id="tree-history"></span>
+    </div>
+  </form>
+
+  <p id="tree-status" class="muted" aria-live="polite"></p>
+
+  <section class="card" id="tree-card" hidden>
+    <p class="legend">
+      <span>← <b>de-digievolui para</b> (não exige nada)</span>
+      <span><b>digievolui para</b> → (requisitos no cartão)</span>
+      <span class="cam-badge">CAM</span>
+      <span class="badge">★ item / quest / DNA</span>
+    </p>
+    <div class="tree-wrap" id="tree-wrap">
+      <svg id="tree-lines" aria-hidden="true"></svg>
+      <div id="tree-cols" class="tree-cols"></div>
+    </div>
+  </section>
+
+  <section class="card" id="tree-detail" hidden></section>
+</div>
+
+<datalist id="species-list"></datalist>
+<script src="/static/tree.js"></script>
+</body>
+</html>

@@ -49,6 +49,11 @@ def index():
     return FileResponse(STATIC / "index.html")
 
 
+@app.get("/arvore")
+def tree_page():
+    return FileResponse(STATIC / "tree.html")
+
+
 @app.get("/api/games")
 def games():
     return [{"id": g, "title": load_rules(g).data.title} for g in GAMES]
@@ -75,6 +80,34 @@ def species(game: str):
     d = _rules(game).data
     return [{"id": s.id, "name": s.name, "stage": s.stage} for s in sorted(d.species.values(), key=lambda s: s.name)
             if s.evolves_to or s.evolves_from]
+
+
+@lru_cache(maxsize=8)
+def _evolutions(game: str) -> dict:
+    d = load_rules(game).data
+    out = {}
+    for s in d.species.values():
+        if not (s.evolves_to or s.evolves_from):
+            continue
+        out[s.id] = {
+            "name": s.name, "stage": s.stage, "max_level": s.max_level, "memory": s.memory,
+            "attribute": s.attribute, "type": s.type,
+            "requirements": s.requirements, "special": s.special_requirement,
+            "to": [x for x in s.evolves_to if x in d.species],
+            "from": [x for x in s.evolves_from if x in d.species],
+            "skills": sorted(([d.skills.get(k, k), lv] for k, lv in s.skills.items()), key=lambda t: t[1]),
+        }
+    return {"stages": d.stages, "species": out}
+
+
+@app.get("/api/{game}/evolutions")
+def evolutions(game: str):
+    """Árvore inteira de digievoluções: o navegador anda nela sem novas chamadas.
+
+    `requirements` de uma espécie vale para digievoluir PARA ela; devolver não exige nada.
+    """
+    _rules(game)
+    return _evolutions(game)
 
 
 @app.get("/api/{game}/skills")

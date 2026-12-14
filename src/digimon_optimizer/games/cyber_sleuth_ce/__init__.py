@@ -29,6 +29,8 @@ def load() -> GameData:
             base_stats=tuple(s["base_stats"]),
             growth_type=s["growth_type"],
             signature_skills=s["signature_skills"],
+            attribute=s.get("attribute", ""),
+            type=s.get("type", ""),
         )
         for sid, s in raw["species"].items()
     }
