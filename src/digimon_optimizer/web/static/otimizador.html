@@ -46,7 +46,7 @@
   </section>
 
   <details class="card adv" id="adv">
-    <summary><span>Configurações avançadas</span><span class="adv-sum muted" id="adv-sum">CAM, batalhas, Digimon inicial</span></summary>
+    <summary><span class="adv-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></span><span class="adv-title">Configurações avançadas</span><span class="adv-sum muted" id="adv-sum">CAM, batalhas, Digimon inicial</span></summary>
     <h3>Regras</h3>
     <label>CAM máximo nas digievoluções
       <input id="cam_max" type="number" min="0" max="100" value="0">
@@ -59,8 +59,12 @@
     </fieldset>
     <label id="battle-wrap" hidden>EXP por batalha
       <input id="exp_per_battle" type="number" min="1" value="45000">
-      <small id="epb-src">Não sabe quanto? <a href="/onde-upar">Veja onde upar</a> e use a média do lugar.</small>
+      <small id="epb-src">Quanto de EXP uma batalha rende para o seu time.</small>
     </label>
+    <a class="assist" href="/onde-upar">
+      <span class="assist-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span>
+      <span><b>Não sabe onde upar?</b><small>Veja os lugares com mais EXP no seu capítulo e use a média aqui</small></span>
+    </a>
     <label>Custo extra por troca de espécie (em EXP)
       <input id="step_cost" type="number" min="0" value="1000">
       <small>Evita centenas de ciclos que economizam pouca EXP. 0 = só EXP.</small>
@@ -78,11 +82,6 @@
     <label class="inline"><input type="checkbox" id="allow_special"> Aceitar evoluções com item, quest ou DNA</label>
   </details>
 </form>
-
-  <a class="assist" href="/onde-upar">
-    <span class="assist-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span>
-    <span><b>Onde upar</b><small>Os lugares com mais EXP no seu capítulo, já no modo batalhas</small></span>
-  </a>
 
   <section class="card" id="saved" hidden>
     <h2>Suas builds</h2>

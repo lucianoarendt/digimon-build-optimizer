@@ -224,3 +224,13 @@ button.link[aria-current=true] { color: var(--ink); }
 .assist-ico { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--accent); }
 .assist-ico svg { width: 18px; height: 18px; fill: none; stroke: var(--accent-ink); stroke-width: 2; stroke-linejoin: round; }
 .card .assist { margin: 0 0 16px; }
+/* configurações avançadas mais chamativas */
+details.adv#adv { border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
+details.adv#adv:not([open]):hover { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 5%, var(--card)); }
+#adv > summary { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 2px 12px; }
+#adv > summary::before { order: 3; grid-column: 3; grid-row: 1 / span 2; border-color: var(--accent); }
+#adv .adv-ico { grid-row: 1 / span 2; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: color-mix(in srgb, var(--accent) 14%, var(--card)); }
+#adv .adv-ico svg { width: 18px; height: 18px; fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; }
+#adv .adv-title { color: var(--accent); font-size: 15px; }
+#adv .adv-sum { grid-column: 2; }
+.adv .assist { margin: 4px 0 16px; }
