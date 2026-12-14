@@ -55,7 +55,12 @@ $("reset-presets").addEventListener("click", () => {
 });
 $("role").addEventListener("change", () => { $("side-wrap").hidden = $("role").value !== "suporte"; if (last) recommend(); });
 $("side").addEventListener("change", () => { if (last) recommend(); });
-$("reco-form").addEventListener("submit", (e) => { e.preventDefault(); recommend(); });
+$("reco-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  await recommend();
+  // no celular o resultado fica abaixo do formulário: rola até ele
+  if (matchMedia("(max-width: 900px)").matches) $("reco-out").scrollIntoView({ block: "start" });
+});
 
 async function recommend() {
   const digimon = $("digimon").value.trim();
