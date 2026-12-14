@@ -24,6 +24,8 @@ class Species:
     base_stats: tuple[int, ...] = ()  # formato do jogo (ver regras do jogo)
     growth_type: str = ""
     signature_skills: int = 1
+    attribute: str = ""  # vaccine, data, virus, free...
+    type: str = ""
 
     @property
     def cam_required(self) -> int:

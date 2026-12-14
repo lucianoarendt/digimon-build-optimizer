@@ -31,3 +31,18 @@ def test_bad_input():
     r = client.post("/api/cyber_sleuth_ce/optimize", json={"target": "Naomon"})
     assert r.status_code == 400
     assert client.post("/api/outro_jogo/optimize", json={"target": "Agumon"}).status_code == 404
+
+
+def test_evolution_tree():
+    assert client.get("/arvore").status_code == 200
+    d = client.get("/api/cyber_sleuth_ce/evolutions").json()
+    sp = d["species"]
+    lil = next(s for s in sp.values() if s["name"] == "Lilithmon")
+    assert lil["requirements"]["abi"] == 80
+    assert {sp[i]["name"] for i in lil["from"]} >= {"Lilamon"}
+    assert any(n == "Spirit Drain" for n, _ in lil["skills"])
+    # as ligações são consistentes nos dois sentidos
+    for sid, s in sp.items():
+        for t in s["to"]:
+            assert sid in sp[t]["from"], (s["name"], sp[t]["name"])
+    assert client.get("/api/outro_jogo/evolutions").status_code == 404

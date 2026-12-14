@@ -345,3 +345,7 @@ $("builds").addEventListener("click", (e) => {
 loadLists();
 renderChips();
 renderBuilds();
+
+// vindo da árvore de evoluções: /?alvo=Lilithmon
+const alvo = new URLSearchParams(location.search).get("alvo");
+if (alvo) { $("target").value = alvo; $("target").focus(); }
