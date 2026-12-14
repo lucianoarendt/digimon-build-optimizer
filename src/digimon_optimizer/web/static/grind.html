@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Onde upar · Digimon Build Optimizer</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%232f6fed'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="/"><span class="logo" aria-hidden="true"></span>Digimon Build Optimizer</a>
+    <nav class="nav" aria-label="Páginas"><a href="/otimizador">Otimizador</a><a href="/skills">Skills</a><a href="/onde-upar" aria-current="page">Onde upar</a><a href="/arvore" class="nav-side">Árvore de evoluções</a></nav>
+  </div>
+</header>
+<div class="page-head">
+  <h1>Onde upar</h1>
+  <p class="sub">Os lugares com mais EXP no ponto da história em que você está. "Usar no otimizador" leva a média do lugar para o modo batalhas.</p>
+</div>
+
+<div class="narrow-page">
+<section class="card" id="grind">
+  <form id="grind-form" class="grind-form" autocomplete="off">
+    <label>Jogo
+      <select id="grind-game"></select>
+    </label>
+    <label>Capítulo
+      <select id="grind-chapter"></select>
+    </label>
+    <label>PlatinumNumemon na equipe
+      <input id="grind-pn" type="number" min="0" max="3" value="0">
+    </label>
+    <label>Tactician USBs equipados
+      <input id="grind-usb" type="number" min="0" max="9" value="0">
+    </label>
+  </form>
+  <div id="grind-out" aria-live="polite"></div>
+</section>
+</div>
+
+<footer class="foot">
+  <span>Cyber Sleuth Complete Edition · dados extraídos do jogo</span>
+  <a href="https://github.com/lucianoarendt/digimon-build-optimizer" target="_blank" rel="noopener">GitHub</a>
+</footer>
+<script src="/static/grind.js"></script>
+</body>
+</html>

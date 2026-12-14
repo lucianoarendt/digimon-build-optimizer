@@ -125,7 +125,10 @@ function renderDetail(id) {
   $("tree-detail").innerHTML = `
     <div class="detail-head">
       <h2>${esc(sp.name)}</h2>
-      <a class="badge pick" href="/?alvo=${encodeURIComponent(sp.name)}">Usar como alvo no otimizador</a>
+      <span class="jump">
+        <a class="pick" href="/otimizador?alvo=${encodeURIComponent(sp.name)}">Usar como alvo no otimizador</a>
+        <a href="/skills?digimon=${encodeURIComponent(sp.name)}">Recomendar skills</a>
+      </span>
     </div>
     <dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
     <h3>Para digievoluir para ${esc(sp.name)}</h3>

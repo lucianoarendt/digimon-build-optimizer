@@ -8,8 +8,8 @@ import time
 from functools import lru_cache
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException, Query as Q
-from fastapi.responses import FileResponse
+from fastapi import FastAPI, HTTPException, Query as Q, Request
+from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -45,8 +45,21 @@ def _rules(game: str):
 
 
 @app.get("/")
-def index():
-    return FileResponse(STATIC / "index.html")
+def home(request: Request):
+    # Links antigos (/?alvo=...) eram do otimizador, que agora fica em /otimizador.
+    if request.url.query:
+        return RedirectResponse(f"/otimizador?{request.url.query}")
+    return FileResponse(STATIC / "home.html")
+
+
+@app.get("/otimizador")
+def optimizer_page():
+    return FileResponse(STATIC / "otimizador.html")
+
+
+@app.get("/onde-upar")
+def grind_page():
+    return FileResponse(STATIC / "grind.html")
 
 
 @app.get("/arvore")

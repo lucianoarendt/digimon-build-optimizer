@@ -10,6 +10,10 @@ def test_lists():
     assert any(s["name"] == "Lilithmon" for s in sp)
     assert "Spirit Drain" in client.get("/api/cyber_sleuth_ce/skills").json()
     assert client.get("/").status_code == 200
+    assert client.get("/otimizador").status_code == 200
+    assert client.get("/onde-upar").status_code == 200
+    r = client.get("/?alvo=Lilithmon", follow_redirects=False)
+    assert r.status_code == 307 and r.headers["location"] == "/otimizador?alvo=Lilithmon"
 
 
 def test_optimize_and_graph():

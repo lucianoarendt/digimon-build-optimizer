@@ -8,11 +8,16 @@
 <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-<header>
-  <nav class="nav"><a href="/">Otimizador</a><a href="/arvore" aria-current="page">Árvore de evoluções</a><a href="/skills">Skills</a></nav>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="/"><span class="logo" aria-hidden="true"></span>Digimon Build Optimizer</a>
+    <nav class="nav" aria-label="Páginas"><a href="/otimizador">Otimizador</a><a href="/skills">Skills</a><a href="/onde-upar">Onde upar</a><a href="/arvore" class="nav-side" aria-current="page">Árvore de evoluções</a></nav>
+  </div>
+</header>
+<div class="page-head">
   <h1>Árvore de evoluções</h1>
   <p class="sub">Cyber Sleuth Complete Edition · clique num Digimon para andar pela árvore</p>
-</header>
+</div>
 
 <div class="tree-page">
   <form id="tree-form" class="card tree-controls" autocomplete="off">
@@ -55,5 +60,9 @@
 
 <datalist id="species-list"></datalist>
 <script src="/static/tree.js"></script>
+<footer class="foot">
+  <span>Cyber Sleuth Complete Edition · dados extraídos do jogo</span>
+  <a href="https://github.com/lucianoarendt/digimon-build-optimizer" target="_blank" rel="noopener">GitHub</a>
+</footer>
 </body>
 </html>

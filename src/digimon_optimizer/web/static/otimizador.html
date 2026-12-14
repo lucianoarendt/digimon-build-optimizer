@@ -8,28 +8,28 @@
 <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-<header>
-  <nav class="nav"><a href="/" aria-current="page">Otimizador</a><a href="/arvore">Árvore de evoluções</a><a href="/skills">Skills</a></nav>
-  <h1>Digimon Build Optimizer</h1>
-  <p class="sub">Cyber Sleuth Complete Edition · caminho de digievoluções com menos EXP (ou menos batalhas)</p>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="/"><span class="logo" aria-hidden="true"></span>Digimon Build Optimizer</a>
+    <nav class="nav" aria-label="Páginas"><a href="/otimizador" aria-current="page">Otimizador</a><a href="/skills">Skills</a><a href="/onde-upar">Onde upar</a><a href="/arvore" class="nav-side">Árvore de evoluções</a></nav>
+  </div>
 </header>
+<div class="page-head">
+  <h1>Otimizador de build</h1>
+  <p class="sub">Cyber Sleuth Complete Edition · caminho de digievoluções com menos EXP (ou menos batalhas)</p>
+</div>
 
 <main>
 <div class="left">
-<section class="card" id="saved">
-  <h2>Builds salvas</h2>
-  <p id="builds-empty" class="muted">Nenhuma ainda. Depois de otimizar, use "Salvar build" no resultado.</p>
-  <ul id="builds"></ul>
-  <small>Ficam só neste navegador.</small>
-</section>
 <form id="form" autocomplete="off">
   <section class="card">
-    <h2>Objetivo</h2>
+    <h2>O que você quer montar</h2>
     <label>Digimon alvo
       <input id="target" list="species-list" required placeholder="ex.: Lilithmon">
     </label>
     <label>ABI mínimo no final
       <input id="target_abi" type="number" min="0" max="200" value="0">
+      <small>0 se não importa. 200 é o máximo.</small>
     </label>
     <label>Skills herdáveis
       <div class="chips" id="skill-chips"></div>
@@ -38,10 +38,13 @@
         <button type="button" id="add-skill">Adicionar</button>
       </div>
     </label>
+    <p class="hint">Não sabe quais? <a id="suggest-skills" href="/skills">Ver as skills recomendadas</a></p>
+    <button type="submit" id="go" class="primary">Otimizar</button>
   </section>
 
-  <section class="card">
-    <h2>Regras</h2>
+  <details class="card adv" id="adv">
+    <summary><span>Configurações avançadas</span><span class="adv-sum muted" id="adv-sum">CAM, batalhas, Digimon inicial</span></summary>
+    <h3>Regras</h3>
     <label>CAM máximo nas digievoluções
       <input id="cam_max" type="number" min="0" max="100" value="100">
       <small>Se não der com esse limite, ele sobe até o mínimo obrigatório.</small>
@@ -51,19 +54,18 @@
       <label class="inline"><input type="radio" name="mode" value="exp" checked> EXP total</label>
       <label class="inline"><input type="radio" name="mode" value="battles"> Batalhas (late game)</label>
     </fieldset>
-    <label class="inline"><input type="checkbox" id="count_target"> Contar a EXP de upar o alvo no final</label>
-    <small>Desligado: o alvo vai ao nível máximo de qualquer jeito, então as skills que ele aprende saem de graça.</small>
     <label id="battle-wrap" hidden>EXP por batalha
       <input id="exp_per_battle" type="number" min="1" value="45000">
+      <small id="epb-src">Não sabe quanto? <a href="/onde-upar">Veja onde upar</a> e use a média do lugar.</small>
     </label>
     <label>Custo extra por troca de espécie (em EXP)
       <input id="step_cost" type="number" min="0" value="1000">
       <small>Evita centenas de ciclos que economizam pouca EXP. 0 = só EXP.</small>
     </label>
-  </section>
+    <label class="inline"><input type="checkbox" id="count_target"> Contar a EXP de upar o alvo no final</label>
+    <small>Desligado: o alvo vai ao nível máximo de qualquer jeito, então as skills que ele aprende saem de graça.</small>
 
-  <section class="card">
-    <h2>Começo <span class="opt">(opcional)</span></h2>
+    <h3>Começo</h3>
     <label>Digimon inicial
       <input id="start" list="species-list" placeholder="vazio = Baby mais próximo">
     </label>
@@ -71,14 +73,23 @@
       <input id="start_abi" type="number" min="0" max="200" value="0">
     </label>
     <label class="inline"><input type="checkbox" id="allow_special"> Aceitar evoluções com item, quest ou DNA</label>
-  </section>
-
-  <button type="submit" id="go" class="primary">Otimizar</button>
+  </details>
 </form>
+
+  <section class="card" id="saved" hidden>
+    <h2>Suas builds</h2>
+    <ul id="builds"></ul>
+    <small>Ficam só neste navegador.</small>
+  </section>
 </div>
 
-<section id="out" hidden>
-  <div id="status" class="card"></div>
+<section id="out">
+  <div id="intro" class="card empty-state">
+    <h2>O caminho aparece aqui</h2>
+    <p class="muted">Escolha o Digimon que você quer, o ABI e as skills que ele deve herdar. O otimizador monta a sequência de digievoluções e devoluções que gasta menos EXP.</p>
+    <button type="button" id="example">Carregar um exemplo: Lilithmon com ABI 200</button>
+  </div>
+  <div id="status" class="card" hidden></div>
   <div id="result" hidden>
     <div class="card">
       <div class="summary" id="summary"></div>
@@ -87,6 +98,7 @@
         <button type="submit">Salvar build</button>
       </form>
       <small id="save-msg" aria-live="polite"></small>
+      <div class="jump" id="jump"></div>
     </div>
     <div class="card">
       <h2>Caminho</h2>
@@ -106,29 +118,12 @@
 </section>
 </main>
 
-<section class="grind card" id="grind" aria-labelledby="grind-title">
-  <h2 id="grind-title">Onde upar</h2>
-  <p class="muted">Escolha o jogo e o capítulo em que você está. A lista mostra os lugares já liberados com mais EXP por inimigo derrotado. "Usar no otimizador" põe a média do lugar no campo EXP por batalha.</p>
-  <form id="grind-form" class="grind-form" autocomplete="off">
-    <label>Jogo
-      <select id="grind-game"></select>
-    </label>
-    <label>Capítulo
-      <select id="grind-chapter"></select>
-    </label>
-    <label>PlatinumNumemon na equipe
-      <input id="grind-pn" type="number" min="0" max="3" value="0">
-    </label>
-    <label>Tactician USBs equipados
-      <input id="grind-usb" type="number" min="0" max="9" value="0">
-    </label>
-  </form>
-  <div id="grind-out" aria-live="polite"></div>
-</section>
-
 <datalist id="species-list"></datalist>
 <datalist id="skill-list"></datalist>
 <script src="/static/app.js"></script>
-<script src="/static/grind.js"></script>
+<footer class="foot">
+  <span>Cyber Sleuth Complete Edition · dados extraídos do jogo</span>
+  <a href="https://github.com/lucianoarendt/digimon-build-optimizer" target="_blank" rel="noopener">GitHub</a>
+</footer>
 </body>
 </html>
