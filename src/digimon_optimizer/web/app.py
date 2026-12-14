@@ -44,7 +44,7 @@ def _rules(game: str):
     return load_rules(game)
 
 
-@app.get("/")
+@app.api_route("/", methods=["GET", "HEAD"])
 def home(request: Request):
     # Links antigos (/?alvo=...) eram do otimizador, que agora fica em /otimizador.
     if request.url.query:
@@ -52,22 +52,22 @@ def home(request: Request):
     return FileResponse(STATIC / "home.html")
 
 
-@app.get("/otimizador")
+@app.api_route("/otimizador", methods=["GET", "HEAD"])
 def optimizer_page():
     return FileResponse(STATIC / "otimizador.html")
 
 
-@app.get("/onde-upar")
+@app.api_route("/onde-upar", methods=["GET", "HEAD"])
 def grind_page():
     return FileResponse(STATIC / "grind.html")
 
 
-@app.get("/arvore")
+@app.api_route("/arvore", methods=["GET", "HEAD"])
 def tree_page():
     return FileResponse(STATIC / "tree.html")
 
 
-@app.get("/skills")
+@app.api_route("/skills", methods=["GET", "HEAD"])
 def skills_page():
     return FileResponse(STATIC / "skills.html")
 
