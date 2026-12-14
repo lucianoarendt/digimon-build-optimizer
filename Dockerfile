@@ -12,5 +12,7 @@ COPY src/ src/
 RUN pip install --no-cache-dir ".[web]"
 COPY --from=search /build/target/release/dbo-search /usr/local/bin/dbo-search
 ENV DBO_SEARCH_BIN=/usr/local/bin/dbo-search
+# Render (e outras plataformas) informam a porta em $PORT; localmente cai na 8000
+ENV PORT=8000
 EXPOSE 8000
-CMD ["uvicorn", "digimon_optimizer.web.app:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["sh", "-c", "exec uvicorn digimon_optimizer.web.app:app --host 0.0.0.0 --port ${PORT} --proxy-headers --forwarded-allow-ips='*'"]
