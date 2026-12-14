@@ -1,7 +1,5 @@
-# digimon-build-optimizer
-
 <p align="center">
-  <img src="https://static.wikia.nocookie.net/digimon/images/0/08/Digimon_Story_Cyber_Sleuth_Logo.jpg/revision/latest" alt="Digimon Story Cyber Sleuth" width="420">
+  <img src="docs/img/preview.png" alt="Digimon Build Optimizer: Nokia, Yuuko, Kyoko e Mirei" width="100%">
 </p>
 
 <img src="https://static.wikia.nocookie.net/digimon/images/1/1c/King_Drasil_%28Time_Stranger%29_b.jpg/revision/latest" alt="King Drasil" width="130" align="right">
@@ -9,6 +7,8 @@
 
 Otimizador de builds de Digimon usando A*. Começa pelo **Digimon Story Cyber Sleuth: Complete Edition**,
 com a arquitetura pronta para outros jogos (ex.: Time Stranger).
+
+**🌐 Use online: [digimon-build-optimizer.onrender.com](https://digimon-build-optimizer.onrender.com)** (plano free do Render: o primeiro acesso depois de um tempo parado leva uns 30-60 s para acordar)
 
 Exemplo de pergunta que o otimizador responde:
 
