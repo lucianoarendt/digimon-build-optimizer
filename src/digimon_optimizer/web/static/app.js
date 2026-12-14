@@ -78,7 +78,7 @@ function writeForm(f) {
   $("target_abi").value = f.target_abi ?? 0;
   skills.splice(0, skills.length, ...(f.skills ?? []));
   renderChips();
-  $("cam_max").value = f.cam_max ?? 100;
+  $("cam_max").value = f.cam_max ?? 0;
   document.querySelector(`input[name=mode][value=${f.mode === "battles" ? "battles" : "exp"}]`).checked = true;
   $("battle-wrap").hidden = f.mode !== "battles";
   $("exp_per_battle").value = f.exp_per_battle || 45000;
@@ -346,7 +346,7 @@ $("builds").addEventListener("click", (e) => {
 });
 
 // ---------- configurações avançadas, rascunho e links ----------
-const DEFAULTS = { cam_max: 100, mode: "exp", step_cost: 1000, count_target_leveling: false, start: "", start_abi: 0, allow_special: false };
+const DEFAULTS = { cam_max: 0, mode: "exp", step_cost: 1000, count_target_leveling: false, start: "", start_abi: 0, allow_special: false };
 const DRAFT = "dbo:draft";
 
 // Resumo das configurações avançadas que fogem do padrão, para mostrar com o bloco fechado.

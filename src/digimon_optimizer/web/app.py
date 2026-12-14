@@ -29,7 +29,7 @@ class OptimizeRequest(BaseModel):
     target: str = Field(description="Digimon alvo, ex.: Lilithmon")
     target_abi: int = Field(0, ge=0, le=200)
     skills: list[str] = Field(default_factory=list, max_length=19)
-    cam_max: int = Field(100, ge=0, le=100)
+    cam_max: int = Field(0, ge=0, le=100)
     start: list[str] = Field(default_factory=list, description="vazio = Baby mais próximo")
     start_abi: int = Field(0, ge=0, le=200)
     step_cost: int = Field(1000, ge=0, le=1_000_000)
