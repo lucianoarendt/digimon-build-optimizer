@@ -29,7 +29,7 @@ class OptimizeRequest(BaseModel):
     target: str = Field(description="Digimon alvo, ex.: Lilithmon")
     target_abi: int = Field(0, ge=0, le=200)
     skills: list[str] = Field(default_factory=list, max_length=19)
-    cam_max: int = Field(100, ge=0, le=100)
+    cam_max: int = Field(0, ge=0, le=100)
     start: list[str] = Field(default_factory=list, description="vazio = Baby mais próximo")
     start_abi: int = Field(0, ge=0, le=200)
     step_cost: int = Field(1000, ge=0, le=1_000_000)
@@ -186,7 +186,8 @@ def _cached(game: str, key: tuple):
         "cam_used": res.cam_used,
         "cam_limit": res.cam_limit,
         "final_abi": res.steps[-1].abi_after if res.steps else 0,
-        "warnings": res.warnings,
+        # CAM 0 no site = "o menor possível": subir até o obrigatório é o esperado, então sem aviso.
+        "warnings": [w for w in res.warnings if not (cam_max == 0 and w.startswith("Impossível com CAM"))],
         "expansions": res.expansions,
         "seconds": round(time.time() - t, 2),
         "steps": group_steps(res, d),

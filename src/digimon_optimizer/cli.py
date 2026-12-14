@@ -81,7 +81,7 @@ def main(argv=None) -> int:
     ap.add_argument("--target", required=True, help="Digimon alvo, ex.: Lilithmon")
     ap.add_argument("--abi", type=int, default=0, help="ABI desejado no final")
     ap.add_argument("--skill", action="append", default=[], help="skill herdável desejada (repita)")
-    ap.add_argument("--cam", type=int, default=100, help="CAM máximo aceito nas digievoluções")
+    ap.add_argument("--cam", type=int, default=0, help="CAM máximo aceito nas digievoluções (0 = o menor possível)")
     ap.add_argument("--start", action="append", default=[], help="Digimon inicial (padrão: Baby mais próximo)")
     ap.add_argument("--start-abi", type=int, default=0)
     ap.add_argument("--step-cost", type=int, default=1000,

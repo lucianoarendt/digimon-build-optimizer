@@ -71,3 +71,11 @@ def test_recommend_skills():
     assert [x["skill"] for x in d["skills"]] == ["Dispel"]
     r = client.post("/api/cyber_sleuth_ce/recommend-skills", json={"digimon": "WarGreymon", "presets": {"todos": ["Xyz"]}})
     assert r.status_code == 400
+
+
+def test_cam_default_zero_has_no_warning():
+    # Seraphimon exige CAM 50: partindo do padrão 0 o limite sobe sem aviso; com outro limite o aviso continua
+    d = client.post("/api/cyber_sleuth_ce/optimize", json={"target": "Seraphimon"}).json()
+    assert d["found"] and d["cam_used"] == 50 and d["warnings"] == []
+    d = client.post("/api/cyber_sleuth_ce/optimize", json={"target": "Seraphimon", "cam_max": 10}).json()
+    assert any("subiu" in w for w in d["warnings"])

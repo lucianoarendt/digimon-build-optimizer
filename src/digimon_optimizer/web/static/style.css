@@ -111,7 +111,8 @@ select { width: 100%; margin-top: 4px; padding: 8px 10px; border: 1px solid var(
 .tips li { margin-bottom: 6px; }
 .src { font-size: 12px; }
 a { color: var(--accent); }
-.spot .use { margin: 0; padding: 4px 10px; font-size: 13px; }
+.spot .use { margin: 0; padding: 6px 14px; font-size: 13px; font-weight: 600; background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.spot .use:hover { filter: brightness(1.1); }
 /* ---------- links entre as páginas ---------- */
 .jump { display: flex; flex-wrap: wrap; gap: 8px; }
 .jump a { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink); font-size: 13px; font-weight: 600; text-decoration: none; }
@@ -216,3 +217,22 @@ button.link[aria-current=true] { color: var(--ink); }
 }
 @media (prefers-reduced-motion: reduce) { .adv > summary::before { transition: none; } }
 @media (prefers-color-scheme: dark) { .hero-art { border: 0; box-shadow: none; } }
+/* atalhos para as ferramentas de ajuda (skills e onde upar) */
+.assist { display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin: 0 0 16px; border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line)); border-radius: 10px; background: color-mix(in srgb, var(--accent) 7%, var(--card)); color: var(--ink); text-decoration: none; }
+.assist:hover { border-color: var(--accent); }
+.assist b { display: block; font-size: 14px; }
+.assist small { margin-top: 1px; font-size: 12.5px; }
+.assist-ico { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--accent); }
+.assist-ico svg { width: 18px; height: 18px; fill: none; stroke: var(--accent-ink); stroke-width: 2; stroke-linejoin: round; }
+.card .assist { margin: 0 0 16px; }
+/* configurações avançadas mais chamativas */
+details.adv#adv { border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
+details.adv#adv:not([open]):hover { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 5%, var(--card)); }
+#adv > summary { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 2px 12px; }
+#adv > summary::before { order: 3; grid-column: 3; grid-row: 1 / span 2; border-color: var(--ink); }
+#adv .adv-ico { grid-row: 1 / span 2; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--accent); }
+#adv .adv-ico svg { width: 18px; height: 18px; fill: none; stroke: var(--accent-ink); stroke-width: 2; stroke-linecap: round; }
+#adv .adv-title { color: var(--ink); font-size: 15px; }
+#adv .adv-sum { grid-column: 2; }
+.adv .assist { margin: 4px 0 16px; }
+input.flash { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent); transition: box-shadow .3s; }

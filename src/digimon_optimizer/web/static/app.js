@@ -78,7 +78,7 @@ function writeForm(f) {
   $("target_abi").value = f.target_abi ?? 0;
   skills.splice(0, skills.length, ...(f.skills ?? []));
   renderChips();
-  $("cam_max").value = f.cam_max ?? 100;
+  $("cam_max").value = f.cam_max ?? 0;
   document.querySelector(`input[name=mode][value=${f.mode === "battles" ? "battles" : "exp"}]`).checked = true;
   $("battle-wrap").hidden = f.mode !== "battles";
   $("exp_per_battle").value = f.exp_per_battle || 45000;
@@ -346,7 +346,7 @@ $("builds").addEventListener("click", (e) => {
 });
 
 // ---------- configurações avançadas, rascunho e links ----------
-const DEFAULTS = { cam_max: 100, mode: "exp", step_cost: 1000, count_target_leveling: false, start: "", start_abi: 0, allow_special: false };
+const DEFAULTS = { cam_max: 0, mode: "exp", step_cost: 1000, count_target_leveling: false, start: "", start_abi: 0, allow_special: false };
 const DRAFT = "dbo:draft";
 
 // Resumo das configurações avançadas que fogem do padrão, para mostrar com o bloco fechado.
@@ -366,7 +366,9 @@ function updateAdvanced() {
 
 function updateLinks() {
   const t = $("target").value.trim();
-  $("suggest-skills").href = t && speciesNames.has(t) ? `/skills?digimon=${encodeURIComponent(t)}` : "/skills";
+  const known = t && speciesNames.has(t);
+  $("suggest-skills").href = known ? `/skills?digimon=${encodeURIComponent(t)}` : "/skills";
+  $("suggest-skills").querySelector("b").textContent = known ? `Sugerir skills para ${t}` : "Sugerir skills";
 }
 
 // O rascunho fica na aba: ir à árvore ou às skills e voltar não perde o que foi preenchido.
@@ -409,6 +411,12 @@ if (epb > 0) {
   const lugar = params.get("lugar");
   if (lugar) $("epb-src").innerHTML = `Média de ${esc(lugar)}. <a href="/onde-upar">Trocar o lugar</a>`;
   $("adv").open = true;
+  // mostra onde o valor entrou: rola até o campo e destaca por um instante
+  requestAnimationFrame(() => {
+    $("battle-wrap").scrollIntoView({ block: "center" });
+    $("exp_per_battle").classList.add("flash");
+    setTimeout(() => $("exp_per_battle").classList.remove("flash"), 2400);
+  });
 }
 const autorun = params.get("run") === "1" && alvo;  // "Otimizar com as skills" da página de skills já calcula
 if (params.toString()) history.replaceState(null, "", location.pathname);
