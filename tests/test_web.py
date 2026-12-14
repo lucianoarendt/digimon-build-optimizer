@@ -79,3 +79,8 @@ def test_cam_default_zero_has_no_warning():
     assert d["found"] and d["cam_used"] == 50 and d["warnings"] == []
     d = client.post("/api/cyber_sleuth_ce/optimize", json={"target": "Seraphimon", "cam_max": 10}).json()
     assert any("subiu" in w for w in d["warnings"])
+
+
+def test_pages_answer_head_for_link_previews():
+    for path in ["/", "/otimizador", "/onde-upar", "/arvore", "/skills"]:
+        assert client.head(path).status_code == 200
