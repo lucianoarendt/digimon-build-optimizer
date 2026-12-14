@@ -17,7 +17,7 @@ from digimon_optimizer.core.fast import find_binary
 from digimon_optimizer.core.present import group_steps, path_graph
 from digimon_optimizer.core.search import Query, optimize
 from digimon_optimizer.games import GAMES, load_rules
-from digimon_optimizer import grinding
+from digimon_optimizer import grinding, skill_reco
 
 STATIC = Path(__file__).parent / "static"
 
@@ -52,6 +52,32 @@ def index():
 @app.get("/arvore")
 def tree_page():
     return FileResponse(STATIC / "tree.html")
+
+
+@app.get("/skills")
+def skills_page():
+    return FileResponse(STATIC / "skills.html")
+
+
+class RecommendRequest(BaseModel):
+    digimon: str
+    role: str = Field("auto", description="auto, fisico, magico ou suporte")
+    side: str = Field("auto", description="só para suporte: auto, fisico ou magico")
+    presets: dict[str, list[str]] | None = Field(None, description="vazio = presets padrão")
+
+
+@app.get("/api/skill-presets")
+def skill_presets():
+    return skill_reco.DEFAULT_PRESETS
+
+
+@app.post("/api/{game}/recommend-skills")
+def recommend_skills(game: str, req: RecommendRequest):
+    _rules(game)
+    try:
+        return skill_reco.recommend(game, req.digimon, req.role, req.side, req.presets)
+    except KeyError as e:
+        raise HTTPException(400, e.args[0]) from None
 
 
 @app.get("/api/games")

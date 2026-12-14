@@ -131,3 +131,17 @@ button.link[aria-current=true] { color: var(--ink); }
 .tlist { list-style: none; padding: 0; margin: 0; font-size: 14px; }
 .tlist li { padding: 3px 0; border-top: 1px solid var(--line); }
 .tlist li:first-child { border-top: 0; }
+/* recomendação de skills */
+.preset h3, #reco-result h3 { font-size: 14px; margin: 14px 0 6px; }
+.plist { margin: 0 0 6px; padding-left: 22px; }
+.plist li::marker { color: var(--muted); }
+.plist li { padding: 2px 0; overflow: hidden; }
+.pbtns { float: right; }
+.pbtns button { margin: 0 0 0 2px; padding: 0 7px; font-size: 13px; }
+.reco { padding-left: 22px; margin: 0; }
+.reco li { margin-bottom: 10px; }
+.reco .learn { color: var(--start); font-weight: 600; }
+.reco a { color: var(--accent); text-decoration: none; }
+.reco-actions { flex-wrap: wrap; margin-top: 12px; }
+.reco-actions button.primary { width: auto; flex: 1; }
+#side-wrap[hidden] { display: none; }

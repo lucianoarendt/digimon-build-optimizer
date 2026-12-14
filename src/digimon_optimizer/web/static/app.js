@@ -347,5 +347,9 @@ renderChips();
 renderBuilds();
 
 // vindo da árvore de evoluções: /?alvo=Lilithmon
-const alvo = new URLSearchParams(location.search).get("alvo");
+// vindo da recomendação de skills: /?alvo=Lilithmon&skills=Spirit Drain|Acceleration Boost
+const params = new URLSearchParams(location.search);
+const alvo = params.get("alvo");
 if (alvo) { $("target").value = alvo; $("target").focus(); }
+const qsk = params.get("skills");
+if (qsk) { skills.splice(0, skills.length, ...qsk.split("|").filter(Boolean)); renderChips(); }
