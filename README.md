@@ -17,16 +17,14 @@ Exemplo de pergunta que o otimizador responde:
 > Digimon que exija mais de X de CAM (a não ser que seja obrigatório)?
 
 <p align="center">
-  <img src="https://media.tenor.com/5W8Z9j4ep5kAAAAC/lilithmon-ojo.gif" alt="Lilithmon" width="380"><br>
-  <sub>a meta: uma Lilithmon com 200 de ABI</sub>
+  <img src="https://media.tenor.com/5W8Z9j4ep5kAAAAC/lilithmon-ojo.gif" alt="Lilithmon" width="380">
 </p>
 
 
 ## Plano
 
 <p align="center">
-  <img src="https://media.tenor.com/OCJZuz2ew9UAAAAd/digimon-evolution.gif" alt="Digievolução do Gabumon" width="360"><br>
-  <sub>cada seta do caminho é uma dessas, só que custando EXP</sub>
+  <img src="https://media.tenor.com/OCJZuz2ew9UAAAAd/digimon-evolution.gif" alt="Digievolução do Gabumon" width="360">
 </p>
 
 1. **Base de dados** (feito): espécies, estágios, evoluções, requisitos (nível, stats, ABI, CAM),
@@ -66,8 +64,7 @@ Para adicionar um jogo: crie `games/<jogo>/` com `load()` (devolve `GameData`) e
 ## Rodando
 
 <p align="center">
-  <img src="https://media.tenor.com/mfaSIVVHQSIAAAAd/digimon-digimon-cyber-sleuth.gif" alt="Nokia Shiramine" width="340"><br>
-  <sub>Nokia esperando o <code>cargo build</code> terminar</sub>
+  <img src="https://media.tenor.com/mfaSIVVHQSIAAAAd/digimon-digimon-cyber-sleuth.gif" alt="Nokia Shiramine" width="340">
 </p>
 
 O A* roda num núcleo em Rust (`search-rs/`), chamado pelo Python. Sem o binário, o Python usa a
@@ -119,8 +116,7 @@ API: `GET /api/games`, `GET /api/{jogo}/species`, `GET /api/{jogo}/skills`,
 `POST /api/{jogo}/optimize` (documentação interativa em `/docs`).
 
 <p align="center">
-  <img src="https://media.tenor.com/AjuNYIXWZMQAAAAd/special-attack-digimon-special-attack.gif" alt="MetalGarurumon" width="360"><br>
-  <sub>upando em Kowloon</sub>
+  <img src="https://media.tenor.com/AjuNYIXWZMQAAAAd/special-attack-digimon-special-attack.gif" alt="MetalGarurumon" width="360">
 </p>
 
 A página também tem a seção **Onde upar**: escolha Cyber Sleuth ou Hacker's Memory e o capítulo, e ela
@@ -129,8 +125,7 @@ o que abre em breve e dicas do ponto do jogo. API: `GET /api/grinding` e
 `GET /api/grinding/{cyber_sleuth|hackers_memory}?chapter=8&platinum_numemon=3&tactician_usbs=9`.
 
 <p align="center">
-  <img src="https://media.tenor.com/rwanYxzlU7kAAAAd/lilithmon.gif" alt="Lilithmon" width="320"><br>
-  <sub>Lilithmon conferindo quantas trocas o caminho dela levou</sub>
+  <img src="https://media.tenor.com/rwanYxzlU7kAAAAd/lilithmon.gif" alt="Lilithmon" width="320">
 </p>
 
 Exemplos (Lilithmon com Acceleration Boost, Mental Charge, Safety Guard e Spirit Drain, todos ótimos exatos):
@@ -146,8 +141,7 @@ Exemplos (Lilithmon com Acceleration Boost, Mental Charge, Safety Guard e Spirit
 ## Como a busca funciona
 
 <p align="center">
-  <img src="https://media.tenor.com/rozlXoSDE8UAAAAd/digimon-story-time-stranger-imperialdramon.gif" alt="Imperialdramon" width="360"><br>
-  <sub>o A* indo direto ao alvo</sub>
+  <img src="https://media.tenor.com/rozlXoSDE8UAAAAd/digimon-story-time-stranger-imperialdramon.gif" alt="Imperialdramon" width="360">
 </p>
 
 - Estado: (espécie, skills-alvo aprendidas, ABI, bônus de nível máximo). Custo: EXP + custo por troca
