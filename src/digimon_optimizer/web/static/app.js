@@ -366,7 +366,9 @@ function updateAdvanced() {
 
 function updateLinks() {
   const t = $("target").value.trim();
-  $("suggest-skills").href = t && speciesNames.has(t) ? `/skills?digimon=${encodeURIComponent(t)}` : "/skills";
+  const known = t && speciesNames.has(t);
+  $("suggest-skills").href = known ? `/skills?digimon=${encodeURIComponent(t)}` : "/skills";
+  $("suggest-skills").querySelector("b").textContent = known ? `Sugerir skills para ${t}` : "Sugerir skills";
 }
 
 // O rascunho fica na aba: ir à árvore ou às skills e voltar não perde o que foi preenchido.

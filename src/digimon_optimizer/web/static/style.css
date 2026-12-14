@@ -216,3 +216,11 @@ button.link[aria-current=true] { color: var(--ink); }
 }
 @media (prefers-reduced-motion: reduce) { .adv > summary::before { transition: none; } }
 @media (prefers-color-scheme: dark) { .hero-art { border: 0; box-shadow: none; } }
+/* atalhos para as ferramentas de ajuda (skills e onde upar) */
+.assist { display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin: 0 0 16px; border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line)); border-radius: 10px; background: color-mix(in srgb, var(--accent) 7%, var(--card)); color: var(--ink); text-decoration: none; }
+.assist:hover { border-color: var(--accent); }
+.assist b { display: block; font-size: 14px; }
+.assist small { margin-top: 1px; font-size: 12.5px; }
+.assist-ico { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--accent); }
+.assist-ico svg { width: 18px; height: 18px; fill: none; stroke: var(--accent-ink); stroke-width: 2; stroke-linejoin: round; }
+.card .assist { margin: 0 0 16px; }
