@@ -213,3 +213,4 @@ button.link[aria-current=true] { color: var(--ink); }
   .home h2 { margin-top: 40px; }
 }
 @media (prefers-reduced-motion: reduce) { .adv > summary::before { transition: none; } }
+@media (prefers-color-scheme: dark) { .hero-art { border: 0; box-shadow: none; } }
