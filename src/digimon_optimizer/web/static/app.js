@@ -411,6 +411,12 @@ if (epb > 0) {
   const lugar = params.get("lugar");
   if (lugar) $("epb-src").innerHTML = `Média de ${esc(lugar)}. <a href="/onde-upar">Trocar o lugar</a>`;
   $("adv").open = true;
+  // mostra onde o valor entrou: rola até o campo e destaca por um instante
+  requestAnimationFrame(() => {
+    $("battle-wrap").scrollIntoView({ block: "center" });
+    $("exp_per_battle").classList.add("flash");
+    setTimeout(() => $("exp_per_battle").classList.remove("flash"), 2400);
+  });
 }
 const autorun = params.get("run") === "1" && alvo;  // "Otimizar com as skills" da página de skills já calcula
 if (params.toString()) history.replaceState(null, "", location.pathname);

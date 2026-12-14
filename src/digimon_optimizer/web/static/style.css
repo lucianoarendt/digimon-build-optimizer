@@ -111,7 +111,8 @@ select { width: 100%; margin-top: 4px; padding: 8px 10px; border: 1px solid var(
 .tips li { margin-bottom: 6px; }
 .src { font-size: 12px; }
 a { color: var(--accent); }
-.spot .use { margin: 0; padding: 4px 10px; font-size: 13px; }
+.spot .use { margin: 0; padding: 6px 14px; font-size: 13px; font-weight: 600; background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.spot .use:hover { filter: brightness(1.1); }
 /* ---------- links entre as páginas ---------- */
 .jump { display: flex; flex-wrap: wrap; gap: 8px; }
 .jump a { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink); font-size: 13px; font-weight: 600; text-decoration: none; }
@@ -234,3 +235,4 @@ details.adv#adv:not([open]):hover { border-color: var(--accent); background: col
 #adv .adv-title { color: var(--ink); font-size: 15px; }
 #adv .adv-sum { grid-column: 2; }
 .adv .assist { margin: 4px 0 16px; }
+input.flash { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent); transition: box-shadow .3s; }
