@@ -50,7 +50,7 @@ document.querySelectorAll("input[name=mode]").forEach((r) => r.addEventListener(
 }));
 
 function alertStatus(html) {
-  $("out").hidden = false;
+  $("intro").hidden = true;
   $("result").hidden = true;
   $("status").hidden = false;
   $("status").innerHTML = html;
@@ -129,7 +129,7 @@ $("form").addEventListener("submit", async (e) => {
 });
 
 function render(d) {
-  $("out").hidden = false;
+  $("intro").hidden = true;
   $("status").hidden = true;
   $("result").hidden = false;
   const stats = [
@@ -307,7 +307,7 @@ function defaultName(f, d) {
 
 function renderBuilds() {
   const b = loadBuilds();
-  $("builds-empty").hidden = b.length > 0;
+  $("saved").hidden = b.length === 0;
   $("builds").innerHTML = b.map((x, i) => `<li>
       <button type="button" class="link" data-open="${i}" title="Abrir sem recalcular">${esc(x.name)}</button>
       <span class="muted">${new Date(x.saved_at).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}</span>
@@ -345,14 +345,72 @@ $("builds").addEventListener("click", (e) => {
   }
 });
 
-loadLists();
+// ---------- configurações avançadas, rascunho e links ----------
+const DEFAULTS = { cam_max: 100, mode: "exp", step_cost: 1000, count_target_leveling: false, start: "", start_abi: 0, allow_special: false };
+const DRAFT = "dbo:draft";
+
+// Resumo das configurações avançadas que fogem do padrão, para mostrar com o bloco fechado.
+function updateAdvanced() {
+  const f = readForm();
+  const parts = [];
+  if (f.mode === "battles") parts.push(`batalhas de ${fmt(f.exp_per_battle)} EXP`);
+  if (f.cam_max !== DEFAULTS.cam_max) parts.push(`CAM até ${f.cam_max}`);
+  if (f.step_cost !== (f.mode === "battles" ? 0 : DEFAULTS.step_cost)) parts.push(`troca custa ${fmt(f.step_cost)}`);
+  if (f.count_target_leveling) parts.push("conta o alvo");
+  if (f.start) parts.push(`começa em ${f.start}`);
+  if (f.start_abi) parts.push(`ABI atual ${f.start_abi}`);
+  if (f.allow_special) parts.push("item/quest/DNA");
+  $("adv-sum").textContent = parts.length ? parts.join(", ") : "CAM, batalhas, Digimon inicial";
+  $("adv-sum").classList.toggle("on", parts.length > 0);
+}
+
+function updateLinks() {
+  const t = $("target").value.trim();
+  $("suggest-skills").href = t && speciesNames.has(t) ? `/skills?digimon=${encodeURIComponent(t)}` : "/skills";
+}
+
+// O rascunho fica na aba: ir à árvore ou às skills e voltar não perde o que foi preenchido.
+function saveDraft() {
+  try { sessionStorage.setItem(DRAFT, JSON.stringify(readForm())); } catch { /* sem armazenamento */ }
+  updateAdvanced();
+  updateLinks();
+}
+
+$("form").addEventListener("input", saveDraft);
+$("form").addEventListener("change", saveDraft);
+$("skill-chips").addEventListener("click", saveDraft);
+$("add-skill").addEventListener("click", saveDraft);
+
+$("example").addEventListener("click", () => {
+  writeForm({ ...DEFAULTS, target: "Lilithmon", target_abi: 200,
+    skills: ["Acceleration Boost", "Mental Charge", "Safety Guard", "Spirit Drain"] });
+  saveDraft();
+  $("form").requestSubmit();
+});
+
 renderChips();
 renderBuilds();
+try { const d = JSON.parse(sessionStorage.getItem(DRAFT)); if (d) writeForm(d); } catch { /* ignora */ }
 
-// vindo da árvore de evoluções: /?alvo=Lilithmon
-// vindo da recomendação de skills: /?alvo=Lilithmon&skills=Spirit Drain|Acceleration Boost
+// vindo da árvore de evoluções: /otimizador?alvo=Lilithmon
+// vindo da recomendação de skills: /otimizador?alvo=Lilithmon&skills=Spirit Drain|Acceleration Boost
+// vindo de "Onde upar": /otimizador?epb=45000&lugar=Kowloon Lv. 5
 const params = new URLSearchParams(location.search);
 const alvo = params.get("alvo");
 if (alvo) { $("target").value = alvo; $("target").focus(); }
 const qsk = params.get("skills");
 if (qsk) { skills.splice(0, skills.length, ...qsk.split("|").filter(Boolean)); renderChips(); }
+const epb = +params.get("epb");
+if (epb > 0) {
+  document.querySelector("input[name=mode][value=battles]").checked = true;
+  $("battle-wrap").hidden = false;
+  if ($("step_cost").value === "1000") $("step_cost").value = "0";
+  $("exp_per_battle").value = epb;
+  const lugar = params.get("lugar");
+  if (lugar) $("epb-src").innerHTML = `Média de ${esc(lugar)}. <a href="/onde-upar">Trocar o lugar</a>`;
+  $("adv").open = true;
+}
+const autorun = params.get("run") === "1" && alvo;  // "Otimizar com as skills" da página de skills já calcula
+if (params.toString()) history.replaceState(null, "", location.pathname);
+saveDraft();
+loadLists().then(() => { updateLinks(); if (autorun) $("form").requestSubmit(); });

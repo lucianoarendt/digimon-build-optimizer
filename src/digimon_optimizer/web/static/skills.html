@@ -11,7 +11,7 @@
 <header class="topbar">
   <div class="topbar-in">
     <a class="brand" href="/"><span class="logo" aria-hidden="true"></span>Digimon Build Optimizer</a>
-    <nav class="nav" aria-label="Páginas"><a href="/">Otimizador</a><a href="/arvore">Árvore de evoluções</a><a href="/skills" aria-current="page">Skills</a><a href="/#grind">Onde upar</a></nav>
+    <nav class="nav" aria-label="Páginas"><a href="/">Início</a><a href="/otimizador">Otimizador</a><a href="/arvore">Árvore de evoluções</a><a href="/skills" aria-current="page">Skills</a><a href="/onde-upar">Onde upar</a></nav>
   </div>
 </header>
 <div class="page-head">
@@ -44,17 +44,17 @@
     <button type="submit" class="primary">Recomendar</button>
   </form>
 
-  <section class="card" id="presets">
-    <h2>Meus presets</h2>
+  <details class="card adv" id="presets">
+    <summary><span>Editar meus presets</span><span class="adv-sum muted">a lista de skills de cada papel, em ordem de prioridade</span></summary>
     <p class="muted">Em ordem de prioridade: as primeiras que cabem nos espaços de equipar entram. Use ↑ ↓ para reordenar. Fica salvo neste navegador.</p>
     <div id="preset-lists"></div>
     <button type="button" id="reset-presets">Restaurar padrão</button>
     <small id="preset-msg" aria-live="polite"></small>
-  </section>
+  </details>
 </div>
 
 <section id="reco-out">
-  <div class="card" id="reco-status"><p class="muted">Escolha um Digimon para ver as skills recomendadas.</p></div>
+  <div class="card" id="reco-status"><h2>As skills aparecem aqui</h2><p class="muted">Escolha um Digimon e o papel dele no time. A recomendação usa a sua lista de prioridade (dá para editar em "Editar meus presets") e mostra quem ensina cada skill.</p></div>
   <div class="card" id="reco-result" hidden></div>
 </section>
 </main>

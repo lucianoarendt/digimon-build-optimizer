@@ -126,7 +126,7 @@ function renderDetail(id) {
     <div class="detail-head">
       <h2>${esc(sp.name)}</h2>
       <span class="jump">
-        <a class="pick" href="/?alvo=${encodeURIComponent(sp.name)}">Usar como alvo no otimizador</a>
+        <a class="pick" href="/otimizador?alvo=${encodeURIComponent(sp.name)}">Usar como alvo no otimizador</a>
         <a href="/skills?digimon=${encodeURIComponent(sp.name)}">Recomendar skills</a>
       </span>
     </div>

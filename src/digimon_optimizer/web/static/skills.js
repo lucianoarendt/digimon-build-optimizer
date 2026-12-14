@@ -98,7 +98,7 @@ function render(d) {
       <button type="button" class="primary" id="to-opt">Otimizar com as ${eq.length} skills de equipar</button>
       ${extra.length ? `<button type="button" id="to-opt-all">Com as ${d.skills.length} (inclui reserva)</button>` : ""}
     </div>`;
-  const go = (list) => location.href = `/?alvo=${encodeURIComponent(d.digimon)}&skills=${encodeURIComponent(list.map((x) => x.skill).join("|"))}`;
+  const go = (list) => location.href = `/otimizador?alvo=${encodeURIComponent(d.digimon)}&skills=${encodeURIComponent(list.map((x) => x.skill).join("|"))}&run=1`;
   $("to-opt").onclick = () => go(eq);
   if (extra.length) $("to-opt-all").onclick = () => go(d.skills);
 }

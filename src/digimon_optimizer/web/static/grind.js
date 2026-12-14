@@ -1,11 +1,10 @@
-// Seção "Onde upar": recomenda lugares de grind pelo capítulo (independente do otimizador).
+// Página "Onde upar": recomenda lugares de grind pelo capítulo e manda a média para o otimizador.
 (() => {
   const $ = (id) => document.getElementById(id);
   const fmt = (n) => n.toLocaleString("pt-BR");
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const KEY = "grind-settings";
   let games = [];
-  let selected = null; // lugar escolhido para o campo "EXP por batalha" do otimizador
   let last = null;
 
   function save() {
@@ -34,16 +33,11 @@
     save();
   }
 
-  // Preenche o "EXP por batalha" do otimizador com a média do lugar (já com o setup) e liga o modo batalhas.
+  // Leva a média do lugar (já com o setup) para o otimizador, no modo batalhas.
   function useSpot(name) {
     const a = last && last.areas.find((x) => x.name === name);
     if (!a) return;
-    selected = name;
-    $("exp_per_battle").value = a.avg_exp_setup;
-    const radio = document.querySelector("input[name=mode][value=battles]");
-    if (!radio.checked) { radio.checked = true; radio.dispatchEvent(new Event("change")); }
-    document.querySelectorAll(".spot").forEach((li) => li.classList.toggle("selected", li.dataset.name === name));
-    $("grind-used").textContent = `EXP por batalha do otimizador = ${fmt(a.avg_exp_setup)} (média de ${a.name}${last.multiplier > 1 ? `, ×${last.multiplier}` : ""}).`;
+    location.href = `/otimizador?${new URLSearchParams({ epb: a.avg_exp_setup, lugar: a.name })}`;
   }
 
   function render(d) {
@@ -64,11 +58,8 @@
       h += `<h3>Dicas para este ponto</h3><ul class="tips">` + d.tips.map((t) =>
         `<li>${esc(t.text)} <a class="src" href="${esc(t.url)}" target="_blank" rel="noopener">${esc(t.source)}</a></li>`).join("") + `</ul>`;
     }
-    h += `<p id="grind-used" class="used" aria-live="polite"></p>`;
     h += `<p class="src muted">EXP por inimigo e capítulos: <a href="${esc(d.source.url)}" target="_blank" rel="noopener">${esc(d.source.name)}</a>. Valores aproximados; o capítulo é quando o guia entra na área.</p>`;
     $("grind-out").innerHTML = h;
-    if (selected && d.areas.some((a) => a.name === selected)) useSpot(selected);
-    else selected = null;
   }
 
   function spot(a, top, boosted) {
