@@ -90,6 +90,7 @@ function render(d) {
   el.innerHTML = `
     <h2>${esc(d.digimon)} · ${esc(ROLE[d.role])}${guess}${side}</h2>
     <p class="muted">${STAGE[d.stage] || d.stage} · no Nv ${d.max_level}: ATK ${d.atk}, INT ${d.int} · ${d.signature_skills} signature${d.signature_skills > 1 ? "s" : ""}, então sobram <b>${d.slots}</b> espaços de equipar.</p>
+    <p class="jump"><a href="/arvore#${encodeURIComponent(d.digimon)}">Ver ${esc(d.digimon)} na árvore</a></p>
     <h3>Equipar (${eq.length})</h3>
     <ol class="reco">${eq.map(row).join("")}</ol>
     ${extra.length ? `<h3>Reserva (${extra.length})</h3><p class="muted">Não cabem equipadas junto com as de cima. Dá para aprender e trocar quando precisar.</p><ol class="reco" start="${eq.length + 1}">${extra.map(row).join("")}</ol>` : ""}

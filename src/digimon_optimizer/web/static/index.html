@@ -8,11 +8,16 @@
 <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-<header>
-  <nav class="nav"><a href="/" aria-current="page">Otimizador</a><a href="/arvore">Árvore de evoluções</a><a href="/skills">Skills</a></nav>
-  <h1>Digimon Build Optimizer</h1>
-  <p class="sub">Cyber Sleuth Complete Edition · caminho de digievoluções com menos EXP (ou menos batalhas)</p>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="/"><span class="logo" aria-hidden="true"></span>Digimon Build Optimizer</a>
+    <nav class="nav" aria-label="Páginas"><a href="/" aria-current="page">Otimizador</a><a href="/arvore">Árvore de evoluções</a><a href="/skills">Skills</a><a href="/#grind">Onde upar</a></nav>
+  </div>
 </header>
+<div class="page-head">
+  <h1>Otimizador de build</h1>
+  <p class="sub">Cyber Sleuth Complete Edition · caminho de digievoluções com menos EXP (ou menos batalhas)</p>
+</div>
 
 <main>
 <div class="left">
@@ -87,6 +92,7 @@
         <button type="submit">Salvar build</button>
       </form>
       <small id="save-msg" aria-live="polite"></small>
+      <div class="jump" id="jump"></div>
     </div>
     <div class="card">
       <h2>Caminho</h2>
@@ -130,5 +136,9 @@
 <datalist id="skill-list"></datalist>
 <script src="/static/app.js"></script>
 <script src="/static/grind.js"></script>
+<footer class="foot">
+  <span>Cyber Sleuth Complete Edition · dados extraídos do jogo</span>
+  <a href="https://github.com/lucianoarendt/digimon-build-optimizer" target="_blank" rel="noopener">GitHub</a>
+</footer>
 </body>
 </html>

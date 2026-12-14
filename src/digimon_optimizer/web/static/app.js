@@ -142,6 +142,9 @@ function render(d) {
   ].filter(Boolean);
   $("summary").innerHTML = stats.map(([v, l]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("")
     + d.warnings.map((w) => `<p class="warn">${esc(w)}</p>`).join("");
+  const alvo = encodeURIComponent(last.form.target);
+  $("jump").innerHTML = `<a href="/arvore#${alvo}">Ver ${esc(last.form.target)} na árvore</a>`
+    + `<a href="/skills?digimon=${alvo}">Recomendar skills</a>`;
   $("steps").innerHTML = d.steps.map(stepHtml).join("");
   drawGraph(d.graph);
 }
