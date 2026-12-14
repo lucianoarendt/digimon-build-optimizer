@@ -186,7 +186,8 @@ def _cached(game: str, key: tuple):
         "cam_used": res.cam_used,
         "cam_limit": res.cam_limit,
         "final_abi": res.steps[-1].abi_after if res.steps else 0,
-        "warnings": res.warnings,
+        # CAM 0 no site = "o menor possível": subir até o obrigatório é o esperado, então sem aviso.
+        "warnings": [w for w in res.warnings if not (cam_max == 0 and w.startswith("Impossível com CAM"))],
         "expansions": res.expansions,
         "seconds": round(time.time() - t, 2),
         "steps": group_steps(res, d),

@@ -557,7 +557,7 @@ def optimize(rules: GameRules, q: Query, engine: str = "auto") -> Result | None:
                 raise ValueError("exp_per_battle só funciona no motor Rust")
             res = search.run()
         if res:
-            if limit > q.cam_max > 0:  # 0 = "o menor possível": subir é o esperado, sem aviso
+            if limit > q.cam_max:
                 warnings.append(f"Impossível com CAM até {q.cam_max}; o limite subiu para {limit}, o mínimo obrigatório")
             res.warnings = warnings + res.warnings
             return res
