@@ -1,5 +1,15 @@
 # digimon-build-optimizer
 
+<p align="center">
+  <img src="https://static.wikia.nocookie.net/digimon/images/0/08/Digimon_Story_Cyber_Sleuth_Logo.jpg/revision/latest" alt="Digimon Story Cyber Sleuth" width="420">
+</p>
+
+<p align="center">
+  <img src="https://media.tenor.com/IDAo1CPkMCMAAAAC/victory-pose-alphamon.gif" alt="Alphamon (Cyber Sleuth)" width="260">
+  <img src="https://media.tenor.com/AjuNYIXWZMQAAAAC/special-attack-digimon-special-attack.gif" alt="MetalGarurumon (Cyber Sleuth)" width="260">
+  <img src="https://media.tenor.com/SgPzhggOj68AAAAC/digimon-story-cyber-sleuth-hacker%27s-memory-digimon.gif" alt="Gallantmon (Hacker's Memory)" width="260">
+</p>
+
 Otimizador de builds de Digimon usando A*. Começa pelo **Digimon Story Cyber Sleuth: Complete Edition**,
 com a arquitetura pronta para outros jogos (ex.: Time Stranger).
 
@@ -125,5 +135,35 @@ Tabelas extraídas dos arquivos do jogo pela comunidade:
   curva de EXP de cada espécie e tabelas de EXP (`experience_table.mbe`).
 - Conferência cruzada com a planilha de [Apoppiti93/DSCSCE_Companion](https://github.com/Apoppiti93/DSCSCE_Companion):
   317 de 325 Digimon com requisitos idênticos; as diferenças parecem erros de digitação da planilha.
+
+## Galeria
+
+### Digimon
+
+<p align="center">
+  <img src="https://media.tenor.com/5W8Z9j4ep5kAAAAC/lilithmon-ojo.gif" alt="Lilithmon" width="260">
+  <img src="https://media.tenor.com/rwanYxzlU7kAAAAC/lilithmon.gif" alt="Lilithmon" width="260">
+  <img src="https://media.tenor.com/x7XN-eAAh-wAAAAC/beelzemon-digimon.gif" alt="Beelzemon" width="260">
+</p>
+<p align="center">
+  <img src="https://media.tenor.com/rozlXoSDE8UAAAAC/digimon-story-time-stranger-imperialdramon.gif" alt="Imperialdramon (Time Stranger)" width="260">
+  <img src="https://media.tenor.com/muqNiLG_fx4AAAAC/digimon-story-time-stranger-alphamon.gif" alt="Alphamon (Time Stranger)" width="260">
+  <img src="https://media.tenor.com/OCJZuz2ew9UAAAAC/digimon-evolution.gif" alt="Digievolução do Gabumon" width="260">
+</p>
+
+### Personagens
+
+| King Drasil | Nokia Shiramine | Yuuko Kamishiro | Kyoko Kuremi |
+|:---:|:---:|:---:|:---:|
+| <img src="https://static.wikia.nocookie.net/digimon/images/1/1c/King_Drasil_%28Time_Stranger%29_b.jpg/revision/latest" alt="King Drasil (Time Stranger)" height="300"> | <img src="https://static.wikia.nocookie.net/digimon/images/9/9a/Nokia_Shiramine_b.jpg/revision/latest" alt="Nokia Shiramine" height="300"> | <img src="https://static.wikia.nocookie.net/digimon/images/d/d9/Yuuko_Kamishiro_b.jpg/revision/latest" alt="Yuuko Kamishiro" height="300"> | <img src="https://static.wikia.nocookie.net/digimon/images/9/9f/Kyoko_Kuremi_b.jpg/revision/latest" alt="Kyoko Kuremi" height="300"> |
+| a forma de garota do King Drasil (Time Stranger) | <img src="https://media.tenor.com/mfaSIVVHQSIAAAAC/digimon-digimon-cyber-sleuth.gif" alt="Nokia" width="200"> | <img src="https://media.tenor.com/BZshIGM2H10AAAAC/digimon-digimon-cyber-sleuth.gif" alt="Yuuko" width="200"> | detetive dona da agência Kuremi |
+
+<p align="center">
+  <img src="https://media.tenor.com/ScrHcV7TWssAAAAC/digimon-digimon-cyber-sleuth.gif" alt="Nokia" width="320">
+  <img src="https://static.wikia.nocookie.net/digimon/images/1/15/DotAgumon_vg.gif/revision/latest" alt="Agumon em pixel" width="60">
+</p>
+
+<sub>GIFs hospedados no Tenor e artes oficiais hospedadas na DigimonWiki (Fandom); nenhum arquivo de terceiros
+está no repositório.</sub>
 
 Digimon é marca da Bandai Namco. Projeto de fã, sem fins comerciais.
