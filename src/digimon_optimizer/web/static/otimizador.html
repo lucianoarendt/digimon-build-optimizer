@@ -72,10 +72,10 @@
     </label>
     <fieldset>
       <legend>O que minimizar</legend>
-      <label class="inline"><input type="radio" name="mode" value="exp" checked> EXP total</label>
-      <label class="inline"><input type="radio" name="mode" value="battles"> Batalhas (late game)</label>
+      <label class="inline"><input type="radio" name="mode" value="exp"> EXP total</label>
+      <label class="inline"><input type="radio" name="mode" value="battles" checked> Batalhas</label>
     </fieldset>
-    <label id="battle-wrap" hidden>EXP por batalha
+    <label id="battle-wrap">EXP por batalha
       <input id="exp_per_battle" type="number" min="1" value="45000">
       <small id="epb-src">Quanto de EXP uma batalha rende para o seu time.</small>
     </label>
@@ -84,7 +84,7 @@
       <span><b>Não sabe onde upar?</b><small>Veja os lugares com mais EXP no seu capítulo e use a média aqui</small></span>
     </a>
     <label>Custo extra por troca de espécie (em EXP)
-      <input id="step_cost" type="number" min="0" value="1000">
+      <input id="step_cost" type="number" min="0" value="0">
       <small>Evita centenas de ciclos que economizam pouca EXP. 0 = só EXP.</small>
     </label>
     <label class="inline"><input type="checkbox" id="count_target"> Contar a EXP de upar o alvo no final</label>
