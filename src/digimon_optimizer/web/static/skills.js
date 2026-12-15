@@ -100,10 +100,10 @@ function render(d) {
     <ol class="reco">${eq.map(row).join("")}</ol>
     ${extra.length ? `<h3>Reserva (${extra.length})</h3><p class="muted">Não cabem equipadas junto com as de cima. Dá para aprender e trocar quando precisar.</p><ol class="reco" start="${eq.length + 1}">${extra.map(row).join("")}</ol>` : ""}
     <div class="row reco-actions">
-      <button type="button" class="primary" id="to-opt">Otimizar com as ${eq.length} skills de equipar</button>
+      <button type="button" class="primary" id="to-opt">Usar as ${eq.length} skills de equipar no otimizador</button>
       ${extra.length ? `<button type="button" id="to-opt-all">Com as ${d.skills.length} (inclui reserva)</button>` : ""}
     </div>`;
-  const go = (list) => location.href = `/otimizador?alvo=${encodeURIComponent(d.digimon)}&skills=${encodeURIComponent(list.map((x) => x.skill).join("|"))}&run=1`;
+  const go = (list) => location.href = `/otimizador?alvo=${encodeURIComponent(d.digimon)}&skills=${encodeURIComponent(list.map((x) => x.skill).join("|"))}`;
   $("to-opt").onclick = () => go(eq);
   if (extra.length) $("to-opt-all").onclick = () => go(d.skills);
 }

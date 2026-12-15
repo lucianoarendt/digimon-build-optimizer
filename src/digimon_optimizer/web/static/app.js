@@ -63,6 +63,20 @@ function alertStatus(html) {
   toOutput("status");
 }
 
+// sem caminho: oferece liberar evoluções com item/quest/DNA e recalcula na hora
+function semCaminho(form) {
+  if (form.allow_special) { alertStatus("Nenhum caminho encontrado com essas regras."); return; }
+  alertStatus(`<div class="sem-caminho"><p><b>Nenhum caminho encontrado com essas regras.</b></p>`
+    + `<p class="muted">Isso costuma acontecer quando o alvo, ou alguém no caminho até ele, só digievolui com um item, `
+    + `uma quest ou DNA (juntar dois Digimon). Liberar essas evoluções provavelmente resolve.</p>`
+    + `<button type="button" class="primary" id="liberar-special">Aceitar evoluções com item, quest ou DNA e recalcular</button></div>`);
+  $("liberar-special").onclick = () => {
+    $("allow_special").checked = true;
+    saveDraft();
+    $("form").requestSubmit();
+  };
+}
+
 // no celular o resultado fica abaixo do formulário: rola até ele
 const narrow = matchMedia("(max-width: 900px)");
 function toOutput(id) {
@@ -131,7 +145,7 @@ $("form").addEventListener("submit", async (e) => {
     });
     const data = await r.json();
     if (!r.ok) { alertStatus(`Erro: ${esc(data.detail ?? r.statusText)}`); return; }
-    if (!data.found) { alertStatus("Nenhum caminho encontrado com essas regras."); return; }
+    if (!data.found) { semCaminho(form); return; }
     last = { form, data };
     render(data);
     $("save-name").value = defaultName(form, data);
@@ -434,7 +448,6 @@ if (epb > 0) {
     setTimeout(() => $("exp_per_battle").classList.remove("flash"), 2400);
   });
 }
-const autorun = params.get("run") === "1" && alvo;  // "Otimizar com as skills" da página de skills já calcula
 if (params.toString()) history.replaceState(null, "", location.pathname);
 saveDraft();
-loadLists().then(() => { updateLinks(); if (autorun) $("form").requestSubmit(); });
+loadLists().then(() => updateLinks());
