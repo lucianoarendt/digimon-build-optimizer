@@ -323,17 +323,19 @@ function drawGraph(g) {
     gEl.appendChild(name);
     if (n.learned) {
       // ícone do tipo de cada skill aprendida, antes dos nomes
-      const learned = [...new Set(n.learned)], SI = 12;
+      // ícone e texto centralizados na mesma linha (cy), independente da fonte
+      const learned = [...new Set(n.learned)], SI = 11, cy = p.y + 31;
       let ix = tx;
       for (const s of learned) {
         const u = skillIconUrl(s);
         if (!u) continue;
-        gEl.appendChild(el("image", { href: u, x: ix, y: p.y + 26, width: SI, height: SI, class: "sicon" }));
+        gEl.appendChild(el("image", { href: u, x: ix, y: cy - SI / 2, width: SI, height: SI, class: "skicon" }));
         ix += SI + 1;
       }
-      const sk = el("text", { x: ix + (ix > tx ? 2 : 0), y: p.y + 35, class: "skill" }, (ix > tx ? "" : "+ ") + learned.join(", "));
+      const gap = ix > tx ? 3 : 0;
+      const sk = el("text", { x: ix + gap, y: cy, "dominant-baseline": "central", class: "skill" }, (ix > tx ? "" : "+ ") + learned.join(", "));
       gEl.appendChild(sk);
-      fit(sk, tw - (ix - tx));
+      fit(sk, tw - (ix - tx) - gap);
     }
     fit(name, tw);
     if (n.final_abi != null) {
