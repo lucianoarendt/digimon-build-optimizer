@@ -19,7 +19,7 @@ window.Perseguicao = (() => {
     const cena = document.createElement("div");
     cena.className = "perseguicao";
     cena.setAttribute("role", "img");
-    cena.setAttribute("aria-label", "Ciel e Blanc correndo atrás do Huckmon");
+    cena.setAttribute("aria-label", window.t ? t("chase") : "Ciel e Blanc correndo atrás do Huckmon");
     cena.innerHTML = `<div class="chao"></div><div class="bando">
       <div class="corredor blanc"></div><div class="corredor ciel"></div><div class="corredor huckmon"></div></div>`;
     container.appendChild(cena);

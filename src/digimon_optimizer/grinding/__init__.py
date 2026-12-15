@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from statistics import mean, median
 
+from . import en
 from .data import GAMES, SOURCES
 
 __all__ = ["GAMES", "SOURCES", "multiplier", "recommend"]
@@ -25,7 +26,8 @@ def _summary(area: dict) -> dict:
     return {"avg": round(mean(e["exp"] for e in common)), "max": max(e["exp"] for e in common), "rare": rare}
 
 
-def recommend(game: str, chapter: int, platinum_numemon: int = 0, tactician_usbs: int = 0, top: int = 5) -> dict:
+def recommend(game: str, chapter: int, platinum_numemon: int = 0, tactician_usbs: int = 0, top: int = 5,
+              lang: str = "pt") -> dict:
     """Áreas acessíveis até `chapter`, da maior para a menor EXP média por inimigo.
 
     chapter = último capítulo + 1 significa pós-jogo.
@@ -58,7 +60,7 @@ def recommend(game: str, chapter: int, platinum_numemon: int = 0, tactician_usbs
             "max_exp_setup": s["max"] * mult,
             "enemies": sorted(a["enemies"], key=lambda e: -e["exp"]),
             "rare": [{**e, "exp_setup": e["exp"] * mult} for e in s["rare"]],
-            "note": a["note"],
+            "note": en.text(a["note"], lang, en.NOTES),
             "pick": None,
         })
     areas.sort(key=lambda a: (-a["avg_exp"], -a["max_exp"], a["name"]))
@@ -67,7 +69,7 @@ def recommend(game: str, chapter: int, platinum_numemon: int = 0, tactician_usbs
         areas[i]["pick"] = {"source": SOURCES[pick[1]][0], "url": SOURCES[pick[1]][1]}
         areas.insert(0, areas.pop(i))
 
-    tips = [{"text": text, "source": SOURCES[src][0], "url": SOURCES[src][1]}
+    tips = [{"text": en.text(text, lang, en.TIPS), "source": SOURCES[src][0], "url": SOURCES[src][1]}
             for start, end, text, src in g["tips"]
             if start <= chapter and (end is None or chapter <= end)]
     upcoming = [{"name": a["name"], "chapter": a["chapter"], "avg_exp": _summary(a)["avg"]}

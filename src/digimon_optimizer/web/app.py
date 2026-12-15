@@ -9,7 +9,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Query as Q, Request
-from fastapi.responses import FileResponse, RedirectResponse
+from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -18,6 +18,7 @@ from digimon_optimizer.core.present import group_steps, path_graph
 from digimon_optimizer.core.search import Query, optimize
 from digimon_optimizer.games import GAMES, load_rules
 from digimon_optimizer import grinding, skill_reco
+from digimon_optimizer.web import i18n
 
 STATIC = Path(__file__).parent / "static"
 
@@ -38,18 +39,52 @@ class OptimizeRequest(BaseModel):
     count_target_leveling: bool = Field(False, description="conta a EXP de upar o alvo no final")
 
 
-def _rules(game: str):
+def _rules(game: str, lang: str = "pt"):
     if game not in GAMES:
-        raise HTTPException(404, f"Jogo desconhecido: {game}")
+        raise HTTPException(404, i18n.message(f"Jogo desconhecido: {game}", lang))
     return load_rules(game)
+
+
+def _page(page: str, lang: str):
+    return HTMLResponse(i18n.render(page, lang))
+
+
+def _with_query(path: str, request: Request) -> str:
+    return f"{path}?{request.url.query}" if request.url.query else path
+
+
+def _prefers_pt(request: Request) -> bool:
+    return request.cookies.get("lang") == "pt"
 
 
 @app.api_route("/", methods=["GET", "HEAD"])
 def home(request: Request):
-    # Links antigos (/?alvo=...) eram do otimizador, que agora fica em /otimizador.
+    # Links antigos (/?alvo=...) eram do otimizador em português.
     if request.url.query:
-        return RedirectResponse(f"/otimizador?{request.url.query}")
-    return FileResponse(STATIC / "home.html")
+        return RedirectResponse(_with_query(i18n.ROUTES["optimizer"]["pt"], request))
+    # o inglês é o padrão; quem escolheu português no rodapé volta para o português
+    if _prefers_pt(request):
+        return RedirectResponse(i18n.ROUTES["home"]["pt"])
+    return _page("home", "en")
+
+
+@app.api_route("/skills", methods=["GET", "HEAD"])
+def skills_page(request: Request):
+    # /skills era a página em português antes do inglês virar o padrão
+    if _prefers_pt(request):
+        return RedirectResponse(_with_query(i18n.ROUTES["skills"]["pt"], request))
+    return _page("skills", "en")
+
+
+def _legacy(page: str):
+    # links antigos em português (/otimizador, /arvore...) continuam em português; o # vai junto no navegador
+    def redirect(request: Request):
+        return RedirectResponse(_with_query(i18n.ROUTES[page]["pt"], request), status_code=301)
+    return redirect
+
+
+for _old, _p in i18n.LEGACY_PT.items():
+    app.add_api_route(_old, _legacy(_p), methods=["GET", "HEAD"], include_in_schema=False)
 
 
 @app.api_route("/favicon.ico", methods=["GET", "HEAD"], include_in_schema=False)
@@ -57,24 +92,27 @@ def favicon():
     return FileResponse(STATIC / "icons" / "favicon.ico", media_type="image/x-icon")
 
 
-@app.api_route("/otimizador", methods=["GET", "HEAD"])
-def optimizer_page():
-    return FileResponse(STATIC / "otimizador.html")
+def _add_page(page: str, lang: str, path: str):
+    app.add_api_route(path, lambda: _page(page, lang), methods=["GET", "HEAD"], name=f"{page}_{lang}")
 
 
-@app.api_route("/onde-upar", methods=["GET", "HEAD"])
-def grind_page():
-    return FileResponse(STATIC / "grind.html")
+for _p, _routes in i18n.ROUTES.items():
+    for _lang, _path in _routes.items():
+        if _path not in ("/", "/skills"):
+            _add_page(_p, _lang, _path)
+_add_page("home", "pt", "/pt/")
 
 
-@app.api_route("/arvore", methods=["GET", "HEAD"])
-def tree_page():
-    return FileResponse(STATIC / "tree.html")
-
-
-@app.api_route("/skills", methods=["GET", "HEAD"])
-def skills_page():
-    return FileResponse(STATIC / "skills.html")
+@app.get("/lang/{lang}", include_in_schema=False)
+def choose_lang(lang: str, next: str = "/"):
+    """Troca de idioma pelo rodapé: guarda a escolha num cookie e volta para a página no idioma pedido."""
+    lang = i18n.lang_of(lang, i18n.DEFAULT_LANG)
+    # só caminhos deste site (evita redirecionar para fora)
+    if not next.startswith("/") or next.startswith("//") or "\\" in next:
+        next = i18n.ROUTES["home"][lang]
+    r = RedirectResponse(next, status_code=303)
+    r.set_cookie("lang", lang, max_age=365 * 24 * 3600, samesite="lax")
+    return r
 
 
 class SkillPreset(BaseModel):
@@ -93,20 +131,26 @@ class RecommendRequest(BaseModel):
 
 
 @app.get("/api/skill-presets")
-def skill_presets():
-    return {"presets": skill_reco.DEFAULT_PRESETS, "default_atk": skill_reco.DEFAULT_ATK,
-            "default_int": skill_reco.DEFAULT_INT}
+def skill_presets(lang: str = "pt"):
+    lang = i18n.lang_of(lang)
+    return {"presets": skill_reco.default_presets(lang), "default_atk": skill_reco.DEFAULT_ATK,
+            "default_int": skill_reco.DEFAULT_INT,
+            # nomes dos presets padrão em todos os idiomas: o navegador traduz os que o usuário não renomeou
+            "default_names": skill_reco.PRESET_NAMES}
 
 
 @app.post("/api/{game}/recommend-skills")
-def recommend_skills(game: str, req: RecommendRequest):
-    _rules(game)
+def recommend_skills(game: str, req: RecommendRequest, lang: str = "pt"):
+    lang = i18n.lang_of(lang)
+    _rules(game, lang)
     presets = [p.model_dump() for p in req.presets] if req.presets else None
     try:
         return skill_reco.recommend(game, req.digimon, req.preset, req.side, presets, req.default_atk,
                                     req.default_int)
     except KeyError as e:
-        raise HTTPException(400, e.args[0]) from None
+        raise HTTPException(400, i18n.message(e.args[0], lang)) from None
+    except ValueError as e:
+        raise HTTPException(400, i18n.message(str(e), lang)) from None
 
 
 @app.get("/api/games")
@@ -121,13 +165,14 @@ def grinding_games():
 
 @app.get("/api/grinding/{game}")
 def grinding_recommend(game: str, chapter: int = Q(ge=1, le=30), platinum_numemon: int = Q(0, ge=0, le=3),
-                       tactician_usbs: int = Q(0, ge=0, le=9), top: int = Q(5, ge=1, le=50)):
+                       tactician_usbs: int = Q(0, ge=0, le=9), top: int = Q(5, ge=1, le=50), lang: str = "pt"):
+    lang = i18n.lang_of(lang)
     if game not in grinding.GAMES:
-        raise HTTPException(404, f"Jogo desconhecido: {game}")
+        raise HTTPException(404, i18n.message(f"Jogo desconhecido: {game}", lang))
     try:
-        return grinding.recommend(game, chapter, platinum_numemon, tactician_usbs, top)
+        return grinding.recommend(game, chapter, platinum_numemon, tactician_usbs, top, lang=lang)
     except ValueError as e:
-        raise HTTPException(400, str(e)) from None
+        raise HTTPException(400, i18n.message(str(e), lang)) from None
 
 
 @app.get("/api/{game}/species")
@@ -212,14 +257,18 @@ def _cached(game: str, key: tuple):
 
 
 @app.post("/api/{game}/optimize")
-def optimize_endpoint(game: str, req: OptimizeRequest):
-    _rules(game)
+def optimize_endpoint(game: str, req: OptimizeRequest, lang: str = "pt"):
+    lang = i18n.lang_of(lang)
+    _rules(game, lang)
     # ordem das skills não importa: normaliza para aproveitar o cache
     key = (req.target, req.target_abi, tuple(sorted(set(req.skills))), req.cam_max, tuple(req.start),
            req.start_abi, req.step_cost, req.exp_per_battle, req.allow_special, req.count_target_leveling)
     try:
-        return _cached(game, key)
+        res = _cached(game, key)
     except KeyError as e:
-        raise HTTPException(400, e.args[0]) from None
+        raise HTTPException(400, i18n.message(e.args[0], lang)) from None
     except (ValueError, RuntimeError) as e:
-        raise HTTPException(400, str(e)) from None
+        raise HTTPException(400, i18n.message(str(e), lang)) from None
+    if res.get("warnings"):  # cópia: o resultado em cache é compartilhado entre os idiomas
+        res = {**res, "warnings": [i18n.message(w, lang) for w in res["warnings"]]}
+    return res

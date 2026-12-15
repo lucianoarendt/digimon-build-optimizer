@@ -4,7 +4,7 @@ const $ = (id) => document.getElementById(id);
 const STAGE_NAMES = { baby: "Baby", in_training: "In-Training", rookie: "Rookie", champion: "Champion",
   ultimate: "Ultimate", mega: "Mega", ultra: "Ultra", armor: "Armor" };
 const REQ_ORDER = ["level", "abi", "cam", "hp", "sp", "atk", "def", "int", "spd"];
-const REQ_NAMES = { level: "Nv", abi: "ABI", cam: "CAM", hp: "HP", sp: "SP", atk: "ATK", def: "DEF", int: "INT", spd: "SPD" };
+const REQ_NAMES = { level: t("lv"), abi: "ABI", cam: "CAM", hp: "HP", sp: "SP", atk: "ATK", def: "DEF", int: "INT", spd: "SPD" };
 const MAX_COL = 40;  // evita colunas gigantes no 3º nível
 
 let tree = null, byName = new Map(), current = null, history = [];
@@ -19,10 +19,10 @@ const byStageName = (a, b) => stageIdx(tree.species[a].stage) - stageIdx(tree.sp
 function reqText(sp, { html = true } = {}) {
   const r = sp.requirements || {};
   const parts = REQ_ORDER.filter((k) => r[k]).map((k) => {
-    const t = `${REQ_NAMES[k]} ${r[k]}`;
-    return html && k === "cam" ? `<span class="cam-badge">${t}</span>` : t;
+    const txt = `${REQ_NAMES[k]} ${r[k]}`;
+    return html && k === "cam" ? `<span class="cam-badge">${txt}</span>` : txt;
   });
-  if (sp.special) parts.push(html ? `<span class="badge">★ especial</span>` : "★ especial");
+  if (sp.special) parts.push(html ? `<span class="badge">${t("req_special")}</span>` : t("req_special"));
   return parts.join(html ? " · " : ", ");
 }
 
@@ -53,7 +53,7 @@ function nodeCard(id, role) {
   const sp = tree.species[id];
   const req = role === "to" ? reqText(sp) : "";
   return `<button type="button" class="tnode s${stageIdx(sp.stage)}${role === "center" ? " center" : ""}" data-id="${esc(id)}"
-    title="${esc(sp.name)}${role === "to" && reqText(sp, { html: false }) ? " · requisitos: " + esc(reqText(sp, { html: false })) : ""}">
+    title="${esc(sp.name)}${role === "to" && reqText(sp, { html: false }) ? t("req_title") + esc(reqText(sp, { html: false })) : ""}">
     <b>${esc(sp.name)}</b>
     <span class="tstage">${esc(stageName(sp.stage))}${sp.special && role !== "to" ? " ★" : ""}</span>
     ${req ? `<span class="treq">${req}</span>` : ""}
@@ -64,7 +64,7 @@ function column(ids, role, title, extra = 0) {
   return `<div class="tcol ${role}">
     <div class="tcol-title">${title}</div>
     ${ids.map((id) => nodeCard(id, role)).join("")}
-    ${extra > 0 ? `<p class="muted tmore">+${extra} não mostrados</p>` : ""}
+    ${extra > 0 ? `<p class="muted tmore">${t("not_shown", { n: extra })}</p>` : ""}
   </div>`;
 }
 
@@ -75,11 +75,11 @@ function show(id, { push = true } = {}) {
   const depth = +$("tree-depth").value;
   const { from, to } = buildColumns(id, depth);
   const cols = [];
-  for (let i = from.length - 1; i >= 0; i--) cols.push(column(from[i].ids, "from", i === 0 ? "De-digievolui para" : `${i + 1} passos para trás`, from[i].extra));
-  if (!from.length) cols.push(`<div class="tcol from empty"><div class="tcol-title">De-digievolui para</div><p class="muted">Nada: é o começo da linha.</p></div>`);
-  cols.push(column([id], "center", "Selecionado"));
-  to.forEach((c, i) => cols.push(column(c.ids, "to", i === 0 ? "Digievolui para" : `${i + 1} passos à frente`, c.extra)));
-  if (!to.length) cols.push(`<div class="tcol to empty"><div class="tcol-title">Digievolui para</div><p class="muted">Nada: fim da linha.</p></div>`);
+  for (let i = from.length - 1; i >= 0; i--) cols.push(column(from[i].ids, "from", i === 0 ? t("col_from") : t("col_back", { n: i + 1 }), from[i].extra));
+  if (!from.length) cols.push(`<div class="tcol from empty"><div class="tcol-title">${t("col_from")}</div><p class="muted">${t("col_from_none")}</p></div>`);
+  cols.push(column([id], "center", t("col_center")));
+  to.forEach((c, i) => cols.push(column(c.ids, "to", i === 0 ? t("col_to") : t("col_fwd", { n: i + 1 }), c.extra)));
+  if (!to.length) cols.push(`<div class="tcol to empty"><div class="tcol-title">${t("col_to")}</div><p class="muted">${t("col_to_none")}</p></div>`);
   $("tree-cols").innerHTML = cols.join("");
   $("tree-card").hidden = false;
   $("tree-status").textContent = "";
@@ -91,7 +91,7 @@ function show(id, { push = true } = {}) {
     if (location.hash !== hash) window.history.pushState(null, "", hash);
   }
   renderHistory();
-  document.title = `${sp.name} · Árvore de evoluções`;
+  document.title = t("tree_doc_title", { x: sp.name });
   requestAnimationFrame(drawLines);
   centerSelected();
 }
@@ -111,7 +111,7 @@ function renderHistory() {
 }
 
 function linkList(ids, withReq) {
-  if (!ids.length) return `<p class="muted">Nenhum.</p>`;
+  if (!ids.length) return `<p class="muted">${t("none_m")}</p>`;
   return `<ul class="tlist">${[...ids].sort(byStageName).map((n) => {
     const s = tree.species[n];
     const req = withReq ? reqText(s) : "";
@@ -124,29 +124,29 @@ function renderDetail(id) {
   const sp = tree.species[id];
   const req = reqText(sp);
   const facts = [
-    ["Estágio", stageName(sp.stage)],
-    ["Atributo", cap(sp.attribute) || "—"],
-    ["Tipo", cap(sp.type) || "—"],
-    ["Nível máximo", sp.max_level],
-    ["Memória", sp.memory],
+    [t("f_stage"), stageName(sp.stage)],
+    [t("f_attr"), cap(sp.attribute) || "—"],
+    [t("f_type"), cap(sp.type) || "—"],
+    [t("f_maxlv"), sp.max_level],
+    [t("f_memory"), sp.memory],
   ];
   $("tree-detail").innerHTML = `
     <div class="detail-head">
       <h2>${esc(sp.name)}</h2>
       <span class="jump">
-        <a class="pick" href="/otimizador?alvo=${encodeURIComponent(sp.name)}">Usar como alvo no otimizador</a>
-        <a href="/skills?digimon=${encodeURIComponent(sp.name)}">Recomendar skills</a>
+        <a class="pick" href="${I18N.routes.optimizer}?alvo=${encodeURIComponent(sp.name)}">${t("use_target")}</a>
+        <a href="${I18N.routes.skills}?digimon=${encodeURIComponent(sp.name)}">${t("recommend_skills")}</a>
       </span>
     </div>
     <dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
-    <h3>Para digievoluir para ${esc(sp.name)}</h3>
-    <p>${req || '<span class="muted">Sem requisitos.</span>'}${sp.special ? ' <span class="muted">Precisa de item, quest ou DNA, além dos números.</span>' : ""}</p>
+    <h3>${t("to_evolve", { x: esc(sp.name) })}</h3>
+    <p>${req || `<span class="muted">${t("no_reqs")}</span>`}${sp.special ? ` <span class="muted">${t("needs_special")}</span>` : ""}</p>
     <div class="detail-grid">
-      <div><h3>Vem de (${sp.from.length})</h3>${linkList(sp.from, false)}</div>
-      <div><h3>Vai para (${sp.to.length})</h3>${linkList(sp.to, true)}</div>
-      <div><h3>Skills herdáveis (${sp.skills.length})</h3>${sp.skills.length
-        ? `<ul class="tlist">${sp.skills.map(([n, lv]) => `<li>${esc(n)} <span class="muted">Nv ${lv}${lv > sp.max_level ? " (precisa de ABI)" : ""}</span></li>`).join("")}</ul>`
-        : '<p class="muted">Nenhuma.</p>'}</div>
+      <div><h3>${t("from_h", { n: sp.from.length })}</h3>${linkList(sp.from, false)}</div>
+      <div><h3>${t("to_h", { n: sp.to.length })}</h3>${linkList(sp.to, true)}</div>
+      <div><h3>${t("skills_h", { n: sp.skills.length })}</h3>${sp.skills.length
+        ? `<ul class="tlist">${sp.skills.map(([n, lv]) => `<li>${esc(n)} <span class="muted">${t("lv")} ${lv}${lv > sp.max_level ? t("needs_abi") : ""}</span></li>`).join("")}</ul>`
+        : `<p class="muted">${t("none_f")}</p>`}</div>
     </div>`;
   $("tree-detail").hidden = false;
 }
@@ -185,7 +185,7 @@ function highlight(id) {
 
 function go(name) {
   const sp = byName.get(name.trim().toLowerCase());
-  if (!sp) { $("tree-status").textContent = `Digimon não encontrado: ${name}`; return; }
+  if (!sp) { $("tree-status").textContent = t("digimon_not_found", { x: name }); return; }
   show(sp);
 }
 
@@ -209,13 +209,13 @@ function fromHash() {
 }
 
 (async function init() {
-  $("tree-status").textContent = "Carregando a árvore…";
+  $("tree-status").textContent = t("tree_loading");
   try {
     const r = await fetch(`/api/${GAME}/evolutions`);
     if (!r.ok) throw new Error(r.statusText);
     tree = await r.json();
   } catch (err) {
-    $("tree-status").textContent = `Erro ao carregar: ${err.message}`;
+    $("tree-status").textContent = t("tree_load_err", { x: err.message });
     return;
   }
   const ids = Object.keys(tree.species).sort((a, b) => tree.species[a].name.localeCompare(tree.species[b].name));
@@ -225,7 +225,7 @@ function fromHash() {
     return `<option value="${esc(s.name)}" label="${esc(s.name)} · ${esc(stageName(s.stage))}"></option>`;
   }).join("");
   if (!fromHash()) {
-    $("tree-status").textContent = "Escolha um Digimon acima, ou comece por um destes:";
+    $("tree-status").textContent = t("tree_pick");
     const starters = ids.filter((id) => tree.species[id].stage === tree.stages[0]);
     $("tree-status").insertAdjacentHTML("beforeend", " " + starters.map((id) =>
       `<button type="button" class="link" data-id="${esc(id)}">${esc(tree.species[id].name)}</button>`).join(" · "));

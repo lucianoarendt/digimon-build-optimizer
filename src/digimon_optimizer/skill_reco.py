@@ -25,10 +25,20 @@ DEFAULT_PRESETS: list[dict] = [
      "skills": ["Character Reversal", "Final Aura", "Perfect Revival", "Physical Drain", "Spirit Drain",
                 "Status Barrier", "Safety Guard", "Mental Charge Field", "Attack Charge Field", "Dispel"]},
 ]
+# nome dos presets padrão em cada idioma (os de DEFAULT_PRESETS são os em português)
+PRESET_NAMES = {
+    "fisico": {"pt": "Atacante físico", "en": "Physical attacker"},
+    "magico": {"pt": "Atacante mágico", "en": "Magic attacker"},
+    "suporte": {"pt": "Suporte", "en": "Support"},
+}
 DEFAULT_ATK = "fisico"  # preset do papel automático quando ATK >= INT
 DEFAULT_INT = "magico"  # e quando INT > ATK
 # Se um preset tem os dois drenos, fica só o do lado do Digimon.
 SIDE_DRAIN = {"fisico": "Physical Drain", "magico": "Spirit Drain"}
+
+
+def default_presets(lang: str = "pt") -> list[dict]:
+    return [{**p, "name": PRESET_NAMES[p["id"]].get(lang, p["name"])} for p in DEFAULT_PRESETS]
 
 
 def _side(rules, species) -> tuple[str, dict[str, int]]:

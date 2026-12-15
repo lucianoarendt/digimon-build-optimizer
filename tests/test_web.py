@@ -13,7 +13,7 @@ def test_lists():
     assert client.get("/otimizador").status_code == 200
     assert client.get("/onde-upar").status_code == 200
     r = client.get("/?alvo=Lilithmon", follow_redirects=False)
-    assert r.status_code == 307 and r.headers["location"] == "/otimizador?alvo=Lilithmon"
+    assert r.status_code == 307 and r.headers["location"] == "/pt/otimizador?alvo=Lilithmon"
 
 
 def test_optimize_and_graph():
@@ -87,3 +87,79 @@ def test_cam_default_zero_has_no_warning():
 def test_pages_answer_head_for_link_previews():
     for path in ["/", "/otimizador", "/onde-upar", "/arvore", "/skills"]:
         assert client.head(path).status_code == 200
+
+
+# ---------- versão em inglês ----------
+import re
+from pathlib import Path
+
+from digimon_optimizer.web import i18n
+
+WEB = Path(i18n.__file__).parent
+
+
+def test_english_pages_and_language_switch():
+    for page, routes in i18n.ROUTES.items():
+        for lang, path in routes.items():
+            r = client.get(path)
+            assert r.status_code == 200, path
+            assert f'<html lang="{i18n.HTML_LANG[lang]}">' in r.text
+            assert "{{" not in r.text, path  # nenhuma chave ficou sem texto
+            assert client.head(path).status_code == 200
+    # inglês é o padrão na raiz
+    en = client.get("/optimizer").text
+    assert "Build optimizer" in en and 'og:locale" content="en_US"' in en and 'href="/skills"' in en
+    assert '<html lang="en">' in client.get("/").text and '<html lang="en">' in client.get("/skills").text
+    assert "Otimizador de build" in client.get("/pt/otimizador").text
+    # imagens com texto em inglês nas páginas em inglês
+    home_en, home_pt = client.get("/").text, client.get("/pt").text
+    assert "hero-light-en-1280.webp" in home_en and "og-preview-en.jpg" in home_en
+    assert "hero-light-1280.webp" in home_pt and "og-preview.jpg" in home_pt
+    for f in ["hero-dark-en.webp", "hero-mobile-light-en-720.webp", "og-preview-en.jpg"]:
+        assert client.get(f"/static/img/{f}").status_code == 200
+    # links antigos em português continuam em português
+    r = client.get("/arvore", follow_redirects=False)
+    assert r.status_code == 301 and r.headers["location"] == "/pt/arvore"
+    assert client.get("/otimizador?alvo=Agumon", follow_redirects=False).headers["location"] == "/pt/otimizador?alvo=Agumon"
+    r = client.get("/lang/pt?next=/pt/arvore", follow_redirects=False)
+    assert r.status_code == 303 and r.headers["location"] == "/pt/arvore" and "lang=pt" in r.headers["set-cookie"]
+    assert client.get("/lang/en?next=//evil.com", follow_redirects=False).headers["location"] == "/"
+    client.cookies.clear()
+    # quem escolheu português volta para o português no endereço puro e em /skills
+    client.cookies.set("lang", "pt")
+    r = client.get("/", follow_redirects=False)
+    r2 = client.get("/skills?digimon=Agumon", follow_redirects=False)
+    client.cookies.clear()
+    assert r.status_code == 307 and r.headers["location"] == "/pt"
+    assert r2.headers["location"] == "/pt/skills?digimon=Agumon"
+
+
+def test_every_text_key_exists():
+    used = set()
+    for f in (WEB / "templates").glob("*.html"):
+        used |= {k for k in re.findall(r"\{\{([\w.]+)\}\}", f.read_text(encoding="utf-8"))}
+    for f in (WEB / "static").glob("*.js"):
+        used |= {"js." + k for k in re.findall(r'\bt\("(\w+)"', f.read_text(encoding="utf-8"))}
+    assert used - set(i18n.S) == set()
+
+
+def test_api_messages_in_english():
+    r = client.post("/api/cyber_sleuth_ce/optimize?lang=en", json={"target": "Naomon"})
+    assert r.json()["detail"] == "Digimon not found: Naomon"
+    d = client.post("/api/cyber_sleuth_ce/optimize?lang=en", json={"target": "Seraphimon", "cam_max": 10}).json()
+    assert any(w.startswith("Impossible with CAM up to 10") for w in d["warnings"])
+    # o cache é compartilhado: o português continua igual
+    d = client.post("/api/cyber_sleuth_ce/optimize", json={"target": "Seraphimon", "cam_max": 10}).json()
+    assert any("subiu" in w for w in d["warnings"])
+    pre = client.get("/api/skill-presets?lang=en").json()
+    assert pre["presets"][0]["name"] == "Physical attacker"
+    g = client.get("/api/grinding/cyber_sleuth?chapter=16&lang=en").json()
+    assert any("PlatinumNumemon in the party" in tip["text"] for tip in g["tips"])
+
+
+def test_grinding_texts_all_translated():
+    from digimon_optimizer.grinding import en
+    from digimon_optimizer.grinding.data import GAMES
+    for g in GAMES.values():
+        assert all(a["note"] in en.NOTES for a in g["areas"] if a["note"])
+        assert all(tip[2] in en.TIPS for tip in g["tips"])

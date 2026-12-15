@@ -1,5 +1,6 @@
 const GAME = "cyber_sleuth_ce";
 const $ = (id) => document.getElementById(id);
+const R = I18N.routes;
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const STAGE = { baby: "Baby", in_training: "In-Training", rookie: "Rookie", champion: "Champion", ultimate: "Ultimate", mega: "Mega", ultra: "Ultra" };
 const STORE = `dbo:skill-presets-v2:${GAME}`;
@@ -29,6 +30,16 @@ function loadState() {
   return clone(defaults);
 }
 
+// Os presets padrão que o usuário não renomeou aparecem com o nome no idioma da página.
+function localizeNames(s) {
+  const names = defaults.default_names || {};
+  for (const p of s.presets) {
+    const n = names[p.id];
+    if (n && Object.values(n).includes(p.name)) p.name = n[I18N.lang] || p.name;
+  }
+  return s;
+}
+
 function fixDefaults() {
   // um padrão apagado volta para o padrão de fábrica, se ele ainda existir, ou para o primeiro preset
   const fallback = (k) => byId(defaults[k]) ? defaults[k] : state.presets[0].id;
@@ -39,7 +50,7 @@ function fixDefaults() {
 function saveState(msg) {
   fixDefaults();
   localStorage.setItem(STORE, JSON.stringify(state));
-  $("preset-msg").textContent = msg || "Salvo neste navegador.";
+  $("preset-msg").textContent = msg || t("saved_browser");
   renderSelects();
   if (last) recommend();
 }
@@ -50,7 +61,7 @@ function options(sel) {
 
 function renderSelects() {
   const cur = $("preset").value || "auto";
-  $("preset").innerHTML = `<option value="auto">Automático (ATK x INT)</option>` + options(cur);
+  $("preset").innerHTML = `<option value="auto">${esc(t("side_auto"))}</option>` + options(cur);
   if (cur !== "auto" && !byId(cur)) $("preset").value = "auto";
   $("default-atk").innerHTML = options(state.default_atk);
   $("default-int").innerHTML = options(state.default_int);
@@ -68,8 +79,8 @@ function updateSide() {
     .some((x) => x.skills.includes("Physical Drain") && x.skills.includes("Spirit Drain"));
   $("side-wrap").hidden = !both;
   $("preset-hint").textContent = id === "auto"
-    ? `Pelo stat maior no nível máximo: ATK usa "${byId(state.default_atk).name}", INT usa "${byId(state.default_int).name}".`
-    : `${p.skills.length} skill${p.skills.length === 1 ? "" : "s"} na lista.`;
+    ? t("hint_auto", { a: byId(state.default_atk).name, i: byId(state.default_int).name })
+    : t(p.skills.length === 1 ? "n_skills_1" : "n_skills_n", { n: p.skills.length });
 }
 
 function renderPresets() {
@@ -79,12 +90,12 @@ function renderPresets() {
       <ol class="plist">${p.skills.map((s, i, a) => `<li>
         <span>${esc(s)}</span>
         <span class="pbtns">
-          <button type="button" data-act="up" data-i="${i}" ${i ? "" : "disabled"} aria-label="Subir ${esc(s)}">↑</button>
-          <button type="button" data-act="down" data-i="${i}" ${i < a.length - 1 ? "" : "disabled"} aria-label="Descer ${esc(s)}">↓</button>
-          <button type="button" data-act="del" data-i="${i}" aria-label="Remover ${esc(s)}">×</button>
+          <button type="button" data-act="up" data-i="${i}" ${i ? "" : "disabled"} aria-label="${esc(t("move_up", { x: s }))}">↑</button>
+          <button type="button" data-act="down" data-i="${i}" ${i < a.length - 1 ? "" : "disabled"} aria-label="${esc(t("move_down", { x: s }))}">↓</button>
+          <button type="button" data-act="del" data-i="${i}" aria-label="${esc(t("remove", { x: s }))}">×</button>
         </span></li>`).join("")}</ol>
-      ${p.skills.length ? "" : `<p class="muted">Nenhuma skill ainda.</p>`}
-      <div class="row"><input list="skill-list" placeholder="Adicionar skill" aria-label="Adicionar skill em ${esc(p.name)}"><button type="button" data-act="add">+</button></div>
+      ${p.skills.length ? "" : `<p class="muted">${t("no_skills_yet")}</p>`}
+      <div class="row"><input list="skill-list" placeholder="${esc(t("add_skill"))}" aria-label="${esc(t("add_skill_to", { x: p.name }))}"><button type="button" data-act="add">+</button></div>
     </div>`;
 }
 
@@ -93,7 +104,7 @@ $("preset-lists").addEventListener("click", (e) => {
   const l = byId(editing).skills, i = +b.dataset.i;
   if (b.dataset.act === "add") {
     const v = $("preset-lists").querySelector("input").value.trim();
-    if (!skillNames.has(v)) { $("preset-msg").textContent = `Skill não encontrada: ${v}`; return; }
+    if (!skillNames.has(v)) { $("preset-msg").textContent = t("skill_not_found", { x: v }); return; }
     if (!l.includes(v)) l.push(v);
   } else if (b.dataset.act === "del") l.splice(i, 1);
   else if (b.dataset.act === "up") [l[i - 1], l[i]] = [l[i], l[i - 1]];
@@ -108,38 +119,38 @@ $("edit-preset").addEventListener("change", () => { editing = $("edit-preset").v
 $("preset-name").addEventListener("change", () => {
   const v = $("preset-name").value.trim();
   if (!v) { $("preset-name").value = byId(editing).name; return; }
-  byId(editing).name = v; saveState("Nome salvo.");
+  byId(editing).name = v; saveState(t("name_saved"));
 });
 $("new-preset").addEventListener("click", () => {
-  const p = { id: newId(), name: `Novo preset ${state.presets.length + 1}`, skills: [] };
+  const p = { id: newId(), name: t("new_preset", { n: state.presets.length + 1 }), skills: [] };
   state.presets.push(p); editing = p.id;
-  saveState("Preset criado. Dê um nome e adicione as skills."); renderPresets();
+  saveState(t("preset_created")); renderPresets();
   $("preset-name").select();
 });
 $("dup-preset").addEventListener("click", () => {
   const src = byId(editing);
-  const p = { id: newId(), name: `${src.name} (cópia)`, skills: [...src.skills] };
+  const p = { id: newId(), name: t("copy_of", { x: src.name }), skills: [...src.skills] };
   state.presets.push(p); editing = p.id;
-  saveState("Preset duplicado."); renderPresets();
+  saveState(t("preset_dup")); renderPresets();
   $("preset-name").select();
 });
 $("del-preset").addEventListener("click", () => {
   if (state.presets.length < 2) return;
   const p = byId(editing);
-  if (!confirm(`Apagar o preset "${p.name}"?`)) return;
+  if (!confirm(t("confirm_del", { x: p.name }))) return;
   state.presets = state.presets.filter((x) => x.id !== p.id);
   editing = state.presets[0].id;
   const was = p.id === state.default_atk ? "default_atk" : p.id === state.default_int ? "default_int" : null;
   fixDefaults();
-  saveState(was ? `"${p.name}" apagado. Ele era o padrão para ${was === "default_atk" ? "ATK" : "INT"}, que voltou para "${byId(state[was]).name}".` : `"${p.name}" apagado.`);
+  saveState(was ? t("deleted_default", { x: p.name, s: was === "default_atk" ? "ATK" : "INT", y: byId(state[was]).name }) : t("deleted", { x: p.name }));
   renderPresets();
 });
-$("default-atk").addEventListener("change", () => { state.default_atk = $("default-atk").value; saveState("Padrão para ATK salvo."); });
-$("default-int").addEventListener("change", () => { state.default_int = $("default-int").value; saveState("Padrão para INT salvo."); });
+$("default-atk").addEventListener("change", () => { state.default_atk = $("default-atk").value; saveState(t("def_atk_saved")); });
+$("default-int").addEventListener("change", () => { state.default_int = $("default-int").value; saveState(t("def_int_saved")); });
 $("reset-presets").addEventListener("click", () => {
-  if (!confirm("Voltar aos presets padrão? Os presets que você criou ou editou serão apagados.")) return;
+  if (!confirm(t("confirm_reset"))) return;
   state = clone(defaults); editing = state.presets[0].id;
-  saveState("Presets padrão restaurados."); renderPresets();
+  saveState(t("reset_done")); renderPresets();
 });
 $("preset").addEventListener("change", () => { updateSide(); if (last) recommend(); });
 $("side").addEventListener("change", () => { if (last) recommend(); });
@@ -154,45 +165,44 @@ async function recommend() {
   const digimon = $("digimon").value.trim();
   if (!digimon) return;
   $("reco-status").hidden = false;
-  $("reco-status").innerHTML = `<span class="spinner"></span>Calculando…`;
-  const r = await fetch(`/api/${GAME}/recommend-skills`, {
+  $("reco-status").innerHTML = `<span class="spinner"></span>${t("calculating")}`;
+  const r = await fetch(`/api/${GAME}/recommend-skills?lang=${I18N.lang}`, {
     method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ digimon, preset: $("preset").value, side: $("side").value, ...state }),
   });
   const d = await r.json();
-  if (!r.ok) { $("reco-status").innerHTML = `Erro: ${esc(d.detail ?? r.statusText)}`; $("reco-result").hidden = true; return; }
+  if (!r.ok) { $("reco-status").innerHTML = esc(t("error", { x: d.detail ?? r.statusText })); $("reco-result").hidden = true; return; }
   last = d;
-  history.replaceState(null, "", `/skills?digimon=${encodeURIComponent(d.digimon)}`);
+  history.replaceState(null, "", `${R.skills}?digimon=${encodeURIComponent(d.digimon)}`);
   render(d);
 }
 
 function render(d) {
   $("reco-status").hidden = true;
   const el = $("reco-result"); el.hidden = false;
-  const lado = (x) => x === "fisico" ? "físico" : "mágico";
-  const how = d.auto ? ` <span class="muted">(automático: ${d.guessed_side === "fisico" ? "ATK" : "INT"} maior)</span>` : "";
-  const side = d.drain_by_side ? ` · dreno ${lado(d.side)}` : "";
+  const how = d.auto ? ` <span class="muted">${t("reco_auto", { s: d.guessed_side === "fisico" ? "ATK" : "INT" })}</span>` : "";
+  const side = d.drain_by_side ? t(d.side === "fisico" ? "reco_drain_phys" : "reco_drain_mag") : "";
   const row = (x) => {
     const how = x.own_level
-      ? `<span class="learn">aprende sozinho no Nv ${x.own_level}</span>`
+      ? `<span class="learn">${t("learns_own", { lv: x.own_level })}</span>`
       : x.sources.length
-        ? `herdar de: ${x.sources.map((s) => `<a href="/arvore#${encodeURIComponent(s.name)}">${esc(s.name)}</a> <span class="muted">(${STAGE[s.stage] || s.stage}, Nv ${s.level})</span>`).join(", ")}${x.source_count > x.sources.length ? ` <span class="muted">+${x.source_count - x.sources.length}</span>` : ""}`
-        : `<span class="warn">nenhum Digimon ensina</span>`;
+        ? `${t("inherit_from", { x: x.sources.map((s) => `<a href="${R.tree}#${encodeURIComponent(s.name)}">${esc(s.name)}</a> <span class="muted">(${STAGE[s.stage] || s.stage}, ${t("lv")} ${s.level})</span>`).join(", ") })}${x.source_count > x.sources.length ? ` <span class="muted">+${x.source_count - x.sources.length}</span>` : ""}`
+        : `<span class="warn">${t("nobody_teaches")}</span>`;
     return `<li><b>${esc(x.skill)}</b><br><small>${how}</small></li>`;
   };
   const eq = d.skills.filter((x) => x.equip), extra = d.skills.filter((x) => !x.equip);
   el.innerHTML = `
     <h2>${esc(d.digimon)} · ${esc(d.preset_name)}${how}${side}</h2>
-    <p class="muted">${STAGE[d.stage] || d.stage} · no Nv ${d.max_level}: ATK ${d.atk}, INT ${d.int} · ${d.signature_skills} signature${d.signature_skills > 1 ? "s" : ""}, então sobram <b>${d.slots}</b> espaços de equipar.</p>
-    <p class="jump"><a href="/arvore#${encodeURIComponent(d.digimon)}">Ver ${esc(d.digimon)} na árvore</a></p>
-    <h3>Equipar (${eq.length})</h3>
+    <p class="muted">${t(d.signature_skills > 1 ? "reco_stats_n" : "reco_stats_1", { stage: STAGE[d.stage] || d.stage, lv: d.max_level, atk: d.atk, int: d.int, sig: d.signature_skills, slots: d.slots })}</p>
+    <p class="jump"><a href="${R.tree}#${encodeURIComponent(d.digimon)}">${esc(t("see_in_tree", { x: d.digimon }))}</a></p>
+    <h3>${t("equip_h", { n: eq.length })}</h3>
     <ol class="reco">${eq.map(row).join("")}</ol>
-    ${extra.length ? `<h3>Reserva (${extra.length})</h3><p class="muted">Não cabem equipadas junto com as de cima. Dá para aprender e trocar quando precisar.</p><ol class="reco" start="${eq.length + 1}">${extra.map(row).join("")}</ol>` : ""}
+    ${extra.length ? `<h3>${t("reserve_h", { n: extra.length })}</h3><p class="muted">${t("reserve_p")}</p><ol class="reco" start="${eq.length + 1}">${extra.map(row).join("")}</ol>` : ""}
     <div class="row reco-actions">
-      <button type="button" class="primary" id="to-opt">Usar as ${eq.length} skills de equipar no otimizador</button>
-      ${extra.length ? `<button type="button" id="to-opt-all">Com as ${d.skills.length} (inclui reserva)</button>` : ""}
+      <button type="button" class="primary" id="to-opt">${t("to_opt", { n: eq.length })}</button>
+      ${extra.length ? `<button type="button" id="to-opt-all">${t("to_opt_all", { n: d.skills.length })}</button>` : ""}
     </div>`;
-  const go = (list) => location.href = `/otimizador?alvo=${encodeURIComponent(d.digimon)}&skills=${encodeURIComponent(list.map((x) => x.skill).join("|"))}`;
+  const go = (list) => location.href = `${R.optimizer}?alvo=${encodeURIComponent(d.digimon)}&skills=${encodeURIComponent(list.map((x) => x.skill).join("|"))}`;
   $("to-opt").onclick = () => go(eq);
   if (extra.length) $("to-opt-all").onclick = () => go(d.skills);
 }
@@ -201,13 +211,13 @@ function render(d) {
   const [sp, sk, def] = await Promise.all([
     fetch(`/api/${GAME}/species`).then((r) => r.json()),
     fetch(`/api/${GAME}/skills`).then((r) => r.json()),
-    fetch(`/api/skill-presets`).then((r) => r.json()),
+    fetch(`/api/skill-presets?lang=${I18N.lang}`).then((r) => r.json()),
   ]);
   skillNames = new Set(sk);
   $("species-list").innerHTML = sp.map((s) => `<option value="${esc(s.name)}" label="${esc(s.name)} · ${STAGE[s.stage] || s.stage}"></option>`).join("");
   $("skill-list").innerHTML = sk.map((s) => `<option value="${esc(s)}">`).join("");
   defaults = def;
-  state = loadState();
+  state = localizeNames(loadState());
   editing = state.presets[0].id;
   renderSelects();
   renderPresets();

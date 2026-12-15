@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="{{@lang}}">
+<head>
+{{@head}}
+</head>
+<body>
+{{@header}}
+<div class="page-head">
+  <h1 class="ti ti-par ti-ciel">{{tree.h1}}</h1>
+  <p class="sub">{{tree.sub}}</p>
+</div>
+
+<div class="tree-page">
+  <form id="tree-form" class="card tree-controls" autocomplete="off">
+    <label>Digimon
+      <div class="row">
+        <input id="tree-search" list="species-list" placeholder="{{ph.lilithmon}}" aria-label="Digimon">
+        <button type="submit">{{tree.view}}</button>
+      </div>
+    </label>
+    <label>{{tree.depth}}
+      <select id="tree-depth">
+        <option value="1">1</option>
+        <option value="2" selected>2</option>
+        <option value="3">3</option>
+      </select>
+    </label>
+    <div class="tree-hist">
+      <span class="muted">{{tree.visited}}</span>
+      <span id="tree-history"></span>
+    </div>
+  </form>
+
+  <p id="tree-status" class="muted" aria-live="polite"></p>
+
+  <section class="card" id="tree-card" hidden>
+    <p class="legend">
+      <span>{{tree.leg_from}}</span>
+      <span>{{tree.leg_to}}</span>
+      <span class="cam-badge">CAM</span>
+      <span class="badge">★ item / quest / DNA</span>
+    </p>
+    <p class="mobile-hint">{{tree.hint}}</p>
+    <div class="tree-wrap" id="tree-wrap">
+      <svg id="tree-lines" aria-hidden="true"></svg>
+      <div id="tree-cols" class="tree-cols"></div>
+    </div>
+  </section>
+
+  <section class="card" id="tree-detail" hidden></section>
+</div>
+
+<datalist id="species-list"></datalist>
+{{@footer}}
+<script src="/static/tree.js?v=11"></script>
+</body>
+</html>

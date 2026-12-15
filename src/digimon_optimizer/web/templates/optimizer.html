@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="{{@lang}}">
+<head>
+{{@head}}
+</head>
+<body>
+{{@header}}
+<div class="page-head">
+  <h1 class="ti ti-par ti-blanc">{{opt.h1}}</h1>
+  <p class="sub">{{opt.sub}}</p>
+</div>
+
+<main>
+<div class="left">
+<form id="form" autocomplete="off">
+  <section class="card">
+    <h2 class="ti ti-ciel">{{opt.want}}</h2>
+    <label>{{opt.target}}
+      <input id="target" list="species-list" required placeholder="{{ph.lilithmon}}">
+    </label>
+    <label>{{opt.abi}}
+      <input id="target_abi" type="number" min="0" max="200" value="0">
+      <small>{{opt.abi_hint}}</small>
+    </label>
+    <label>{{opt.skills}}
+      <div class="chips" id="skill-chips"></div>
+      <div class="row">
+        <input id="skill-input" list="skill-list" placeholder="{{opt.skill_ph}}">
+        <button type="button" id="add-skill">{{opt.add}}</button>
+      </div>
+    </label>
+    <a class="assist" id="suggest-skills" href="{{@url:skills}}">
+      <span class="assist-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6-4.5-4.2 6.1-.7z"/></svg></span>
+      <span><b>{{js.suggest}}</b><small>{{opt.suggest_hint}}</small></span>
+    </a>
+    <button type="submit" id="go" class="primary">{{opt.go}}</button>
+  </section>
+
+  <details class="card adv" id="adv">
+    <summary><span class="adv-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></span><span class="adv-title">{{opt.adv}}</span><span class="adv-sum muted" id="adv-sum">{{js.adv_sum}}</span></summary>
+    <h3>{{opt.rules}}</h3>
+    <label>{{opt.cam}}
+      <input id="cam_max" type="number" min="0" max="100" value="0">
+      <small>{{opt.cam_hint}}</small>
+    </label>
+    <fieldset>
+      <legend>{{opt.minimize}}</legend>
+      <label class="inline"><input type="radio" name="mode" value="exp"> {{opt.mode_exp}}</label>
+      <label class="inline"><input type="radio" name="mode" value="battles" checked> {{opt.mode_battles}}</label>
+    </fieldset>
+    <label id="battle-wrap">{{opt.epb}}
+      <input id="exp_per_battle" type="number" min="1" value="45000">
+      <small id="epb-src">{{opt.epb_hint}}</small>
+    </label>
+    <a class="assist" href="{{@url:grind}}">
+      <span class="assist-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span>
+      <span><b>{{opt.grind_t}}</b><small>{{opt.grind_hint}}</small></span>
+    </a>
+    <label>{{opt.step_cost}}
+      <input id="step_cost" type="number" min="0" value="0">
+      <small>{{opt.step_cost_hint}}</small>
+    </label>
+    <label class="inline"><input type="checkbox" id="count_target"> {{opt.count_target}}</label>
+    <small>{{opt.count_target_hint}}</small>
+
+    <h3>{{opt.start_h}}</h3>
+    <label>{{opt.start}}
+      <input id="start" list="species-list" placeholder="{{opt.start_ph}}">
+    </label>
+    <label>{{opt.start_abi}}
+      <input id="start_abi" type="number" min="0" max="200" value="0">
+    </label>
+    <label class="inline"><input type="checkbox" id="allow_special"> {{js.allow_special}}</label>
+  </details>
+</form>
+
+  <section class="card" id="saved" hidden>
+    <h2 class="ti ti-blanc">{{opt.saved}}</h2>
+    <ul id="builds"></ul>
+    <small>{{opt.saved_hint}}</small>
+  </section>
+</div>
+
+<section id="out">
+  <div id="intro" class="card empty-state">
+    <h2 class="ti ti-blanc">{{opt.intro_t}}</h2>
+    <p class="muted">{{opt.intro_p}}</p>
+    <button type="button" id="example">{{opt.example}}</button>
+  </div>
+  <div id="status" class="card" hidden></div>
+  <div id="result" hidden>
+    <div class="card">
+      <div class="summary" id="summary"></div>
+      <form id="save-form" class="save row">
+        <input id="save-name" placeholder="{{opt.save_ph}}" aria-label="{{opt.save_ph}}">
+        <button type="submit">{{opt.save}}</button>
+      </form>
+      <small id="save-msg" aria-live="polite"></small>
+      <div class="jump" id="jump"></div>
+    </div>
+    <div class="card">
+      <h2 class="ti ti-blanc">{{opt.path}}</h2>
+      <p class="legend">
+        <span class="sw start"></span> {{opt.leg_start}}
+        <span class="sw target"></span> {{opt.leg_target}}
+        <span class="arrow-key">⇄</span> {{opt.leg_both}}
+        <span class="muted">{{opt.leg_note}}</span>
+      </p>
+      <p class="mobile-hint">{{opt.drag_hint}}</p>
+      <div class="graph-wrap"><svg id="graph" role="img" aria-label="{{opt.graph_label}}"></svg></div>
+    </div>
+    <div class="card">
+      <h2 class="ti ti-ciel">{{opt.steps}}</h2>
+      <ol id="steps"></ol>
+    </div>
+  </div>
+</section>
+</main>
+
+<datalist id="species-list"></datalist>
+<datalist id="skill-list"></datalist>
+{{@footer}}
+<script src="/static/vendor/gsap.min.js?v=3.15.1"></script>
+<script src="/static/chase.js?v=3"></script>
+<script src="/static/app.js?v=12"></script>
+</body>
+</html>

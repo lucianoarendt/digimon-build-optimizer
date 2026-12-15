@@ -42,7 +42,7 @@ body { margin: 0; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, 
   .nav a:active { background: color-mix(in srgb, var(--accent) 10%, transparent); }
   body { padding-bottom: calc(66px + env(safe-area-inset-bottom)); }
 }
-@media (max-width: 760px) { .nav .long { display: none; } }
+@media (max-width: 760px) { .nav .long { display: none; } .nav a .short { display: inline; } }
 .page-head { max-width: var(--wrap); margin: 0 auto; padding: 24px 24px 8px; }
 h1 { margin: 0; font-size: 24px; letter-spacing: -.01em; }
 .page-head .sub { margin: 4px 0 0; }
@@ -50,8 +50,27 @@ html { scroll-padding-top: 72px; }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .nav a:focus-visible { outline-offset: -4px; border-radius: 8px; }
-.foot { max-width: var(--wrap); margin: 0 auto; padding: 8px 24px 32px; display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: space-between; font-size: 12px; color: var(--muted); }
-.foot a { color: var(--muted); }
+/* ---------- rodapé ---------- */
+.foot { margin-top: 40px; border-top: 1px solid var(--line); background: color-mix(in srgb, var(--card) 60%, var(--bg)); font-size: 13px; color: var(--muted); }
+.foot-in { max-width: var(--wrap); margin: 0 auto; padding: 32px 24px 36px; display: grid; grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr)); gap: 28px 40px; }
+.foot p { margin: 0 0 8px; max-width: 42ch; }
+.foot .brand { align-self: start; margin-bottom: 10px; border: 0; font-size: 15px; }
+.foot-fan { font-size: 12px; opacity: .85; }
+.foot h2 { margin: 2px 0 12px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--ink); }
+.foot ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+.foot a { color: var(--muted); text-decoration: none; }
+.foot a:hover { color: var(--accent); }
+.foot-gh { display: inline-flex; align-items: center; gap: 8px; margin-top: 4px; font-weight: 600; }
+.foot-gh svg { width: 16px; height: 16px; fill: currentColor; }
+/* seletor de idioma: os dois idiomas lado a lado, o atual marcado */
+.lang-switch { display: inline-flex; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); }
+.lang-switch a { padding: 6px 14px; border-radius: 999px; font-weight: 600; color: var(--muted); }
+.lang-switch a[aria-current] { background: var(--accent); color: var(--accent-ink); }
+.lang-switch a[aria-current]:hover { color: var(--accent-ink); }
+/* no celular o idioma também fica no topo, que só tem o nome do site */
+.lang-top { display: none; }
+.nav .short { display: none; }
+@media (max-width: 900px) { .foot-in { grid-template-columns: 1fr 1fr; } .foot-brand { grid-column: 1 / -1; } }
 h2 { margin: 0 0 12px; font-size: 16px; }
 /* Ciel e Blanc se alternam à esquerda dos títulos */
 .ti::before { content: ""; display: inline-block; width: 1.4em; height: 1.4em; margin-right: .35em; vertical-align: -.36em; background: center / contain no-repeat; }
@@ -273,7 +292,14 @@ input.flash { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in sr
   main, .tree-page, .narrow-page { padding: 12px 12px; gap: 0; }
   .home { padding: 12px 12px 8px; }
   .card { padding: 16px 14px; border-radius: 10px; margin-bottom: 12px; }
-  .foot { padding: 8px 16px 20px; }
+  .foot { margin-top: 24px; }
+  .foot-in { padding: 24px 16px 20px; grid-template-columns: 1fr; gap: 22px; }
+  .foot-pages { display: none; }  /* as páginas já estão na barra de baixo */
+  .lang-switch a { padding: 10px 18px; }
+  .lang-top { display: inline-flex; align-items: center; gap: 5px; margin-left: auto; padding: 6px 10px; min-height: 36px;
+    border: 1px solid var(--line); border-radius: 999px; color: var(--ink); font-size: 13px; font-weight: 700; text-decoration: none; letter-spacing: .02em; }
+  .lang-top svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+  .lang-top:active { background: color-mix(in srgb, var(--accent) 10%, transparent); }
   /* campos com 16px: o iPhone não dá zoom ao focar */
   input[type=number], input:not([type]), select { font-size: 16px; min-height: 44px; }
   .row button { min-height: 44px; margin-top: 4px; }

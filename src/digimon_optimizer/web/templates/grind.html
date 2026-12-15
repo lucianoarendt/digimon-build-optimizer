@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="{{@lang}}">
+<head>
+{{@head}}
+</head>
+<body>
+{{@header}}
+<div class="page-head">
+  <h1 class="ti ti-par ti-blanc">{{grind.h1}}</h1>
+  <p class="sub">{{grind.sub}}</p>
+</div>
+
+<div class="narrow-page">
+<section class="card" id="grind">
+  <form id="grind-form" class="grind-form" autocomplete="off">
+    <label>{{grind.game}}
+      <select id="grind-game"></select>
+    </label>
+    <label>{{grind.chapter}}
+      <select id="grind-chapter"></select>
+    </label>
+    <label>{{grind.pn}}
+      <input id="grind-pn" type="number" min="0" max="3" value="0">
+    </label>
+    <label>{{grind.usb}}
+      <input id="grind-usb" type="number" min="0" max="9" value="0">
+    </label>
+  </form>
+  <div id="grind-out" aria-live="polite"></div>
+</section>
+</div>
+
+{{@footer}}
+<script src="/static/grind.js?v=11"></script>
+</body>
+</html>
