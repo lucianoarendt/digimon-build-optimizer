@@ -222,7 +222,7 @@ function fromHash() {
   for (const id of ids) byName.set(tree.species[id].name.toLowerCase(), id);
   $("species-list").innerHTML = ids.map((id) => {
     const s = tree.species[id];
-    return `<option value="${esc(s.name)}" label="${esc(s.name)} · ${esc(stageName(s.stage))}"></option>`;
+    return `<option value="${esc(s.name)}" data-id="${esc(id)}" data-meta="${esc(stageName(s.stage))}"></option>`;
   }).join("");
   if (!fromHash()) {
     $("tree-status").textContent = t("tree_pick");

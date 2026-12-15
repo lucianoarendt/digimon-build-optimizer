@@ -113,7 +113,7 @@ $("preset-lists").addEventListener("click", (e) => {
   if (b.dataset.act === "add") $("preset-lists").querySelector("input").focus();
 });
 $("preset-lists").addEventListener("keydown", (e) => {
-  if (e.key === "Enter" && e.target.tagName === "INPUT") { e.preventDefault(); e.target.nextElementSibling.click(); }
+  if (e.key === "Enter" && e.target.tagName === "INPUT") { e.preventDefault(); e.target.closest(".row").querySelector("[data-act=add]").click(); }
 });
 $("edit-preset").addEventListener("change", () => { editing = $("edit-preset").value; renderSelects(); renderPresets(); });
 $("preset-name").addEventListener("change", () => {
@@ -214,7 +214,7 @@ function render(d) {
     fetch(`/api/skill-presets?lang=${I18N.lang}`).then((r) => r.json()),
   ]);
   skillNames = new Set(sk);
-  $("species-list").innerHTML = sp.map((s) => `<option value="${esc(s.name)}" label="${esc(s.name)} · ${STAGE[s.stage] || s.stage}"></option>`).join("");
+  $("species-list").innerHTML = sp.map((s) => `<option value="${esc(s.name)}" data-id="${esc(s.id)}" data-meta="${esc(STAGE[s.stage] || s.stage)}"></option>`).join("");
   $("skill-list").innerHTML = sk.map((s) => `<option value="${esc(s)}">`).join("");
   defaults = def;
   state = localizeNames(loadState());

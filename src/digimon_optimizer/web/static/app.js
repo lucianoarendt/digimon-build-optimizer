@@ -16,7 +16,7 @@ async function loadLists() {
   ]);
   speciesNames = new Set(sp.map((s) => s.name));
   skillNames = new Set(sk);
-  $("species-list").innerHTML = sp.map((s) => `<option value="${esc(s.name)}" label="${esc(s.name)} · ${STAGE_NAMES[s.stage] || s.stage}"></option>`).join("");
+  $("species-list").innerHTML = sp.map((s) => `<option value="${esc(s.name)}" data-id="${esc(s.id)}" data-meta="${esc(STAGE_NAMES[s.stage] || s.stage)}"></option>`).join("");
   $("skill-list").innerHTML = sk.map((s) => `<option value="${esc(s)}">`).join("");
 }
 

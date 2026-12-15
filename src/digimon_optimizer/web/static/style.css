@@ -366,3 +366,32 @@ input.flash { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in sr
 @media (max-width: 420px) { #presets .defaults { grid-template-columns: 1fr; } }
 #presets .preset-tools { margin: -4px 0 12px; flex-wrap: wrap; }
 #presets .preset-tools button { flex: 1; }
+
+/* combobox com busca (combo.js) — substitui o <datalist>, que some no celular */
+.combo { position: relative; display: block; margin-top: 4px; font-weight: 400; }
+.row .combo { flex: 1; min-width: 0; }
+.combo > input:not([type]) { margin-top: 0; padding-right: 38px; }
+.combo.has-pic > input { padding-left: 44px; }
+.combo-pic { position: absolute; left: 6px; top: 50%; width: 30px; height: 30px; margin-top: -15px; border-radius: 7px; object-fit: cover; pointer-events: none;
+  background: color-mix(in srgb, var(--accent) 10%, var(--card)); }
+.combo-toggle { position: absolute; right: 3px; top: 50%; transform: translateY(-50%); margin: 0; width: 32px; height: 32px; padding: 0; display: grid; place-items: center;
+  border: 0; background: none; color: var(--muted); border-radius: 6px; }
+.combo-toggle:hover { color: var(--ink); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.combo-toggle svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .15s; }
+.combo.open .combo-toggle svg { transform: rotate(180deg); }
+.combo.open > input { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
+.combo-list { position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 6px); margin: 0; padding: 6px; list-style: none;
+  max-height: min(340px, 48vh); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+  box-shadow: 0 12px 32px -8px rgba(16, 24, 40, .28), 0 2px 6px rgba(16, 24, 40, .08); }
+.combo.up .combo-list { top: auto; bottom: calc(100% + 6px); }
+.combo-list li[role=option] { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 8px; cursor: pointer; min-height: 44px; }
+.combo-list li[role=option][aria-selected=true] { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.combo-list li.is-cur .combo-name { color: var(--accent); font-weight: 600; }
+.combo-list img { width: 36px; height: 36px; flex: none; border-radius: 8px; object-fit: cover; background: color-mix(in srgb, var(--accent) 8%, var(--bg)); }
+.combo-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.combo-meta { flex: none; font-size: 12px; color: var(--muted); padding: 2px 8px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); }
+.combo-empty { padding: 10px 8px; color: var(--muted); font-size: 13px; text-align: center; }
+@media (hover: hover) { .combo-list li[role=option]:hover { background: color-mix(in srgb, var(--accent) 9%, transparent); } }
+@media (max-width: 640px) { .combo > input:not([type]) { font-size: 16px; } } /* sem zoom automático no iOS */
+@media (prefers-reduced-motion: reduce) { .combo-toggle svg { transition: none; } }
