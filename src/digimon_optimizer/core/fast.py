@@ -11,7 +11,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from digimon_optimizer.core.search import Result, _Search
+from digimon_optimizer.core.search import Result, _Search, game_cache
 
 ROOT = Path(__file__).resolve().parents[3]
 # Modo batalhas: minimiza batalhas, depois trocas de espécie, depois EXP (ordem lexicográfica).
@@ -41,13 +41,9 @@ def build_problem(search: _Search) -> tuple[dict, list[str]]:
         curve = d.exp_curves[sp.exp_curve]
         edges = []
         for tgt, l0, _train, abi_req in search.evo_edges[sid]:
-            train = [0] * (cap + 1)
-            for L in range(l0, cap + 1):
-                deficit = search._training(sp, tgt, L)
-                train[L] = sum(r.training_cost(k, v) for k, v in deficit.items())
-            edges.append(_edge(r, sp, tgt, index, True, l0, abi_req, train))
+            edges.append(_cached_edge(search, sp, tgt, index, True, l0, abi_req))
         for t in sp.evolves_from:
-            edges.append(_edge(r, sp, d.species[t], index, False, 1, 0, [0] * (cap + 1)))
+            edges.append(_cached_edge(search, sp, d.species[t], index, False, 1, 0))
         exp = [0] + curve[:cap]
         if q.exp_per_battle:
             exp = [battles(e, q.exp_per_battle) * BATTLE_WEIGHT + e for e in exp]
@@ -83,10 +79,28 @@ def battles(exp: int, per_battle: int) -> int:
     return -(-exp // per_battle) if exp > 0 else 0
 
 
+def _cached_edge(search: _Search, sp, tgt, index, evo, min_level, abi_req):
+    """Aresta pronta para o Rust. Só depende do jogo, então fica guardada entre as buscas:
+    montar tudo de novo a cada pedido custava mais que a própria busca."""
+    r = search.r
+    cache = game_cache(r, "rust_edges")
+    key = (sp.id, tgt.id, evo, min_level, abi_req)
+    e = cache.get(key)
+    if e is None:
+        cap = r.level_cap
+        train = [0] * (cap + 1)
+        if evo:
+            for L in range(min_level, cap + 1):
+                deficit = search._training(sp, tgt, L)
+                train[L] = sum(r.training_cost(k, v) for k, v in deficit.items())
+        e = cache[key] = _edge(r, sp, tgt, None, evo, min_level, abi_req, train)
+    return {**e, "to": index[tgt.id]}
+
+
 def _edge(r, sp, tgt, index, evo, min_level, abi_req, train):
     cap = r.level_cap
     return {
-        "to": index[tgt.id],
+        "to": index[tgt.id] if index is not None else None,
         "evo": evo,
         "min_level": min_level,
         "abi_req": abi_req,

@@ -7,7 +7,8 @@
 //! Estado: (espécie, skills aprendidas, ABI, bônus de nível máximo). Cada troca volta o
 //! Digimon ao nível 1, então um movimento é "upar a espécie até L e trocar". Custo = EXP + step_cost.
 //! Heurística: custo exato do problema relaxado sem nível máximo, sobre (espécie, skills, ABI),
-//! calculado com Dijkstra reverso.
+//! calculado por camadas de ABI (`relaxed_layers`). `DBO_OLD_H=1` usa o Dijkstra reverso antigo e
+//! `DBO_CHECK_H=1` calcula os dois e avisa no stderr se diferirem (para conferir mudanças).
 
 use serde::{Deserialize, Serialize};
 use std::cmp::Reverse;
@@ -112,13 +113,80 @@ fn levels_for(sp: &Species, cap: usize, extra_min: Option<usize>) -> Vec<usize> 
     v
 }
 
+/// Uma opção de "upar a espécie de origem até o nível L e trocar por esta aresta", já filtrada:
+/// só fica o nível que nenhum outro nível da mesma aresta domina (mesmas skills, EXP menor ou
+/// igual, ganho de ABI maior ou igual, treino menor ou igual).
+struct Opt {
+    from: usize,
+    to: usize,
+    cost: u64,
+    mask: u32,
+    gain: usize,
+    abi_req: usize,
+    train: u32,
+    evo: bool,
+}
+
+/// Opções reversas por espécie de destino.
+fn reverse_options(p: &Problem, use_mask: bool) -> Vec<Vec<Opt>> {
+    let mut rev: Vec<Vec<Opt>> = (0..p.species.len()).map(|_| Vec::new()).collect();
+    for o in options(p, use_mask) {
+        rev[o.to].push(o);
+    }
+    rev
+}
+
+/// Todas as opções não dominadas, aresta por aresta.
+fn options(p: &Problem, use_mask: bool) -> Vec<Opt> {
+    let cap = p.level_cap;
+    let mut all: Vec<Opt> = Vec::new();
+    for (s, sp) in p.species.iter().enumerate() {
+        let lv = levels_for(sp, cap, None);
+        for e in &sp.edges {
+            let mut cand: Vec<Opt> = Vec::new();
+            for &l in lv.iter().chain(std::iter::once(&e.min_level)) {
+                if l < e.min_level || l > cap {
+                    continue;
+                }
+                cand.push(Opt {
+                    from: s,
+                    to: e.to,
+                    cost: sp.exp[l] + p.step_cost,
+                    mask: if use_mask { sp.mask_at[l] } else { 0 },
+                    gain: e.abi_gain[l] as usize,
+                    abi_req: if e.evo { e.abi_req } else { 0 },
+                    train: if e.evo { e.train[l] } else { 0 },
+                    evo: e.evo,
+                });
+            }
+            let mut keep: Vec<Opt> = Vec::new();
+            for (i, o) in cand.iter().enumerate() {
+                let dominated = cand.iter().enumerate().any(|(j, q)| {
+                    j != i
+                        && q.mask == o.mask
+                        && q.cost <= o.cost
+                        && q.gain >= o.gain
+                        && q.train <= o.train
+                        && (q.cost, Reverse(q.gain), q.train, j) < (o.cost, Reverse(o.gain), o.train, i)
+                });
+                if !dominated {
+                    keep.push(Opt { ..*o });
+                }
+            }
+            all.extend(keep);
+        }
+    }
+    all
+}
+
 /// Heurística: custo mínimo até o objetivo no problema relaxado sem nível máximo, sobre
 /// (espécie, skills, faixa de ABI). Com faixas de tamanho `bw` (1 = exato), cada faixa é tratada
 /// pelo seu ABI mais alto, o que só deixa o relaxado mais otimista: continua admissível.
-/// `bw == 0` ignora ABI. Devolve (dist, número de faixas).
-fn relaxed(p: &Problem, bw: usize) -> (Vec<u64>, usize) {
+/// `bw == 0` ignora ABI; `use_mask == false` ignora as skills. Devolve (dist, nº de máscaras, nº de faixas).
+fn relaxed(p: &Problem, bw: usize, use_mask: bool) -> (Vec<u64>, usize, usize) {
     let n = p.species.len();
-    let nmask = (p.full as usize) + 1;
+    let full = if use_mask { p.full } else { 0 };
+    let nmask = (full as usize) + 1;
     let am = p.abi_max;
     let nb = if bw == 0 { 1 } else { am / bw + 1 };
     let top = |b: usize| if bw == 0 { am } else { (b * bw + bw - 1).min(am) };
@@ -127,24 +195,17 @@ fn relaxed(p: &Problem, bw: usize) -> (Vec<u64>, usize) {
     let mut dist = vec![INF; n * nmask * nb];
     let mut heap = BinaryHeap::new();
     let cap = p.level_cap;
-
-    // arestas reversas: para cada destino, (origem, índice da aresta)
-    let mut rev: Vec<Vec<(usize, usize)>> = vec![Vec::new(); n];
-    for (s, sp) in p.species.iter().enumerate() {
-        for (ei, e) in sp.edges.iter().enumerate() {
-            rev[e.to].push((s, ei));
-        }
-    }
-    // níveis relevantes por espécie (sem nível máximo)
-    let lv: Vec<Vec<usize>> = p.species.iter().map(|sp| levels_for(sp, cap, None)).collect();
+    let rev = reverse_options(p, use_mask);
 
     // objetivo: estar na alvo com ABI suficiente e upar até completar as skills
     let t = p.target;
     let tsp = &p.species[t];
+    let lt = levels_for(tsp, cap, None);
     for m in 0..nmask {
         let mut best = INF;
-        for &l in &lv[t] {
-            if (m as u32 | tsp.mask_at[l]) == p.full {
+        for &l in &lt {
+            let ma = if use_mask { tsp.mask_at[l] } else { 0 };
+            if (m as u32 | ma) == full {
                 best = best.min(if p.free_target { 0 } else { tsp.exp[l] });
                 break;
             }
@@ -160,57 +221,168 @@ fn relaxed(p: &Problem, bw: usize) -> (Vec<u64>, usize) {
         }
     }
 
+    let tp = &p.training_points;
     while let Some(Reverse((c, t2, m2, b2))) = heap.pop() {
         if c > dist[idx(t2, m2, b2)] {
             continue;
         }
-        for &(s, ei) in &rev[t2] {
-            let sp = &p.species[s];
-            let e = &sp.edges[ei];
-            for &l in lv[s].iter().chain(std::iter::once(&e.min_level)) {
-                if l < e.min_level || l > cap {
+        for o in &rev[t2] {
+            let mo = o.mask as usize;
+            if mo & !m2 != 0 {
+                continue; // aprenderia skill que o estado de destino não tem
+            }
+            let nc = c + o.cost;
+            let g = o.gain;
+            // faixas de origem b com faixa seguinte == b2
+            let (lo, hi) = if bw == 0 {
+                (0, 0)
+            } else if bw == 1 {
+                // ABI exato: só a == b2 - g, ou qualquer a que estoure o teto
+                if b2 < am {
+                    if b2 < g {
+                        continue;
+                    }
+                    (b2 - g, b2 - g)
+                } else {
+                    (am.saturating_sub(g), am)
+                }
+            } else {
+                (b2.saturating_sub(g / bw + 2), b2)
+            };
+            let base = m2 & !mo;
+            let free = m2 & mo;
+            for b in lo..=hi {
+                if bw > 1 && bucket(top(b) + g) != b2 {
                     continue;
                 }
-                let mo = sp.mask_at[l] as usize;
-                if mo & !m2 != 0 {
-                    continue; // aprenderia skill que o estado de destino não tem
+                if bw != 0 && o.evo && (top(b) < o.abi_req || o.train > tp[top(b)]) {
+                    continue;
                 }
-                let nc = c + sp.exp[l] + p.step_cost;
-                let g = e.abi_gain[l] as usize;
-                // faixas de origem b com faixa seguinte == b2
-                let (lo, hi) = if bw == 0 {
-                    (0, 0)
-                } else {
-                    let lo = b2.saturating_sub(g / bw + 2);
-                    (lo, b2)
-                };
-                let base = m2 & !mo;
-                let free = m2 & mo;
-                for b in lo..=hi {
-                    if bw != 0 && bucket(top(b) + g) != b2 {
-                        continue;
+                // m | mo == m2: m = (m2 sem mo) + qualquer parte de mo
+                let mut sub = free;
+                loop {
+                    let k = idx(o.from, base | sub, b);
+                    if nc < dist[k] {
+                        dist[k] = nc;
+                        heap.push(Reverse((nc, o.from, base | sub, b)));
                     }
-                    if bw != 0 && e.evo && (top(b) < e.abi_req || e.train[l] > p.training_points[top(b)]) {
-                        continue;
+                    if sub == 0 {
+                        break;
                     }
-                    // m | mo == m2: m = (m2 sem mo) + qualquer parte de mo
-                    let mut sub = free;
-                    loop {
-                        let k = idx(s, base | sub, b);
-                        if nc < dist[k] {
-                            dist[k] = nc;
-                            heap.push(Reverse((nc, s, base | sub, b)));
-                        }
-                        if sub == 0 {
-                            break;
-                        }
-                        sub = (sub - 1) & free;
-                    }
+                    sub = (sub - 1) & free;
                 }
             }
         }
     }
-    (dist, nb)
+    (dist, nmask, nb)
+}
+
+
+/// Mesma heurística exata de `relaxed(p, 1, true)`, calculada por camadas de ABI.
+/// O ABI nunca diminui, então o custo com ABI `a` só depende das camadas acima de `a`
+/// (mais as trocas que não dão ABI, resolvidas com um Dijkstra pequeno dentro da camada).
+/// Sem a fila gigante do Dijkstra sobre todos os estados: dezenas de vezes mais rápido.
+/// Layout: dist[(a * n + s) * nmask + m].
+fn relaxed_layers(p: &Problem) -> (Vec<u64>, usize) {
+    let n = p.species.len();
+    let full = p.full;
+    let nmask = (full as usize) + 1;
+    let am = p.abi_max;
+    let ls = n * nmask; // tamanho de uma camada
+    let mut dist = vec![INF; ls * (am + 1)];
+    let opts = options(p, true);
+    let mut fwd: Vec<Vec<usize>> = vec![Vec::new(); n];
+    let mut rev_zero: Vec<Vec<usize>> = vec![Vec::new(); n];
+    let mut rev_all: Vec<Vec<usize>> = vec![Vec::new(); n];
+    for (i, o) in opts.iter().enumerate() {
+        fwd[o.from].push(i);
+        rev_all[o.to].push(i);
+        if o.gain == 0 {
+            rev_zero[o.to].push(i);
+        }
+    }
+    let tp = &p.training_points;
+    let ok = |o: &Opt, a: usize| !o.evo || (a >= o.abi_req && o.train <= tp[a]);
+
+    // custo final na alvo, por máscara
+    let t = p.target;
+    let tsp = &p.species[t];
+    let mut goal = vec![INF; nmask];
+    for (m, gm) in goal.iter_mut().enumerate() {
+        for &l in &levels_for(tsp, p.level_cap, None) {
+            if (m as u32 | tsp.mask_at[l]) == full {
+                *gm = if p.free_target { 0 } else { tsp.exp[l] };
+                break;
+            }
+        }
+    }
+
+    let mut heap: BinaryHeap<Reverse<(u64, u32)>> = BinaryHeap::new();
+    for a in (0..=am).rev() {
+        let (lower, upper) = dist.split_at_mut((a + 1) * ls);
+        let layer = &mut lower[a * ls..];
+        if a >= p.target_abi {
+            layer[t * nmask..(t + 1) * nmask].copy_from_slice(&goal);
+        }
+        if a < am {
+            // trocas que sobem o ABI: puxa das camadas de cima (já prontas)
+            for s in 0..n {
+                for &oi in &fwd[s] {
+                    let o = &opts[oi];
+                    if o.gain == 0 || !ok(o, a) {
+                        continue;
+                    }
+                    let a2 = (a + o.gain).min(am);
+                    let up = &upper[(a2 - a - 1) * ls + o.to * nmask..];
+                    let row = &mut layer[s * nmask..(s + 1) * nmask];
+                    for (m, v) in row.iter_mut().enumerate() {
+                        let d = up[m | o.mask as usize];
+                        if d < INF && d + o.cost < *v {
+                            *v = d + o.cost;
+                        }
+                    }
+                }
+            }
+        }
+        // trocas dentro da camada (sem ganho de ABI; no teto, todas): Dijkstra reverso
+        let rev = if a == am { &rev_all } else { &rev_zero };
+        heap.clear();
+        for (k, &v) in layer.iter().enumerate() {
+            if v < INF && !rev[k / nmask].is_empty() {
+                heap.push(Reverse((v, k as u32)));
+            }
+        }
+        while let Some(Reverse((c, k))) = heap.pop() {
+            let k = k as usize;
+            if c > layer[k] {
+                continue;
+            }
+            let (t2, m2) = (k / nmask, k % nmask);
+            for &oi in &rev[t2] {
+                let o = &opts[oi];
+                let mo = o.mask as usize;
+                if mo & !m2 != 0 || !ok(o, a) {
+                    continue;
+                }
+                let nc = c + o.cost;
+                let base = m2 & !mo;
+                let free = m2 & mo;
+                let mut sub = free;
+                loop {
+                    let k2 = o.from * nmask + (base | sub);
+                    if nc < layer[k2] {
+                        layer[k2] = nc;
+                        heap.push(Reverse((nc, k2 as u32)));
+                    }
+                    if sub == 0 {
+                        break;
+                    }
+                    sub = (sub - 1) & free;
+                }
+            }
+        }
+    }
+    (dist, ls)
 }
 
 /// abi_cost[d] = custo mínimo para ganhar d de ABI olhando só o ABI (mochila sem limite).
@@ -260,16 +432,37 @@ fn main() {
 
     let t0 = Instant::now();
     let bw = p.abi_bucket;
-    let (h, nb) = relaxed(&p, bw);
+    if std::env::var("DBO_CHECK_H").is_ok() {
+        let (d1, ls) = relaxed_layers(&p);
+        let (d0, nm, nb0) = relaxed(&p, 1, true);
+        let mut bad = 0;
+        for s in 0..p.species.len() { for m in 0..nm { for a in 0..nb0 {
+            if d0[(s * nm + m) * nb0 + a] != d1[a * ls + s * nm + m] { bad += 1; }
+        }}}
+        eprintln!("CHECK diferenças: {bad} de {}", d0.len());
+    }
+    let layers = bw == 1 && std::env::var("DBO_OLD_H").is_err();
+    let (h, hm, nb, ls) = if layers {
+        let (d, ls) = relaxed_layers(&p);
+        (d, 0, 0, ls)
+    } else {
+        let (d, hm, nb) = relaxed(&p, bw, true);
+        (d, hm, nb, 0)
+    };
     let acost = abi_costs(&p);
     let heuristic_ms = t0.elapsed().as_millis();
     let t1 = Instant::now();
 
+    let _ = hm;
     let nmask = (p.full as usize) + 1;
     let am = p.abi_max;
     let hv = |s: usize, m: usize, a: usize| {
-        let b = if bw == 0 { 0 } else { a.min(am) / bw };
-        let v = h[(s * nmask + m) * nb + b];
+        let v = if layers {
+            h[a.min(am) * ls + s * nmask + m]
+        } else {
+            let b = if bw == 0 { 0 } else { a.min(am) / bw };
+            h[(s * nmask + m) * nb + b]
+        };
         if v >= INF {
             return INF;
         }
