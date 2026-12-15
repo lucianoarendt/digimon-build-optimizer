@@ -483,3 +483,5 @@ svg .nicon { pointer-events: none; }
 .sbar i { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
 .stats-note { font-size: 12px; margin: 6px 0 12px; }
 @media (max-width: 640px) { .stats-table .num-c { width: auto; } .stats-table .bar-c { width: 35%; } }
+#tree-history { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 4px; }
+#tree-history .link { display: inline-flex; align-items: center; }
