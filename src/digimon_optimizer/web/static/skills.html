@@ -23,7 +23,7 @@
 <link rel="icon" href="/static/icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
 <link rel="manifest" href="/static/manifest.webmanifest">
-<link rel="stylesheet" href="/static/style.css?v=11">
+<link rel="stylesheet" href="/static/style.css?v=12">
 </head>
 <body>
 <header class="topbar">
@@ -33,14 +33,14 @@
   </div>
 </header>
 <div class="page-head">
-  <h1>Recomendação de skills</h1>
+  <h1 class="ti ti-ciel">Recomendação de skills</h1>
   <p class="sub">Cyber Sleuth Complete Edition · escolhe as skills herdáveis pelo papel do Digimon, usando os seus presets</p>
 </div>
 
 <main>
 <div class="left">
   <form id="reco-form" class="card" autocomplete="off">
-    <h2>Digimon</h2>
+    <h2 class="ti ti-blanc">Digimon</h2>
     <label>Digimon
       <input id="digimon" list="species-list" required placeholder="ex.: Lilithmon">
     </label>
@@ -72,7 +72,7 @@
 </div>
 
 <section id="reco-out">
-  <div class="card" id="reco-status"><h2>As skills aparecem aqui</h2><p class="muted">Escolha um Digimon e o papel dele no time. A recomendação usa a sua lista de prioridade (dá para editar em "Editar meus presets") e mostra quem ensina cada skill.</p></div>
+  <div class="card" id="reco-status"><h2 class="ti ti-ciel">As skills aparecem aqui</h2><p class="muted">Escolha um Digimon e o papel dele no time. A recomendação usa a sua lista de prioridade (dá para editar em "Editar meus presets") e mostra quem ensina cada skill.</p></div>
   <div class="card" id="reco-result" hidden></div>
 </section>
 </main>
