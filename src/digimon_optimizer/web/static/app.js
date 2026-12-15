@@ -109,7 +109,7 @@ function writeForm(f) {
   document.querySelector(`input[name=mode][value=${f.mode === "battles" ? "battles" : "exp"}]`).checked = true;
   $("battle-wrap").hidden = f.mode !== "battles";
   $("exp_per_battle").value = f.exp_per_battle || 45000;
-  $("step_cost").value = f.step_cost ?? 1000;
+  $("step_cost").value = f.step_cost ?? (f.mode === "battles" ? 0 : 1000);
   $("count_target").checked = !!f.count_target_leveling;
   $("start").value = f.start ?? "";
   $("start_abi").value = f.start_abi ?? 0;
@@ -376,16 +376,17 @@ $("builds").addEventListener("click", (e) => {
 });
 
 // ---------- configurações avançadas, rascunho e links ----------
-const DEFAULTS = { cam_max: 0, mode: "exp", step_cost: 1000, count_target_leveling: false, start: "", start_abi: 0, allow_special: false };
+const DEFAULTS = { cam_max: 0, mode: "battles", exp_per_battle: 45000, step_cost: 0, count_target_leveling: false, start: "", start_abi: 0, allow_special: false };
 const DRAFT = "dbo:draft";
 
 // Resumo das configurações avançadas que fogem do padrão, para mostrar com o bloco fechado.
 function updateAdvanced() {
   const f = readForm();
   const parts = [];
-  if (f.mode === "battles") parts.push(`batalhas de ${fmt(f.exp_per_battle)} EXP`);
+  if (f.mode !== "battles") parts.push("minimiza EXP total");
+  else if (f.exp_per_battle !== DEFAULTS.exp_per_battle) parts.push(`batalhas de ${fmt(f.exp_per_battle)} EXP`);
   if (f.cam_max !== DEFAULTS.cam_max) parts.push(`CAM até ${f.cam_max}`);
-  if (f.step_cost !== (f.mode === "battles" ? 0 : DEFAULTS.step_cost)) parts.push(`troca custa ${fmt(f.step_cost)}`);
+  if (f.step_cost !== (f.mode === "battles" ? 0 : 1000)) parts.push(`troca custa ${fmt(f.step_cost)}`);
   if (f.count_target_leveling) parts.push("conta o alvo");
   if (f.start) parts.push(`começa em ${f.start}`);
   if (f.start_abi) parts.push(`ABI atual ${f.start_abi}`);
