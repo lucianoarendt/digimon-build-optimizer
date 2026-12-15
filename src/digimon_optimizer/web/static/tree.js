@@ -124,6 +124,29 @@ function linkList(ids, withReq) {
   }).join("")}</ul>`;
 }
 
+// maior valor de cada stat no nível 99 entre todas as espécies: escala das barras
+let statMax = null;
+function statsHtml(sp) {
+  if (!sp.stats) return "";
+  statMax ||= Object.values(tree.species).reduce((m, s) => {
+    for (const [k, v] of Object.entries(s.stats?.lv99 || {})) m[k] = Math.max(m[k] || 1, v);
+    return m;
+  }, {});
+  const fmtN = (n) => n.toLocaleString(I18N.locale);
+  const rows = Object.keys(sp.stats.lv99).map((k) => {
+    const b = sp.stats.base[k], v = sp.stats.lv99[k], mx = statMax[k] || v || 1;
+    return `<tr><th scope="row">${k.toUpperCase()}</th><td class="num-c">${fmtN(b)}</td>
+      <td class="num-c"><b>${fmtN(v)}</b></td>
+      <td class="bar-c"><span class="sbar"><i style="width:${(100 * v / mx).toFixed(1)}%"></i></span></td></tr>`;
+  }).join("");
+  return `<h3>${t("stats_h")}</h3>
+    <table class="stats-table">
+      <thead><tr><th></th><th class="num-c">${t("stats_base")}</th><th class="num-c">${t("stats_99")}</th><th class="bar-c" aria-hidden="true"></th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+    <p class="muted stats-note">${t("stats_note")}</p>`;
+}
+
 function renderDetail(id) {
   const sp = tree.species[id];
   const req = reqText(sp);
@@ -143,6 +166,7 @@ function renderDetail(id) {
       </span>
     </div>
     <dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
+    ${statsHtml(sp)}
     <h3>${t("to_evolve", { x: esc(sp.name) })}</h3>
     <p>${req || `<span class="muted">${t("no_reqs")}</span>`}${sp.special ? ` <span class="muted">${t("needs_special")}</span>` : ""}</p>
     <div class="detail-grid">

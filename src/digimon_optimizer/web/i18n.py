@@ -27,7 +27,7 @@ LANGS = ("pt", "en")
 HTML_LANG = {"pt": "pt-BR", "en": "en"}
 LOCALE = {"pt": "pt-BR", "en": "en-US"}
 OG_LOCALE = {"pt": "pt_BR", "en": "en_US"}
-CSS_VERSION = 22
+CSS_VERSION = 23
 
 DEFAULT_LANG = "en"  # inglês na raiz; português em /pt/...
 # página -> endereço em cada idioma
@@ -413,6 +413,11 @@ S: dict[str, tuple[str, str]] = {
     "js.f_type": ("Tipo", "Type"),
     "js.f_maxlv": ("Nível máximo", "Max level"),
     "js.f_memory": ("Memória", "Memory"),
+    "js.stats_h": ("Status", "Stats"),
+    "js.stats_base": ("Base (Nv 1)", "Base (Lv 1)"),
+    "js.stats_99": ("Nv 99", "Lv 99"),
+    "js.stats_note": ("Só upando: sem personalidade, treino ou equipamento. A barra compara com o maior valor no Nv 99 entre todos os Digimon.",
+                     "From leveling only: no personality, training or equipment. The bar compares with the highest Lv 99 value of any Digimon."),
     "js.use_target": ("Usar como alvo no otimizador", "Use as the optimizer target"),
     "js.to_evolve": ("Para digievoluir para {x}", "To Digivolve into {x}"),
     "js.no_reqs": ("Sem requisitos.", "No requirements."),
