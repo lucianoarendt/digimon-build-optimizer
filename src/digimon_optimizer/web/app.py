@@ -49,15 +49,42 @@ def _page(page: str, lang: str):
     return HTMLResponse(i18n.render(page, lang))
 
 
+def _with_query(path: str, request: Request) -> str:
+    return f"{path}?{request.url.query}" if request.url.query else path
+
+
+def _prefers_pt(request: Request) -> bool:
+    return request.cookies.get("lang") == "pt"
+
+
 @app.api_route("/", methods=["GET", "HEAD"])
 def home(request: Request):
-    # Links antigos (/?alvo=...) eram do otimizador, que agora fica em /otimizador.
+    # Links antigos (/?alvo=...) eram do otimizador em português.
     if request.url.query:
-        return RedirectResponse(f"/otimizador?{request.url.query}")
-    # quem escolheu inglês no rodapé volta para o inglês ao abrir o endereço puro
-    if request.cookies.get("lang") == "en":
-        return RedirectResponse("/en")
-    return _page("home", "pt")
+        return RedirectResponse(_with_query(i18n.ROUTES["optimizer"]["pt"], request))
+    # o inglês é o padrão; quem escolheu português no rodapé volta para o português
+    if _prefers_pt(request):
+        return RedirectResponse(i18n.ROUTES["home"]["pt"])
+    return _page("home", "en")
+
+
+@app.api_route("/skills", methods=["GET", "HEAD"])
+def skills_page(request: Request):
+    # /skills era a página em português antes do inglês virar o padrão
+    if _prefers_pt(request):
+        return RedirectResponse(_with_query(i18n.ROUTES["skills"]["pt"], request))
+    return _page("skills", "en")
+
+
+def _legacy(page: str):
+    # links antigos em português (/otimizador, /arvore...) continuam em português; o # vai junto no navegador
+    def redirect(request: Request):
+        return RedirectResponse(_with_query(i18n.ROUTES[page]["pt"], request), status_code=301)
+    return redirect
+
+
+for _old, _p in i18n.LEGACY_PT.items():
+    app.add_api_route(_old, _legacy(_p), methods=["GET", "HEAD"], include_in_schema=False)
 
 
 @app.api_route("/favicon.ico", methods=["GET", "HEAD"], include_in_schema=False)
@@ -71,15 +98,15 @@ def _add_page(page: str, lang: str, path: str):
 
 for _p, _routes in i18n.ROUTES.items():
     for _lang, _path in _routes.items():
-        if _path != "/":
+        if _path not in ("/", "/skills"):
             _add_page(_p, _lang, _path)
-_add_page("home", "en", "/en/")
+_add_page("home", "pt", "/pt/")
 
 
 @app.get("/lang/{lang}", include_in_schema=False)
 def choose_lang(lang: str, next: str = "/"):
     """Troca de idioma pelo rodapé: guarda a escolha num cookie e volta para a página no idioma pedido."""
-    lang = i18n.lang_of(lang)
+    lang = i18n.lang_of(lang, i18n.DEFAULT_LANG)
     # só caminhos deste site (evita redirecionar para fora)
     if not next.startswith("/") or next.startswith("//") or "\\" in next:
         next = i18n.ROUTES["home"][lang]

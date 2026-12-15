@@ -27,14 +27,17 @@ LOCALE = {"pt": "pt-BR", "en": "en-US"}
 OG_LOCALE = {"pt": "pt_BR", "en": "en_US"}
 CSS_VERSION = 19
 
+DEFAULT_LANG = "en"  # inglês na raiz; português em /pt/...
 # página -> endereço em cada idioma
 ROUTES = {
-    "home": {"pt": "/", "en": "/en"},
-    "optimizer": {"pt": "/otimizador", "en": "/en/optimizer"},
-    "skills": {"pt": "/skills", "en": "/en/skills"},
-    "grind": {"pt": "/onde-upar", "en": "/en/grinding"},
-    "tree": {"pt": "/arvore", "en": "/en/evolution-tree"},
+    "home": {"pt": "/pt", "en": "/"},
+    "optimizer": {"pt": "/pt/otimizador", "en": "/optimizer"},
+    "skills": {"pt": "/pt/skills", "en": "/skills"},
+    "grind": {"pt": "/pt/onde-upar", "en": "/grinding"},
+    "tree": {"pt": "/pt/arvore", "en": "/evolution-tree"},
 }
+# endereços antigos (do site só em português) -> página em português
+LEGACY_PT = {"/otimizador": "optimizer", "/onde-upar": "grind", "/arvore": "tree"}
 # página -> (modelo, chave do título)
 PAGES = {
     "home": ("home.html", "title.home"),
@@ -450,8 +453,8 @@ def message(msg: str, lang: str) -> str:
     return msg
 
 
-def lang_of(value: str | None) -> str:
-    return value if value in LANGS else "pt"
+def lang_of(value: str | None, default: str = "pt") -> str:
+    return value if value in LANGS else default
 
 
 # ---------- páginas ----------
@@ -480,7 +483,7 @@ def _head(page: str, lang: str) -> str:
 <meta name="description" content="{desc}">
 <link rel="canonical" href="{url}">
 {alternates}
-<link rel="alternate" hreflang="x-default" href="{SITE}{_url(page, "pt")}">
+<link rel="alternate" hreflang="x-default" href="{SITE}{_url(page, DEFAULT_LANG)}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Digimon Build Optimizer">
 <meta property="og:title" content="{title}">

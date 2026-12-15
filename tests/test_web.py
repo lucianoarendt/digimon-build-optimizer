@@ -13,7 +13,7 @@ def test_lists():
     assert client.get("/otimizador").status_code == 200
     assert client.get("/onde-upar").status_code == 200
     r = client.get("/?alvo=Lilithmon", follow_redirects=False)
-    assert r.status_code == 307 and r.headers["location"] == "/otimizador?alvo=Lilithmon"
+    assert r.status_code == 307 and r.headers["location"] == "/pt/otimizador?alvo=Lilithmon"
 
 
 def test_optimize_and_graph():
@@ -106,18 +106,26 @@ def test_english_pages_and_language_switch():
             assert f'<html lang="{i18n.HTML_LANG[lang]}">' in r.text
             assert "{{" not in r.text, path  # nenhuma chave ficou sem texto
             assert client.head(path).status_code == 200
-    en = client.get("/en/optimizer").text
-    assert "Build optimizer" in en and 'og:locale" content="en_US"' in en and 'href="/en/skills"' in en
-    assert "Otimizador de build" in client.get("/otimizador").text
-    r = client.get("/lang/en?next=/en/evolution-tree", follow_redirects=False)
-    assert r.status_code == 303 and r.headers["location"] == "/en/evolution-tree" and "lang=en" in r.headers["set-cookie"]
-    assert client.get("/lang/en?next=//evil.com", follow_redirects=False).headers["location"] == "/en"
+    # inglês é o padrão na raiz
+    en = client.get("/optimizer").text
+    assert "Build optimizer" in en and 'og:locale" content="en_US"' in en and 'href="/skills"' in en
+    assert '<html lang="en">' in client.get("/").text and '<html lang="en">' in client.get("/skills").text
+    assert "Otimizador de build" in client.get("/pt/otimizador").text
+    # links antigos em português continuam em português
+    r = client.get("/arvore", follow_redirects=False)
+    assert r.status_code == 301 and r.headers["location"] == "/pt/arvore"
+    assert client.get("/otimizador?alvo=Agumon", follow_redirects=False).headers["location"] == "/pt/otimizador?alvo=Agumon"
+    r = client.get("/lang/pt?next=/pt/arvore", follow_redirects=False)
+    assert r.status_code == 303 and r.headers["location"] == "/pt/arvore" and "lang=pt" in r.headers["set-cookie"]
+    assert client.get("/lang/en?next=//evil.com", follow_redirects=False).headers["location"] == "/"
     client.cookies.clear()
-    # quem escolheu inglês volta para o inglês no endereço puro
-    client.cookies.set("lang", "en")
+    # quem escolheu português volta para o português no endereço puro e em /skills
+    client.cookies.set("lang", "pt")
     r = client.get("/", follow_redirects=False)
+    r2 = client.get("/skills?digimon=Agumon", follow_redirects=False)
     client.cookies.clear()
-    assert r.status_code == 307 and r.headers["location"] == "/en"
+    assert r.status_code == 307 and r.headers["location"] == "/pt"
+    assert r2.headers["location"] == "/pt/skills?digimon=Agumon"
 
 
 def test_every_text_key_exists():
