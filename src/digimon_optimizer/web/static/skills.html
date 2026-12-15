@@ -23,7 +23,7 @@
 <link rel="icon" href="/static/icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
 <link rel="manifest" href="/static/manifest.webmanifest">
-<link rel="stylesheet" href="/static/style.css?v=16">
+<link rel="stylesheet" href="/static/style.css?v=17">
 </head>
 <body>
 <header class="topbar">
@@ -44,15 +44,11 @@
     <label>Digimon
       <input id="digimon" list="species-list" required placeholder="ex.: Lilithmon">
     </label>
-    <label>Papel
-      <select id="role">
-        <option value="auto">Automático (ATK x INT)</option>
-        <option value="fisico">Atacante físico</option>
-        <option value="magico">Atacante mágico</option>
-        <option value="suporte">Suporte</option>
-      </select>
+    <label>Preset
+      <select id="preset"></select>
+      <small id="preset-hint"></small>
     </label>
-    <label id="side-wrap" hidden>Lado do suporte (escolhe o dreno)
+    <label id="side-wrap" hidden>Dreno (o preset tem os dois)
       <select id="side">
         <option value="auto">Automático (ATK x INT)</option>
         <option value="fisico">Físico: Physical Drain</option>
@@ -63,23 +59,42 @@
   </form>
 
   <details class="card adv" id="presets">
-    <summary><span>Editar meus presets</span><span class="adv-sum muted">a lista de skills de cada papel, em ordem de prioridade</span></summary>
-    <p class="muted">Em ordem de prioridade: as primeiras que cabem nos espaços de equipar entram. Use ↑ ↓ para reordenar. Fica salvo neste navegador.</p>
+    <summary><span>Meus presets</span><span class="adv-sum muted">criar, editar, apagar e escolher os padrões</span></summary>
+    <div class="defaults">
+      <label>Padrão para ATK <small>usado no automático quando o ATK é maior</small>
+        <select id="default-atk"></select>
+      </label>
+      <label>Padrão para INT <small>usado no automático quando o INT é maior</small>
+        <select id="default-int"></select>
+      </label>
+    </div>
+    <label>Editar o preset
+      <select id="edit-preset"></select>
+    </label>
+    <div class="row preset-tools">
+      <button type="button" id="new-preset">Novo</button>
+      <button type="button" id="dup-preset">Duplicar</button>
+      <button type="button" id="del-preset">Apagar</button>
+    </div>
+    <label>Nome
+      <input id="preset-name" maxlength="80">
+    </label>
+    <p class="muted">Skills em ordem de prioridade: as primeiras que cabem nos espaços de equipar entram. Use ↑ ↓ para reordenar. Se o preset tiver Physical Drain e Spirit Drain, fica só o do lado do Digimon.</p>
     <div id="preset-lists"></div>
     <button type="button" id="reset-presets">Restaurar padrão</button>
-    <small id="preset-msg" aria-live="polite"></small>
+    <small id="preset-msg" aria-live="polite">Fica salvo neste navegador.</small>
   </details>
 </div>
 
 <section id="reco-out">
-  <div class="card" id="reco-status"><h2 class="ti ti-ciel">As skills aparecem aqui</h2><p class="muted">Escolha um Digimon e o papel dele no time. A recomendação usa a sua lista de prioridade (dá para editar em "Editar meus presets") e mostra quem ensina cada skill.</p></div>
+  <div class="card" id="reco-status"><h2 class="ti ti-ciel">As skills aparecem aqui</h2><p class="muted">Escolha um Digimon e o preset (ou deixe no automático). A recomendação usa os seus presets (dá para criar e editar em "Meus presets") e mostra quem ensina cada skill.</p></div>
   <div class="card" id="reco-result" hidden></div>
 </section>
 </main>
 
 <datalist id="species-list"></datalist>
 <datalist id="skill-list"></datalist>
-<script src="/static/skills.js?v=10"></script>
+<script src="/static/skills.js?v=12"></script>
 <footer class="foot">
   <span>Cyber Sleuth Complete Edition · dados extraídos do jogo</span>
   <a href="https://github.com/lucianoarendt/digimon-build-optimizer" target="_blank" rel="noopener">GitHub</a>
