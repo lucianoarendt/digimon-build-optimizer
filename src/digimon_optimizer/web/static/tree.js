@@ -227,7 +227,9 @@ document.addEventListener("click", (e) => {
 $("tree-cols").addEventListener("mouseover", (e) => { const n = e.target.closest(".tnode"); highlight(n && n.dataset.id); });
 $("tree-cols").addEventListener("mouseleave", () => highlight(null));
 $("tree-form").addEventListener("submit", (e) => { e.preventDefault(); go($("tree-search").value); });
-$("tree-search").addEventListener("change", () => { if (byName.has($("tree-search").value.trim().toLowerCase())) go($("tree-search").value); });
+// o "change" nativo também dispara no blur: sem checar o atual, o primeiro clique num card depois da busca
+// redesenhava a árvore embaixo do mouse e o clique se perdia
+$("tree-search").addEventListener("change", () => { const id = byName.get($("tree-search").value.trim().toLowerCase()); if (id && id !== current) go($("tree-search").value); });
 $("tree-depth").addEventListener("change", () => current && show(current, { push: false }));
 window.addEventListener("resize", () => current && drawLines());
 window.addEventListener("popstate", () => fromHash());
