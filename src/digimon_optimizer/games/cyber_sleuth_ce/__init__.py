@@ -42,6 +42,7 @@ def load() -> GameData:
         skills=raw["skills"],
         species=species,
         growth=raw["growth"],
+        skill_kinds=raw.get("skill_kinds", {}),
     )
 
 

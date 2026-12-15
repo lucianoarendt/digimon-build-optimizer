@@ -1,7 +1,8 @@
 // Campos do site: combobox com busca para os <input list="..."> e botões − e + nos números.
 // O <datalist> nativo quase não funciona no celular (Android/iOS mostram pouco ou nada),
 // então cada input com list= vira um combobox próprio (padrão ARIA 1.2), lendo as opções do
-// próprio <datalist>. Opções com data-id ganham o ícone do Digimon (static/img/digimon/<id>.webp).
+// próprio <datalist>. Opções com data-id ganham o ícone do Digimon (static/img/digimon/<id>.webp);
+// opções com data-icon usam essa imagem (ícone do tipo da skill).
 (function () {
   const ICON = (id) => `/static/img/digimon/${encodeURIComponent(id)}.webp`;
   const tr = (k, p, fb) => { const s = window.t ? t(k, p) : k; return s === k ? fb : s; };
@@ -21,7 +22,7 @@
           // nomes repetidos (as 5 Agumon de DLC) viram uma opção só: o servidor usa a primeira mesmo
           l.byKey = new Map();
           for (const o of dl.options) {
-            const it = { value: o.value, id: o.dataset.id || "", meta: o.dataset.meta || "", key: norm(o.value) };
+            const it = { value: o.value, id: o.dataset.id || "", icon: o.dataset.icon || "", meta: o.dataset.meta || "", key: norm(o.value) };
             if (!l.byKey.has(it.key)) l.byKey.set(it.key, it);
           }
           l.items = [...l.byKey.values()];
@@ -41,10 +42,11 @@
     input.removeAttribute("list");
     const src = readList(listId);
     const n = ++seq, lbId = `combo-lb-${n}`;
-    const icons = src.items.some((it) => it.id) || listId === "species-list";
+    const icons = src.items.some((it) => it.id || it.icon) || listId === "species-list" || listId === "skill-list";
+    const pict = (it) => it.icon || (it.id ? ICON(it.id) : "");
 
     const wrap = document.createElement("span");
-    wrap.className = "combo" + (icons ? " combo-icons" : "");
+    wrap.className = "combo" + (icons ? " combo-icons" : "") + (listId === "skill-list" ? " combo-skill" : "");
     input.parentNode.insertBefore(wrap, input);
     wrap.appendChild(input);
     const pic = document.createElement("img");
@@ -85,7 +87,7 @@
       shown = all;
       const q = showAll ? "" : norm(input.value);
       lb.innerHTML = shown.map((it, i) => `<li role="option" id="${lbId}-${i}" data-i="${i}" aria-selected="false"${it.key === q ? ' class="is-cur"' : ""}>`
-        + (icons ? `<img src="${it.id ? ICON(it.id) : ""}" alt="" loading="lazy" decoding="async" width="36" height="36"${it.id ? "" : " hidden"}>` : "")
+        + (icons ? `<img src="${pict(it)}" alt="" loading="lazy" decoding="async" width="36" height="36"${pict(it) ? "" : " hidden"}>` : "")
         + `<span class="combo-name">${esc(it.value)}</span>${it.meta ? `<span class="combo-meta">${esc(it.meta)}</span>` : ""}</li>`).join("")
         + (!all.length ? `<li class="combo-empty" aria-hidden="true">${esc(tr("combo_none", {}, I18N?.lang === "pt" ? "Nada encontrado" : "No matches"))}</li>` : "");
       setActive(shown.length && !showAll && q ? 0 : -1, false);
@@ -126,9 +128,10 @@
     function syncPic() {
       if (!icons) return;
       const it = src.byKey?.get(norm(input.value));
-      pic.hidden = !(it && it.id);
+      const u = it ? pict(it) : "";
+      pic.hidden = !u;
       wrap.classList.toggle("has-pic", !pic.hidden);
-      if (!pic.hidden && pic.dataset.id !== it.id) { pic.dataset.id = it.id; pic.src = ICON(it.id); }
+      if (u && pic.dataset.src !== u) { pic.dataset.src = u; pic.src = u; }
     }
 
     input.addEventListener("input", (e) => { syncPic(); if (e.isTrusted) show(false); });

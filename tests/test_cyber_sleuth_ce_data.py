@@ -37,3 +37,20 @@ def test_exp_curves_are_cumulative():
         assert curve[0] == 0
         assert all(a < b for a, b in zip(curve, curve[1:]))
     assert GAME.exp_to_level(GAME.by_name("Lilithmon"), 1) == 0
+
+
+def test_every_skill_has_an_icon_kind():
+    from pathlib import Path
+
+    from digimon_optimizer.games.cyber_sleuth_ce import load
+
+    d = load()
+    assert set(d.skill_kinds) == set(d.skills)
+    img = Path(__file__).resolve().parents[1] / "src/digimon_optimizer/web/static/img/skill"
+    for kind in set(d.skill_kinds.values()):
+        assert (img / f"{kind}.webp").exists(), kind
+    by_name = {d.skills[k]: v for k, v in d.skill_kinds.items()}
+    assert by_name["Burst Flame I"] == "fire"
+    assert by_name["Final Heal"] == "heal"
+    assert by_name["Mental Charge"] == "buff"
+    assert by_name["Attack Break Field"] == "debuff"

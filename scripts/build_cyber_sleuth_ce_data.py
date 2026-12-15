@@ -5,13 +5,16 @@ Fontes (tabelas extraídas do jogo pela comunidade):
                 (evoluções, requisitos, skills herdáveis por nível, nomes)
   --stats       cyber_sleuth_stats.json de github.com/caiocerqueira023-svg/vbhelper
                 (curva de EXP de cada espécie e tabelas de EXP, licença MIT)
+  --commands    game_data/clean/data/battle_command.mbe/Command.csv do DigiPathFinder
+                (ícone de cada skill no jogo: elemento, cura ou suporte)
 
 Uso:
-  python scripts/build_cyber_sleuth_ce_data.py --pathfinder PATH --stats PATH
+  python scripts/build_cyber_sleuth_ce_data.py --pathfinder PATH --stats PATH --commands PATH
 """
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 from pathlib import Path
 
@@ -30,8 +33,24 @@ STAGES = {
 COND_KEYS = {"LVL": "level", "HP": "hp", "SP": "sp", "ATK": "atk", "DEF": "def",
              "INT": "int", "SPD": "spd", "ABI": "abi", "CAM": "cam"}
 
+# coluna Icon da battle_command -> tipo mostrado no site (static/img/skill/<tipo>.*)
+SKILL_ICONS = {"1": "neutral", "2": "fire", "3": "water", "4": "plant", "5": "electric", "6": "earth",
+               "7": "wind", "8": "light", "9": "dark", "10": "heal", "11": "support"}
 
-def build(pathfinder: Path, stats: Path) -> dict:
+
+def skill_kinds(commands: Path, descriptions: dict[str, str], used: set[str]) -> dict[str, str]:
+    """Tipo de cada skill: elemento, heal, buff ou debuff (suporte que baixa stats do inimigo)."""
+    icons = {r["skillID"]: r["Icon"] for r in csv.DictReader(commands.open(encoding="utf-8"))}
+    out = {}
+    for m in sorted(used, key=int):
+        kind = SKILL_ICONS[icons[m]]
+        if kind == "support":
+            kind = "debuff" if descriptions.get(m, "").startswith("Decreases") else "buff"
+        out[m] = kind
+    return out
+
+
+def build(pathfinder: Path, stats: Path, commands: Path) -> dict:
     pf = json.loads(pathfinder.read_text(encoding="utf-8"))
     st = json.loads(stats.read_text(encoding="utf-8"))
     names = pf["digimonNames"]["English"]
@@ -82,6 +101,8 @@ def build(pathfinder: Path, stats: Path) -> dict:
         # ganho de stats por nível (centésimos), ordem HP SP ATK DEF INT SPD
         "growth": st["growth"],  # EXP total para atingir os níveis 1..99
         "skills": {m: move_names[m] for m in sorted(used, key=int)},
+        # tipo do ícone da skill: neutral, fire, water, plant, electric, earth, wind, light, dark, heal, buff, debuff
+        "skill_kinds": skill_kinds(commands, pf["moveDescriptions"]["English"], used),
         "species": species,
         "_skipped": skipped,
     }
@@ -91,9 +112,10 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--pathfinder", type=Path, required=True)
     ap.add_argument("--stats", type=Path, required=True)
+    ap.add_argument("--commands", type=Path, required=True)
     ap.add_argument("--out", type=Path, default=OUT)
     a = ap.parse_args()
-    data = build(a.pathfinder, a.stats)
+    data = build(a.pathfinder, a.stats, a.commands)
     a.out.parent.mkdir(parents=True, exist_ok=True)
     a.out.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(f"{len(data['species'])} espécies, {len(data['skills'])} skills -> {a.out}")

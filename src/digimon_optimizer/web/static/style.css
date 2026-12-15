@@ -485,3 +485,13 @@ svg .nicon { pointer-events: none; }
 @media (max-width: 640px) { .stats-table .num-c { width: auto; } .stats-table .bar-c { width: 35%; } }
 #tree-history { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 4px; }
 #tree-history .link { display: inline-flex; align-items: center; }
+
+/* ícone do tipo da skill (elemento, cura, buff, debuff) ao lado do nome */
+.sicon { width: 18px; height: 18px; vertical-align: -4px; margin-right: 5px; flex: none; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .25)); }
+.sname { white-space: nowrap; }
+.chip .sicon { margin-right: 1px; }
+.combo-skill.has-pic > input { padding-left: 36px; }
+.combo-skill .combo-pic { width: 22px; height: 22px; margin-top: -11px; left: 9px; border-radius: 0; background: none; object-fit: contain; }
+.combo-skill .combo-list li[role=option] { min-height: 38px; }
+.combo-skill .combo-list img { width: 22px; height: 22px; margin: 0 2px; border-radius: 0; background: none; object-fit: contain; }
+svg image.sicon { filter: none; }
