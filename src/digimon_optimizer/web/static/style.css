@@ -335,3 +335,8 @@ input.flash { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in sr
 .perseguicao .corredor svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .perseguicao-inicio { margin-top: 48px; }
 .perseguicao-inicio .perseguicao { margin-top: 0; }
+/* presets de skills */
+#presets .defaults { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; margin-top: 12px; }
+@media (max-width: 420px) { #presets .defaults { grid-template-columns: 1fr; } }
+#presets .preset-tools { margin: -4px 0 12px; flex-wrap: wrap; }
+#presets .preset-tools button { flex: 1; }

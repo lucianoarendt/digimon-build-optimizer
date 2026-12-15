@@ -54,24 +54,27 @@ def test_evolution_tree():
 
 def test_recommend_skills():
     assert client.get("/skills").status_code == 200
-    assert "Character Reversal" in client.get("/api/skill-presets").json()["todos"]
-    d = client.post("/api/cyber_sleuth_ce/recommend-skills", json={"digimon": "Lilithmon"}).json()
-    assert d["role"] == "magico"
+    pre = client.get("/api/skill-presets").json()
+    assert pre["default_atk"] == "fisico" and pre["default_int"] == "magico"
+    assert all("Character Reversal" in p["skills"] for p in pre["presets"])
+    url = "/api/cyber_sleuth_ce/recommend-skills"
+    d = client.post(url, json={"digimon": "Lilithmon"}).json()
+    assert d["preset"] == "magico" and d["auto"]
     names = [x["skill"] for x in d["skills"]]
     assert names[0] == "Character Reversal" and "Spirit Drain" in names and "Physical Drain" not in names
     assert sum(x["equip"] for x in d["skills"]) <= d["slots"]
-    # suporte físico leva Physical Drain e não Spirit Drain
-    d = client.post("/api/cyber_sleuth_ce/recommend-skills",
-                    json={"digimon": "WarGreymon", "role": "suporte"}).json()
+    # preset com os dois drenos: fica só o do lado do Digimon
+    d = client.post(url, json={"digimon": "WarGreymon", "preset": "suporte"}).json()
     names = [x["skill"] for x in d["skills"]]
     assert "Physical Drain" in names and "Spirit Drain" not in names and "Acceleration Boost" not in names
-    # preset do usuário substitui o padrão
-    d = client.post("/api/cyber_sleuth_ce/recommend-skills",
-                    json={"digimon": "WarGreymon", "presets": {"todos": [], "fisico": ["Dispel"]}}).json()
+    # presets do usuário e padrões de ATK/INT escolhidos por ele
+    mine = [{"id": "a", "name": "A", "skills": ["Dispel"]}, {"id": "b", "name": "B", "skills": ["Heal"]}]
+    d = client.post(url, json={"digimon": "WarGreymon", "presets": mine, "default_atk": "b", "default_int": "a"}).json()
+    assert d["preset"] == "b" and [x["skill"] for x in d["skills"]] == ["Heal"]
+    d = client.post(url, json={"digimon": "WarGreymon", "preset": "a", "presets": mine}).json()
     assert [x["skill"] for x in d["skills"]] == ["Dispel"]
-    r = client.post("/api/cyber_sleuth_ce/recommend-skills", json={"digimon": "WarGreymon", "presets": {"todos": ["Xyz"]}})
-    assert r.status_code == 400
-
+    bad = [{"id": "a", "name": "A", "skills": ["Xyz"]}]
+    assert client.post(url, json={"digimon": "WarGreymon", "presets": bad}).status_code == 400
 
 def test_cam_default_zero_has_no_warning():
     # Seraphimon exige CAM 50: partindo do padrão 0 o limite sobe sem aviso; com outro limite o aviso continua

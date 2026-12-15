@@ -77,23 +77,34 @@ def skills_page():
     return FileResponse(STATIC / "skills.html")
 
 
+class SkillPreset(BaseModel):
+    id: str = Field(min_length=1, max_length=64)
+    name: str = Field(min_length=1, max_length=80)
+    skills: list[str] = Field(default_factory=list, max_length=40)
+
+
 class RecommendRequest(BaseModel):
     digimon: str
-    role: str = Field("auto", description="auto, fisico, magico ou suporte")
-    side: str = Field("auto", description="só para suporte: auto, fisico ou magico")
-    presets: dict[str, list[str]] | None = Field(None, description="vazio = presets padrão")
+    preset: str = Field("auto", description="id do preset, ou auto: padrão de ATK ou de INT pelos stats")
+    side: str = Field("auto", description="qual dreno fica num preset com os dois: auto, fisico ou magico")
+    presets: list[SkillPreset] | None = Field(None, max_length=50, description="vazio = presets padrão")
+    default_atk: str = skill_reco.DEFAULT_ATK
+    default_int: str = skill_reco.DEFAULT_INT
 
 
 @app.get("/api/skill-presets")
 def skill_presets():
-    return skill_reco.DEFAULT_PRESETS
+    return {"presets": skill_reco.DEFAULT_PRESETS, "default_atk": skill_reco.DEFAULT_ATK,
+            "default_int": skill_reco.DEFAULT_INT}
 
 
 @app.post("/api/{game}/recommend-skills")
 def recommend_skills(game: str, req: RecommendRequest):
     _rules(game)
+    presets = [p.model_dump() for p in req.presets] if req.presets else None
     try:
-        return skill_reco.recommend(game, req.digimon, req.role, req.side, req.presets)
+        return skill_reco.recommend(game, req.digimon, req.preset, req.side, presets, req.default_atk,
+                                    req.default_int)
     except KeyError as e:
         raise HTTPException(400, e.args[0]) from None
 

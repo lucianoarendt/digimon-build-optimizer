@@ -1,26 +1,34 @@
 """Recomendação de skills herdáveis por papel do Digimon.
 
-Os presets são listas em ordem de prioridade. A lista final de um Digimon é
-`todos` + a lista do papel dele; as primeiras que cabem nos espaços de equipar
-(6 menos as signatures) são as recomendadas, o resto fica como reserva.
-Em suportes, Physical Drain e Spirit Drain ficam só se batem com o lado do
-Digimon (ATK ou INT maior no nível máximo).
+Um preset é uma lista de skills em ordem de prioridade. As primeiras que cabem
+nos espaços de equipar (6 menos as signatures) são as recomendadas, o resto fica
+como reserva. No modo automático o preset vem do lado do Digimon (ATK ou INT
+maior no nível máximo): um padrão para ATK e outro para INT. Num preset com
+Physical Drain e Spirit Drain, fica só o dreno do lado do Digimon.
 """
 from __future__ import annotations
 
 from digimon_optimizer.games import load_rules
 
-ROLES = ("fisico", "magico", "suporte")
 EQUIP_SLOTS = 6  # inclui as signatures (regras do Cyber Sleuth)
 
-DEFAULT_PRESETS: dict[str, list[str]] = {
-    "todos": ["Character Reversal"],
-    "fisico": ["Acceleration Boost", "Attack Charge Field", "Physical Drain", "Mach Rush III", "Heavy Strike III"],
-    "magico": ["Acceleration Boost", "Spirit Drain", "Mental Charge Field", "Power Energy III"],
-    "suporte": ["Final Aura", "Perfect Revival", "Physical Drain", "Spirit Drain", "Status Barrier",
-                "Safety Guard", "Mental Charge Field", "Attack Charge Field", "Dispel"],
-}
-SIDE_ONLY = {"Physical Drain": "fisico", "Spirit Drain": "magico"}  # só em suportes
+# Presets padrão: listas completas em ordem de prioridade. O usuário cria, edita e
+# apaga os dele no navegador; estes só voltam com "Restaurar padrão".
+DEFAULT_PRESETS: list[dict] = [
+    {"id": "fisico", "name": "Atacante físico",
+     "skills": ["Character Reversal", "Acceleration Boost", "Attack Charge Field", "Physical Drain",
+                "Mach Rush III", "Heavy Strike III"]},
+    {"id": "magico", "name": "Atacante mágico",
+     "skills": ["Character Reversal", "Acceleration Boost", "Spirit Drain", "Mental Charge Field",
+                "Power Energy III"]},
+    {"id": "suporte", "name": "Suporte",
+     "skills": ["Character Reversal", "Final Aura", "Perfect Revival", "Physical Drain", "Spirit Drain",
+                "Status Barrier", "Safety Guard", "Mental Charge Field", "Attack Charge Field", "Dispel"]},
+]
+DEFAULT_ATK = "fisico"  # preset do papel automático quando ATK >= INT
+DEFAULT_INT = "magico"  # e quando INT > ATK
+# Se um preset tem os dois drenos, fica só o do lado do Digimon.
+SIDE_DRAIN = {"fisico": "Physical Drain", "magico": "Spirit Drain"}
 
 
 def _side(rules, species) -> tuple[str, dict[str, int]]:
@@ -42,25 +50,36 @@ def skill_sources(game: str) -> dict[str, list[dict]]:
     return out
 
 
-def recommend(game: str, digimon: str, role: str = "auto", side: str = "auto",
-              presets: dict[str, list[str]] | None = None, max_sources: int = 6) -> dict:
+def recommend(game: str, digimon: str, preset: str = "auto", side: str = "auto",
+              presets: list[dict] | None = None, default_atk: str = DEFAULT_ATK, default_int: str = DEFAULT_INT,
+              max_sources: int = 6) -> dict:
+    """`preset` = id de um preset ou "auto" (padrão de ATK ou de INT, pelo stat maior no nível máximo)."""
     rules = load_rules(game)
     d = rules.data
     s = d.by_name(digimon)  # KeyError com mensagem pronta
-    presets = {**DEFAULT_PRESETS, **(presets or {})}
-    for lst in presets.values():
-        for name in lst:
+    presets = presets or DEFAULT_PRESETS
+    if not presets:
+        raise ValueError("Nenhum preset")
+    by_id = {p["id"]: p for p in presets}
+    for p in presets:
+        for name in p["skills"]:
             d.skill_id(name)  # valida
 
     guessed, stats = _side(rules, s)
-    if role not in ROLES:
-        role = guessed
-    if side not in ("fisico", "magico"):
+    auto = preset not in by_id
+    if auto:
+        preset = default_atk if guessed == "fisico" else default_int
+        if preset not in by_id:
+            preset = presets[0]["id"]
+    chosen = by_id[preset]
+    if side not in SIDE_DRAIN:
         side = guessed
 
+    drains = set(SIDE_DRAIN.values())
+    both = drains <= set(chosen["skills"])
     wanted: list[str] = []
-    for name in presets.get("todos", []) + presets.get(role, []):
-        if role == "suporte" and SIDE_ONLY.get(name, side) != side:
+    for name in chosen["skills"]:
+        if both and name in drains and name != SIDE_DRAIN[side]:
             continue
         if name not in wanted:
             wanted.append(name)
@@ -78,7 +97,8 @@ def recommend(game: str, digimon: str, role: str = "auto", side: str = "auto",
             "source_count": len(sources.get(name, [])),
         })
     return {
-        "digimon": s.name, "stage": s.stage, "role": role, "guessed_role": guessed, "side": side,
+        "digimon": s.name, "stage": s.stage, "preset": chosen["id"], "preset_name": chosen["name"], "auto": auto,
+        "guessed_side": guessed, "side": side, "drain_by_side": both,
         "atk": stats["atk"], "int": stats["int"], "max_level": s.max_level,
         "signature_skills": s.signature_skills, "slots": slots, "skills": items,
     }
