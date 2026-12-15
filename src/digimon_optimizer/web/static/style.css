@@ -9,6 +9,7 @@
     --stage0: #0c2b3d; --stage1: #13294b; --stage2: #1e2650; --stage3: #2a1f4f; --stage4: #3a1d45; --stage5: #44192f; --stage6: #4a1d1a; }
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 body { margin: 0; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); }
 /* ---------- barra de navegação ---------- */
 .topbar { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--card) 82%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
@@ -88,7 +89,7 @@ main { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 16px; ma
 label { display: block; margin-bottom: 12px; font-weight: 500; }
 label.inline { display: flex; gap: 8px; align-items: center; font-weight: 400; margin-bottom: 6px; }
 fieldset { border: 0; padding: 0; margin: 0 0 12px; }
-legend { font-weight: 500; margin-bottom: 6px; }
+legend { font-weight: 500; margin-bottom: 6px; padding: 0; }
 input[type=number], input:not([type]) { width: 100%; margin-top: 4px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); font: inherit; }
 .row { display: flex; gap: 8px; } .row input { flex: 1; }
 button { font: inherit; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; margin-top: 4px; }
@@ -395,3 +396,58 @@ input.flash { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in sr
 @media (hover: hover) { .combo-list li[role=option]:hover { background: color-mix(in srgb, var(--accent) 9%, transparent); } }
 @media (max-width: 640px) { .combo > input:not([type]) { font-size: 16px; } } /* sem zoom automático no iOS */
 @media (prefers-reduced-motion: reduce) { .combo-toggle svg { transition: none; } }
+
+/* ---------- campos (mesmo estilo do seletor de Digimon) ---------- */
+input[type=number], input:not([type]), select {
+  height: 42px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink);
+  font: inherit; transition: border-color .15s, box-shadow .15s, background-color .15s; }
+input[type=number]:hover, input:not([type]):hover, select:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+input[type=number]:focus, input:not([type]):focus, select:focus {
+  outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
+input::placeholder { color: color-mix(in srgb, var(--muted) 80%, transparent); }
+label > small, label + small, fieldset + small { display: block; margin-top: 5px; font-weight: 400; line-height: 1.4; }
+
+/* select: sem a seta do sistema, com a mesma seta do combobox */
+select { appearance: none; -webkit-appearance: none; padding-right: 38px; text-overflow: ellipsis; cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2398a2b3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 8l5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 10px center; background-size: 18px; }
+select option { background: var(--card); color: var(--ink); }
+
+/* número: sem as setinhas nativas; com max= ganha botões − e + (combo.js) */
+input[type=number] { -moz-appearance: textfield; font-variant-numeric: tabular-nums; }
+input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.num { position: relative; display: flex; margin-top: 4px; font-weight: 400; }
+.num > input[type=number] { margin: 0; padding: 0 48px; text-align: center; }
+.num-btn { position: absolute; top: 4px; bottom: 4px; width: 36px; margin: 0; padding: 0; display: grid; place-items: center;
+  border: 0; border-radius: 7px; background: color-mix(in srgb, var(--accent) 9%, transparent); color: var(--ink); }
+.num-btn.dec { left: 4px; } .num-btn.inc { right: 4px; }
+.num-btn:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent); }
+.num-btn:disabled { opacity: .35; cursor: default; }
+.num-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+
+/* opções exclusivas viram botões segmentados */
+.seg-opts { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px; margin-top: 4px;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
+fieldset.seg label.inline { position: relative; justify-content: center; margin: 0; padding: 8px 10px; min-height: 36px; border-radius: 9px;
+  cursor: pointer; color: var(--muted); font-weight: 600; transition: background-color .15s, color .15s; }
+fieldset.seg label.inline:hover { color: var(--ink); }
+fieldset.seg input[type=radio] { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+fieldset.seg label.inline:has(input:checked) { background: var(--accent); color: var(--accent-ink); box-shadow: 0 1px 3px rgba(16, 24, 40, .25); }
+fieldset.seg label.inline:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* caixas de marcar viram interruptores */
+input[type=checkbox] { appearance: none; -webkit-appearance: none; flex: none; position: relative; width: 38px; height: 22px; margin: 0;
+  border-radius: 999px; border: 1px solid var(--line); background: var(--bg); cursor: pointer; transition: background-color .15s, border-color .15s; }
+input[type=checkbox]::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%;
+  background: var(--muted); transition: transform .15s, background-color .15s; }
+input[type=checkbox]:checked { background: var(--accent); border-color: var(--accent); }
+input[type=checkbox]:checked::after { transform: translateX(16px); background: #fff; }
+input[type=checkbox]:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+label.inline:has(input[type=checkbox]) { gap: 10px; cursor: pointer; padding: 4px 0; }
+@media (max-width: 640px) {
+  input[type=number], input:not([type]), select { height: 44px; }
+  .num-btn { width: 38px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  input[type=checkbox], input[type=checkbox]::after, fieldset.seg label.inline { transition: none; }
+}

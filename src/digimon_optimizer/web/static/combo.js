@@ -1,4 +1,4 @@
-// Combobox com busca para os campos <input list="..."> do site.
+// Campos do site: combobox com busca para os <input list="..."> e botões − e + nos números.
 // O <datalist> nativo quase não funciona no celular (Android/iOS mostram pouco ou nada),
 // então cada input com list= vira um combobox próprio (padrão ARIA 1.2), lendo as opções do
 // próprio <datalist>. Opções com data-id ganham o ícone do Digimon (static/img/digimon/<id>.webp).
@@ -172,9 +172,65 @@
     syncPic();
   }
 
+  // campos de número com max= (ABI, CAM, PlatinumNumemon...) ganham botões − e +
+  const SVG_DEC = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10h10"/></svg>';
+  const SVG_INC = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10h10M10 5v10"/></svg>';
+  function stepper(input) {
+    if (input.dataset.num || !input.hasAttribute("max")) return;
+    input.dataset.num = "1";
+    const wrap = document.createElement("span");
+    wrap.className = "num";
+    input.parentNode.insertBefore(wrap, input);
+    const name = input.labels?.[0]?.childNodes[0]?.textContent.trim() || input.getAttribute("aria-label") || "";
+    const mk = (cls, svg, k, fb) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = `num-btn ${cls}`; b.tabIndex = -1; b.innerHTML = svg;
+      b.setAttribute("aria-label", `${tr(k, {}, fb)}${name ? ` (${name})` : ""}`);
+      return b;
+    };
+    const pt = I18N?.lang === "pt";
+    const dec = mk("dec", SVG_DEC, "num_dec", pt ? "Diminuir" : "Decrease");
+    const inc = mk("inc", SVG_INC, "num_inc", pt ? "Aumentar" : "Increase");
+    wrap.append(dec, input, inc);
+    const lim = () => [input.min === "" ? -Infinity : +input.min, +input.max, +input.step || 1];
+    const sync = () => {
+      const [lo, hi] = lim(), v = +input.value || 0;
+      dec.disabled = v <= lo; inc.disabled = v >= hi;
+    };
+    const bump = (d) => {
+      const [lo, hi, st] = lim();
+      const v = Math.min(hi, Math.max(lo, (+input.value || 0) + d * st));
+      if (String(v) === input.value) return false;
+      input.value = v;
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+      return true;
+    };
+    for (const [b, d] of [[dec, -1], [inc, 1]]) {
+      let timer;
+      const stop = () => { clearTimeout(timer); timer = null; };
+      b.addEventListener("pointerdown", (e) => {
+        e.preventDefault(); bump(d);
+        const rep = (ms) => { timer = setTimeout(() => { if (bump(d)) rep(Math.max(40, ms * 0.8)); }, ms); };
+        rep(400);
+      });
+      ["pointerup", "pointerleave", "pointercancel"].forEach((ev) => b.addEventListener(ev, stop));
+      b.addEventListener("click", (e) => { if (e.detail === 0) bump(d); }); // teclado/leitor de tela
+    }
+    input.addEventListener("input", sync);
+    const desc = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+    Object.defineProperty(input, "value", {
+      configurable: true, get() { return desc.get.call(this); },
+      set(v) { desc.set.call(this, v); sync(); },
+    });
+    sync();
+  }
+
   function scan(root) {
     if (root.matches?.("input[list]")) enhance(root);
     root.querySelectorAll?.("input[list]").forEach(enhance);
+    if (root.matches?.("input[type=number]")) stepper(root);
+    root.querySelectorAll?.("input[type=number]").forEach(stepper);
   }
   function start() {
     scan(document);

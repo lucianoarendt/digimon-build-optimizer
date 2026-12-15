@@ -27,7 +27,7 @@ LANGS = ("pt", "en")
 HTML_LANG = {"pt": "pt-BR", "en": "en"}
 LOCALE = {"pt": "pt-BR", "en": "en-US"}
 OG_LOCALE = {"pt": "pt_BR", "en": "en_US"}
-CSS_VERSION = 20
+CSS_VERSION = 21
 
 DEFAULT_LANG = "en"  # inglês na raiz; português em /pt/...
 # página -> endereço em cada idioma
@@ -361,6 +361,8 @@ S: dict[str, tuple[str, str]] = {
     "js.add_skill": ("Adicionar skill", "Add skill"),
     "js.combo_open": ("Mostrar opções", "Show options"),
     "js.combo_none": ("Nada encontrado", "No matches"),
+    "js.num_dec": ("Diminuir", "Decrease"),
+    "js.num_inc": ("Aumentar", "Increase"),
     "js.add_skill_to": ("Adicionar skill em {x}", "Add skill to {x}"),
     "js.name_saved": ("Nome salvo.", "Name saved."),
     "js.new_preset": ("Novo preset {n}", "New preset {n}"),

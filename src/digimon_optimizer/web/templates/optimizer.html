@@ -43,10 +43,12 @@
       <input id="cam_max" type="number" min="0" max="100" value="0">
       <small>{{opt.cam_hint}}</small>
     </label>
-    <fieldset>
+    <fieldset class="seg">
       <legend>{{opt.minimize}}</legend>
-      <label class="inline"><input type="radio" name="mode" value="exp"> {{opt.mode_exp}}</label>
-      <label class="inline"><input type="radio" name="mode" value="battles" checked> {{opt.mode_battles}}</label>
+      <div class="seg-opts">
+        <label class="inline"><input type="radio" name="mode" value="exp"> {{opt.mode_exp}}</label>
+        <label class="inline"><input type="radio" name="mode" value="battles" checked> {{opt.mode_battles}}</label>
+      </div>
     </fieldset>
     <label id="battle-wrap">{{opt.epb}}
       <input id="exp_per_battle" type="number" min="1" value="45000">
