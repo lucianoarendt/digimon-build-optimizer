@@ -52,6 +52,11 @@ def home(request: Request):
     return FileResponse(STATIC / "home.html")
 
 
+@app.api_route("/favicon.ico", methods=["GET", "HEAD"], include_in_schema=False)
+def favicon():
+    return FileResponse(STATIC / "icons" / "favicon.ico", media_type="image/x-icon")
+
+
 @app.api_route("/otimizador", methods=["GET", "HEAD"])
 def optimizer_page():
     return FileResponse(STATIC / "otimizador.html")

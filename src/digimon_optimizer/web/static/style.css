@@ -15,7 +15,7 @@ body { margin: 0; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, 
 .topbar-in { max-width: var(--wrap); margin: 0 auto; padding: 0 24px; display: flex; align-items: center; gap: 28px; height: 56px; }
 .brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; align-self: stretch; border-bottom: 2px solid transparent; margin-bottom: -1px; }
 .brand[aria-current=page] { border-bottom-color: var(--accent); }
-.logo { width: 20px; height: 20px; border-radius: 6px; background: var(--accent); box-shadow: inset 0 0 0 4px var(--accent), inset 0 0 0 6px var(--card); }
+.logo { width: 30px; height: 30px; flex: none; background: url(/static/icons/icon.svg) center / contain no-repeat; }
 .nav { display: flex; flex: 1; gap: 4px; align-self: stretch; overflow-x: auto; scrollbar-width: none; }
 .nav .nav-side { margin-left: auto; }
 .nav a { display: flex; align-items: center; padding: 0 12px; color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 600; white-space: nowrap; border-bottom: 2px solid transparent; margin-bottom: -1px; }
