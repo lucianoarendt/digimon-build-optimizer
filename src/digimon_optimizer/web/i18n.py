@@ -18,8 +18,10 @@ from pathlib import Path
 
 TEMPLATES = Path(__file__).parent / "templates"
 SITE = "https://digimon-build-optimizer.onrender.com"
+# imagens com texto: a versão em inglês tem "-en" no nome (hero-dark-en.webp, og-preview-en.jpg)
+IMG_SUFFIX = {"pt": "", "en": "-en"}
 OG_IMAGE = ("https://raw.githubusercontent.com/lucianoarendt/digimon-build-optimizer/main/"
-            "src/digimon_optimizer/web/static/img/og-preview.jpg")
+            "src/digimon_optimizer/web/static/img/og-preview{}.jpg")
 GITHUB = "https://github.com/lucianoarendt/digimon-build-optimizer"
 LANGS = ("pt", "en")
 HTML_LANG = {"pt": "pt-BR", "en": "en"}
@@ -476,6 +478,7 @@ def _head(page: str, lang: str) -> str:
         "s": {k[3:]: v[LANGS.index(lang)] for k, v in S.items() if k.startswith("js.")},
     }
     # "</" quebraria o <script>: escapa a barra
+    og_image = OG_IMAGE.format(IMG_SUFFIX[lang])
     i18n_json = json.dumps(i18n, ensure_ascii=False).replace("</", "<\\/")
     return f"""<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -489,8 +492,8 @@ def _head(page: str, lang: str) -> str:
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
 <meta property="og:url" content="{url}">
-<meta property="og:image" content="{OG_IMAGE}">
-<meta property="og:image:secure_url" content="{OG_IMAGE}">
+<meta property="og:image" content="{og_image}">
+<meta property="og:image:secure_url" content="{og_image}">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -498,7 +501,7 @@ def _head(page: str, lang: str) -> str:
 <meta property="og:locale" content="{OG_LOCALE[lang]}">
 <meta property="og:locale:alternate" content="{OG_LOCALE[other]}">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="{OG_IMAGE}">
+<meta name="twitter:image" content="{og_image}">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/static/icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
@@ -586,7 +589,8 @@ def render(page: str, lang: str) -> str:
     """Página pronta no idioma pedido. Lê o modelo a cada chamada: editar o HTML não exige reiniciar."""
     src = (TEMPLATES / PAGES[page][0]).read_text(encoding="utf-8")
     parts = {"@head": lambda: _head(page, lang), "@header": lambda: _header(page, lang),
-             "@footer": lambda: _footer(page, lang), "@lang": lambda: HTML_LANG[lang]}
+             "@footer": lambda: _footer(page, lang), "@lang": lambda: HTML_LANG[lang],
+             "@img": lambda: IMG_SUFFIX[lang]}
 
     def sub(m: re.Match) -> str:
         k = m.group(1)

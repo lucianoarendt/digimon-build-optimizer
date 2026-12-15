@@ -111,6 +111,12 @@ def test_english_pages_and_language_switch():
     assert "Build optimizer" in en and 'og:locale" content="en_US"' in en and 'href="/skills"' in en
     assert '<html lang="en">' in client.get("/").text and '<html lang="en">' in client.get("/skills").text
     assert "Otimizador de build" in client.get("/pt/otimizador").text
+    # imagens com texto em inglês nas páginas em inglês
+    home_en, home_pt = client.get("/").text, client.get("/pt").text
+    assert "hero-light-en-1280.webp" in home_en and "og-preview-en.jpg" in home_en
+    assert "hero-light-1280.webp" in home_pt and "og-preview.jpg" in home_pt
+    for f in ["hero-dark-en.webp", "hero-mobile-light-en-720.webp", "og-preview-en.jpg"]:
+        assert client.get(f"/static/img/{f}").status_code == 200
     # links antigos em português continuam em português
     r = client.get("/arvore", follow_redirects=False)
     assert r.status_code == 301 and r.headers["location"] == "/pt/arvore"
