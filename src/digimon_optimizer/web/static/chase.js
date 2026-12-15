@@ -1,5 +1,6 @@
 // Animação "Calculando": Ciel e Blanc correndo atrás do Huckmon (GSAP).
-// Uso: const p = Perseguicao.iniciar(elemento); ...; p.parar();
+// Uso: const p = Perseguicao.iniciar(elemento, { esteira }); ...; p.parar();
+// esteira: o trio corre parado no meio (o chão anda), com ciclos que fecham em 4 s; usado para gerar o GIF do README.
 window.Perseguicao = (() => {
   const ARQ = { ciel: "ciel-lado.svg", blanc: "blanc-lado.svg", huckmon: "huckmon-lado.svg" };
   const svgs = {};
@@ -14,7 +15,7 @@ window.Perseguicao = (() => {
     huckmon: { quadril: "28.6 49", ombro: "34 45" },
   };
 
-  function iniciar(container) {
+  function iniciar(container, { esteira = false } = {}) {
     const cena = document.createElement("div");
     cena.className = "perseguicao";
     cena.setAttribute("role", "img");
@@ -24,16 +25,15 @@ window.Perseguicao = (() => {
     container.appendChild(cena);
     let mm = null, parado = false;
 
-    carregar().then(() => {
+    const pronto = carregar().then(() => {
       if (parado) return;
       for (const nome of Object.keys(ARQ)) cena.querySelector(`.${nome}`).innerHTML = svgs[nome];
       mm = gsap.matchMedia();
       mm.add({ normal: "(prefers-reduced-motion: no-preference)", reduzido: "(prefers-reduced-motion: reduce)" }, (ctx) => {
         const bando = cena.querySelector(".bando");
+        if (ctx.conditions.reduzido || esteira) gsap.set(bando, { left: "50%", xPercent: -50 });
         if (ctx.conditions.reduzido) {
-          // sem movimento: o trio parado no meio
-          gsap.set(bando, { left: "50%", xPercent: -50 });
-          return;
+          return; // sem movimento: o trio parado no meio
         }
         const passo = 0.19;
         for (const nome of Object.keys(ARQ)) {
@@ -50,13 +50,13 @@ window.Perseguicao = (() => {
             gsap.to(p, { skewY: i % 2 ? -6 : 6, transformOrigin: "100% 50%", duration: 0.25, ease: "sine.inOut", repeat: -1, yoyo: true }));
         }
         // as irmãs se revezam na frente; o Huckmon dá uns pulinhos para escapar
-        gsap.to(cena.querySelector(".ciel"), { x: 14, duration: 1.3, ease: "sine.inOut", repeat: -1, yoyo: true });
-        gsap.to(cena.querySelector(".blanc"), { x: 10, duration: 1.7, ease: "sine.inOut", repeat: -1, yoyo: true, delay: 0.6 });
-        gsap.timeline({ repeat: -1, repeatDelay: 1.1 })
+        gsap.to(cena.querySelector(".ciel"), { x: 14, duration: esteira ? 1 : 1.3, ease: "sine.inOut", repeat: -1, yoyo: true });
+        gsap.to(cena.querySelector(".blanc"), { x: 10, duration: esteira ? 2 : 1.7, ease: "sine.inOut", repeat: -1, yoyo: true, delay: 0.6 });
+        gsap.timeline({ repeat: -1, repeatDelay: esteira ? 0.6 : 1.1 })
           .to(cena.querySelector(".huckmon"), { x: 18, duration: 0.5, ease: "power2.out" })
           .to(cena.querySelector(".huckmon"), { x: 0, duration: 0.9, ease: "sine.inOut" });
         // o bando atravessa a faixa e volta pelo outro lado
-        gsap.fromTo(bando, { x: () => -bando.offsetWidth - 20 }, {
+        if (!esteira) gsap.fromTo(bando, { x: () => -bando.offsetWidth - 20 }, {
           x: () => cena.offsetWidth + 20, duration: () => (cena.offsetWidth + bando.offsetWidth) / 130,
           ease: "none", repeat: -1, repeatRefresh: true,
         });
@@ -65,6 +65,7 @@ window.Perseguicao = (() => {
     });
 
     return {
+      pronto,
       parar() {
         parado = true;
         if (mm) mm.revert();

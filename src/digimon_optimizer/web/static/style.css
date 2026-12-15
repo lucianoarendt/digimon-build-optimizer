@@ -333,3 +333,5 @@ input.flash { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in sr
 .perseguicao .corredor { width: 72px; height: 95px; }
 .perseguicao .corredor.huckmon { width: 76px; height: 76px; margin-left: 34px; }
 .perseguicao .corredor svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.perseguicao-inicio { margin-top: 48px; }
+.perseguicao-inicio .perseguicao { margin-top: 0; }

@@ -175,3 +175,7 @@ Digimon é marca da Bandai Namco. Projeto de fã, sem fins comerciais.
 
 <sub>GIFs hospedados no Tenor e artes oficiais na DigimonWiki (Fandom); nenhum arquivo de terceiros está no repositório.</sub>
 
+
+<p align="center">
+  <img src="docs/img/perseguicao.gif" alt="Sistermon Ciel e Sistermon Blanc correndo atrás do Huckmon" width="640">
+</p>
