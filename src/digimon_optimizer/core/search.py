@@ -67,6 +67,12 @@ class Result:
     battles: int | None = None  # batalhas estimadas, quando exp_per_battle > 0
 
 
+def game_cache(rules, name: str) -> dict:
+    """Cache de coisas que só dependem do jogo (não da consulta), guardado nos dados do jogo,
+    que são carregados uma vez só: o servidor web reaproveita entre os pedidos."""
+    return vars(rules.data).setdefault(f"_cache_{name}", {})
+
+
 class _Search:
     def __init__(self, rules: GameRules, q: Query, cam_limit: int):
         self.r = rules
@@ -324,8 +330,38 @@ class _Search:
         st = self.r.stats_at(sp, lvl)
         return lvl, {s: req[s] - st[s] for s in STATS if req.get(s, 0) > st[s]}
 
+    def _evolution_level_cached(self, sp: Species, tgt: Species):
+        # só depende do jogo: guarda entre as buscas (o servidor web repete isso a cada pedido)
+        cache = game_cache(self.r, "evolution_level")
+        key = (sp.id, tgt.id)
+        if key not in cache:
+            cache[key] = self.evolution_level(sp, tgt, self.r.level_cap)
+        return cache[key]
+
+    def target_reachable(self) -> bool:
+        """Teste barato antes da busca: dá para chegar no alvo pelo grafo de trocas, ignorando
+        ABI e treino? Se nem assim, este limite de CAM é impossível e não vale montar a busca."""
+        self._prepare()
+        d = self.d
+        starts = self.q.start or tuple(s.id for s in d.species.values() if s.stage == d.stages[0])
+        seen = set(starts)
+        stack = list(starts)
+        while stack:
+            sid = stack.pop()
+            if sid == self.target.id:
+                return True
+            nxt = [e[0].id for e in self.evo_edges[sid]] + list(d.species[sid].evolves_from)
+            for t in nxt:
+                if t not in seen:
+                    seen.add(t)
+                    stack.append(t)
+        return False
+
     def _prepare(self):
         """Pré-calcula, por espécie, tudo que não depende do estado."""
+        if getattr(self, "_prepared", False):
+            return
+        self._prepared = True
         d, q = self.d, self.q
         self.exp = {sid: d.exp_curves[sp.exp_curve] for sid, sp in d.species.items()}
         self.mask_at = {}
@@ -345,7 +381,7 @@ class _Search:
                     continue
                 if tgt.special_requirement and not q.allow_special:
                     continue
-                ev = self.evolution_level(sp, tgt, self.r.level_cap)
+                ev = self._evolution_level_cached(sp, tgt)
                 if ev is None:
                     continue
                 cost = sum(self.r.training_cost(k, v) for k, v in ev[1].items())
@@ -542,6 +578,8 @@ def optimize(rules: GameRules, q: Query, engine: str = "auto") -> Result | None:
     cams = sorted({sp.cam_required for sp in rules.data.species.values()} | {q.cam_max})
     for limit in [c for c in cams if c >= q.cam_max]:
         search = _Search(rules, q, limit)
+        if not search.target_reachable():
+            continue
         if engine in ("auto", "rust"):
             from digimon_optimizer.core.fast import find_binary, run_rust
 

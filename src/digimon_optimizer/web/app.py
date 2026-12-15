@@ -4,7 +4,9 @@ Rodar:  uvicorn digimon_optimizer.web.app:app --reload
 """
 from __future__ import annotations
 
+import threading
 import time
+from contextlib import asynccontextmanager
 from functools import lru_cache
 from pathlib import Path
 
@@ -22,7 +24,26 @@ from digimon_optimizer.web import i18n
 
 STATIC = Path(__file__).parent / "static"
 
-app = FastAPI(title="Digimon Build Optimizer", version="0.1.0")
+def _warm_up():
+    """Pré-calcula o que só depende do jogo (arestas, treino, ganho de ABI), para o primeiro
+    pedido depois que o servidor acorda não pagar isso. Roda em segundo plano."""
+    for game in GAMES:
+        try:
+            rules = load_rules(game)
+            d = rules.data
+            q = Query(target=next(iter(d.species)), cam_max=100, allow_special=True)
+            optimize(rules, q, engine="rust" if find_binary() else "python")
+        except Exception:  # aquecer é só otimização: se falhar, o pedido calcula na hora
+            pass
+
+
+@asynccontextmanager
+async def _lifespan(_app):
+    threading.Thread(target=_warm_up, daemon=True).start()
+    yield
+
+
+app = FastAPI(title="Digimon Build Optimizer", version="0.1.0", lifespan=_lifespan)
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
 
