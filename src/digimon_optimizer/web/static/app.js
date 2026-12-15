@@ -49,7 +49,13 @@ document.querySelectorAll("input[name=mode]").forEach((r) => r.addEventListener(
   if (!battles && $("step_cost").value === "0") $("step_cost").value = "1000";
 }));
 
+let perseguicao = null;
+function pararPerseguicao() {
+  if (perseguicao) { perseguicao.parar(); perseguicao = null; }
+}
+
 function alertStatus(html) {
+  pararPerseguicao();
   $("intro").hidden = true;
   $("result").hidden = true;
   $("status").hidden = false;
@@ -118,6 +124,7 @@ $("form").addEventListener("submit", async (e) => {
   };
   $("go").disabled = true;
   alertStatus(`<span class="spinner"></span>Calculando… buscas grandes levam até uns 20 segundos.`);
+  if (window.Perseguicao && window.gsap) perseguicao = Perseguicao.iniciar($("status"));
   try {
     const r = await fetch(`/api/${GAME}/optimize`, {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
@@ -137,6 +144,7 @@ $("form").addEventListener("submit", async (e) => {
 });
 
 function render(d) {
+  pararPerseguicao();
   $("intro").hidden = true;
   $("status").hidden = true;
   $("result").hidden = false;
