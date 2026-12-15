@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="{{@lang}}">
+<head>
+{{@head}}
+</head>
+<body>
+{{@header}}
+<div class="page-head">
+  <h1 class="ti ti-par ti-ciel">{{skills.h1}}</h1>
+  <p class="sub">{{skills.sub}}</p>
+</div>
+
+<main>
+<div class="left">
+  <form id="reco-form" class="card" autocomplete="off">
+    <h2 class="ti ti-blanc">Digimon</h2>
+    <label>Digimon
+      <input id="digimon" list="species-list" required placeholder="{{ph.lilithmon}}">
+    </label>
+    <label>{{skills.preset}}
+      <select id="preset"></select>
+      <small id="preset-hint"></small>
+    </label>
+    <label id="side-wrap" hidden>{{skills.side}}
+      <select id="side">
+        <option value="auto">{{js.side_auto}}</option>
+        <option value="fisico">{{skills.side_phys}}</option>
+        <option value="magico">{{skills.side_mag}}</option>
+      </select>
+    </label>
+    <button type="submit" class="primary">{{skills.go}}</button>
+  </form>
+
+  <details class="card adv" id="presets">
+    <summary><span>{{skills.my}}</span><span class="adv-sum muted">{{skills.my_sum}}</span></summary>
+    <div class="defaults">
+      <label>{{skills.def_atk}} <small>{{skills.def_atk_hint}}</small>
+        <select id="default-atk"></select>
+      </label>
+      <label>{{skills.def_int}} <small>{{skills.def_int_hint}}</small>
+        <select id="default-int"></select>
+      </label>
+    </div>
+    <label>{{skills.edit}}
+      <select id="edit-preset"></select>
+    </label>
+    <div class="row preset-tools">
+      <button type="button" id="new-preset">{{skills.new}}</button>
+      <button type="button" id="dup-preset">{{skills.dup}}</button>
+      <button type="button" id="del-preset">{{skills.del}}</button>
+    </div>
+    <label>{{skills.name}}
+      <input id="preset-name" maxlength="80">
+    </label>
+    <p class="muted">{{skills.order_note}}</p>
+    <div id="preset-lists"></div>
+    <button type="button" id="reset-presets">{{skills.reset}}</button>
+    <small id="preset-msg" aria-live="polite">{{skills.saved_here}}</small>
+  </details>
+</div>
+
+<section id="reco-out">
+  <div class="card" id="reco-status"><h2 class="ti ti-ciel">{{skills.empty_t}}</h2><p class="muted">{{skills.empty_p}}</p></div>
+  <div class="card" id="reco-result" hidden></div>
+</section>
+</main>
+
+<datalist id="species-list"></datalist>
+<datalist id="skill-list"></datalist>
+{{@footer}}
+<script src="/static/skills.js?v=13"></script>
+</body>
+</html>

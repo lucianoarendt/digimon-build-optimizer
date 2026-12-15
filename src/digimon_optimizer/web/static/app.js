@@ -1,6 +1,8 @@
 const GAME = "cyber_sleuth_ce";
 const $ = (id) => document.getElementById(id);
-const fmt = (n) => n.toLocaleString("pt-BR");
+const fmt = (n) => n.toLocaleString(I18N.locale);
+const R = I18N.routes;
+const LANG_Q = `?lang=${I18N.lang}`;
 const STAGE_NAMES = { baby: "Baby", in_training: "In-Training", rookie: "Rookie", champion: "Champion",
   ultimate: "Ultimate", mega: "Mega", ultra: "Ultra" };
 const STAT = { hp: "HP", sp: "SP", atk: "ATK", def: "DEF", int: "INT", spd: "SPD" };
@@ -24,13 +26,13 @@ function esc(s) {
 
 function renderChips() {
   $("skill-chips").innerHTML = skills.map((s, i) =>
-    `<span class="chip">${esc(s)}<button type="button" aria-label="Remover ${esc(s)}" data-i="${i}">×</button></span>`).join("");
+    `<span class="chip">${esc(s)}<button type="button" aria-label="${esc(t("remove", { x: s }))}" data-i="${i}">×</button></span>`).join("");
 }
 
 function addSkill() {
   const v = $("skill-input").value.trim();
   if (!v) return;
-  if (!skillNames.has(v)) { alertStatus(`Skill não encontrada: ${v}`); return; }
+  if (!skillNames.has(v)) { alertStatus(esc(t("skill_not_found", { x: v }))); return; }
   if (!skills.includes(v)) skills.push(v);
   $("skill-input").value = "";
   renderChips();
@@ -65,11 +67,10 @@ function alertStatus(html) {
 
 // sem caminho: oferece liberar evoluções com item/quest/DNA e recalcula na hora
 function semCaminho(form) {
-  if (form.allow_special) { alertStatus("Nenhum caminho encontrado com essas regras."); return; }
-  alertStatus(`<div class="sem-caminho"><p><b>Nenhum caminho encontrado com essas regras.</b></p>`
-    + `<p class="muted">Isso costuma acontecer quando o alvo, ou alguém no caminho até ele, só digievolui com um item, `
-    + `uma quest ou DNA (juntar dois Digimon). Liberar essas evoluções provavelmente resolve.</p>`
-    + `<button type="button" class="primary" id="liberar-special">Aceitar evoluções com item, quest ou DNA e recalcular</button></div>`);
+  if (form.allow_special) { alertStatus(t("no_path")); return; }
+  alertStatus(`<div class="sem-caminho"><p><b>${t("no_path")}</b></p>`
+    + `<p class="muted">${t("no_path_why")}</p>`
+    + `<button type="button" class="primary" id="liberar-special">${t("no_path_btn")}</button></div>`);
   $("liberar-special").onclick = () => {
     $("allow_special").checked = true;
     saveDraft();
@@ -123,7 +124,7 @@ $("form").addEventListener("submit", async (e) => {
   if ($("skill-input").value.trim()) addSkill();
   const form = readForm();
   const target = form.target;
-  if (!speciesNames.has(target)) { alertStatus(`Digimon não encontrado: ${esc(target)}`); return; }
+  if (!speciesNames.has(target)) { alertStatus(esc(t("digimon_not_found", { x: target }))); return; }
   const battles = form.mode === "battles";
   const body = {
     target, skills: form.skills,
@@ -137,21 +138,21 @@ $("form").addEventListener("submit", async (e) => {
     count_target_leveling: form.count_target_leveling,
   };
   $("go").disabled = true;
-  alertStatus(`<span class="spinner"></span>Calculando… buscas grandes levam até uns 20 segundos.`);
+  alertStatus(`<span class="spinner"></span>${t("calculating_long")}`);
   if (window.Perseguicao && window.gsap) perseguicao = Perseguicao.iniciar($("status"));
   try {
-    const r = await fetch(`/api/${GAME}/optimize`, {
+    const r = await fetch(`/api/${GAME}/optimize${LANG_Q}`, {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
     });
     const data = await r.json();
-    if (!r.ok) { alertStatus(`Erro: ${esc(data.detail ?? r.statusText)}`); return; }
+    if (!r.ok) { alertStatus(esc(t("error", { x: data.detail ?? r.statusText }))); return; }
     if (!data.found) { semCaminho(form); return; }
     last = { form, data };
     render(data);
     $("save-name").value = defaultName(form, data);
     toOutput("result");
   } catch (err) {
-    alertStatus(`Erro de conexão: ${esc(err.message)}`);
+    alertStatus(esc(t("conn_error", { x: err.message })));
   } finally {
     $("go").disabled = false;
   }
@@ -163,45 +164,46 @@ function render(d) {
   $("status").hidden = true;
   $("result").hidden = false;
   const stats = [
-    d.battles != null ? [fmt(d.battles), "batalhas"] : null,
-    [fmt(d.total_exp), "EXP total"],
-    [fmt(d.transformations), "trocas de espécie"],
-    [d.final_abi, "ABI final"],
-    [d.cam_used, "maior CAM exigido"],
-    [`${d.seconds}s`, "tempo da busca"],
+    d.battles != null ? [fmt(d.battles), t("st_battles")] : null,
+    [fmt(d.total_exp), t("st_exp")],
+    [fmt(d.transformations), t("st_switches")],
+    [d.final_abi, t("st_abi")],
+    [d.cam_used, t("st_cam")],
+    [`${d.seconds}s`, t("st_time")],
   ].filter(Boolean);
   $("summary").innerHTML = stats.map(([v, l]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("")
     + d.warnings.map((w) => `<p class="warn">${esc(w)}</p>`).join("");
   const alvo = encodeURIComponent(last.form.target);
-  $("jump").innerHTML = `<a href="/arvore#${alvo}">Ver ${esc(last.form.target)} na árvore</a>`
-    + `<a href="/skills?digimon=${alvo}">Recomendar skills</a>`;
+  $("jump").innerHTML = `<a href="${R.tree}#${alvo}">${esc(t("see_in_tree", { x: last.form.target }))}</a>`
+    + `<a href="${R.skills}?digimon=${alvo}">${t("recommend_skills")}</a>`;
   $("steps").innerHTML = d.steps.map(stepHtml).join("");
   drawGraph(d.graph);
 }
 
 function stepText(s) {
-  let t = s.level === 1 ? `<b>${esc(s.species)}</b> no nível 1` : `<b>${esc(s.species)}</b> até nível <b>${s.level}</b> (${fmt(s.exp)} EXP)`;
-  if (s.action === "finish" && s.exp === 0 && s.level > 1) t = `<b>${esc(s.species)}</b> upando normalmente até o nível ${s.level} <span class="muted">(EXP não contada)</span>`;
-  if (s.learned.length) t += `, <span class="learn">aprende ${s.learned.map(esc).join(", ")}</span>`;
-  if (s.action === "finish") return t + ". Pronto!";
-  t += `, ${s.action === "evolve" ? "digievolui" : "devolve"} para <b>${esc(s.to)}</b>`;
-  if (s.cam_required > 0) t += ` <span class="cam-badge">CAM ${s.cam_required}</span>`;
-  return t;
+  const x = esc(s.species);
+  let h = s.level === 1 ? t("step_lv1", { x }) : t("step_level", { x, lv: s.level, exp: fmt(s.exp) });
+  if (s.action === "finish" && s.exp === 0 && s.level > 1) h = t("step_free", { x, lv: s.level });
+  if (s.learned.length) h += `, <span class="learn">${t("step_learns", { x: s.learned.map(esc).join(", ") })}</span>`;
+  if (s.action === "finish") return h + t("step_done");
+  h += t(s.action === "evolve" ? "step_evolve" : "step_devolve", { x: esc(s.to) });
+  if (s.cam_required > 0) h += ` <span class="cam-badge">CAM ${s.cam_required}</span>`;
+  return h;
 }
 
 function stepHtml(s) {
   if (s.kind === "loop") {
     const [a, b] = s.steps;
-    return `<li class="loop">Repita <b>${s.repeat}x</b>: ${stepText(a)}; ${stepText(b)}. `
-      + `<span class="muted">${fmt(s.exp)} EXP no total, ABI fica ${s.abi_after}.</span></li>`;
+    return `<li class="loop">${t("step_repeat", { n: s.repeat })}${stepText(a)}; ${stepText(b)}. `
+      + `<span class="muted">${t("step_loop_total", { exp: fmt(s.exp), abi: s.abi_after })}</span></li>`;
   }
-  let t = stepText(s);
+  let h = stepText(s);
   if (s.action !== "finish") {
-    t += `. <span class="muted">ABI ${s.abi_after}, nível máx. ${s.max_level_after}</span>`;
+    h += `. <span class="muted">${t("step_after", { abi: s.abi_after, max: s.max_level_after })}</span>`;
   }
   const tr = Object.entries(s.training || {});
-  if (tr.length) t += `<br><span class="train">Treino no DigiFarm antes de digievoluir: ${tr.map(([k, v]) => `${STAT[k]} +${v}`).join(", ")}</span>`;
-  return `<li>${t}</li>`;
+  if (tr.length) h += `<br><span class="train">${t("step_train", { x: tr.map(([k, v]) => `${STAT[k]} +${v}`).join(", ") })}</span>`;
+  return `<li>${h}</li>`;
 }
 
 // ---------- grafo ----------
@@ -283,11 +285,11 @@ function drawGraph(g) {
       svg.appendChild(el("text", { x: lx, y: ly - 6, "text-anchor": "middle", class: "count" }, `×${times}`));
     }
     // nível a atingir antes de trocar, perto do Digimon de onde sai
-    const lvl = (ls, cam, t) => {
+    const lvl = (ls, cam, frac) => {
       if (!ls.length) return;
-      const [lx, ly] = at(t);
+      const [lx, ly] = at(frac);
       const lo = Math.min(...ls), hi = Math.max(...ls);
-      const tx = el("text", { x: lx, y: ly + 12, "text-anchor": "middle", class: "lvl" }, lo === hi ? `Nv ${lo}` : `Nv ${lo}–${hi}`);
+      const tx = el("text", { x: lx, y: ly + 12, "text-anchor": "middle", class: "lvl" }, lo === hi ? `${t("lv")} ${lo}` : `${t("lv")} ${lo}–${hi}`);
       if (cam > 0) {
         const c = el("tspan", { class: "cam" }, ` · CAM ${cam}`);
         tx.appendChild(c);
@@ -307,9 +309,9 @@ function drawGraph(g) {
       gEl.appendChild(el("text", { x: p.x + NW / 2, y: p.y + 32, "text-anchor": "middle", class: "skill" }, "+ " + [...new Set(n.learned)].join(", ")));
     }
     if (n.final_abi != null) {
-      svg.appendChild(el("text", { x: p.x + NW / 2, y: p.y + NH + 14, "text-anchor": "middle", class: "lvl" }, `ABI final ${n.final_abi}`));
+      svg.appendChild(el("text", { x: p.x + NW / 2, y: p.y + NH + 14, "text-anchor": "middle", class: "lvl" }, t("node_final_abi", { x: n.final_abi })));
     }
-    gEl.appendChild(el("title", {}, n.name + (n.learned ? `\nAprende: ${[...new Set(n.learned)].join(", ")}` : "")));
+    gEl.appendChild(el("title", {}, n.name + (n.learned ? "\n" + t("node_learns", { x: [...new Set(n.learned)].join(", ") }) : "")));
     svg.appendChild(gEl);
   }
   labels.forEach((t) => svg.appendChild(t));
@@ -319,8 +321,8 @@ function describeEdge(e, g) {
   const name = (id) => g.nodes.find((n) => n.id === id).name;
   const parts = [];
   const lv = (ls) => [...new Set(ls)].join(", ");
-  if (e.a_to_b) parts.push(`${name(e.a)} → ${name(e.b)}: ${e.a_to_b}x, no nível ${lv(e.levels_a_to_b)}${e.cam_a_to_b ? `, CAM ${e.cam_a_to_b}` : ""}`);
-  if (e.b_to_a) parts.push(`${name(e.b)} → ${name(e.a)}: ${e.b_to_a}x, no nível ${lv(e.levels_b_to_a)}${e.cam_b_to_a ? `, CAM ${e.cam_b_to_a}` : ""}`);
+  if (e.a_to_b) parts.push(`${t("edge", { a: name(e.a), b: name(e.b), n: e.a_to_b, lv: lv(e.levels_a_to_b) })}${e.cam_a_to_b ? `, CAM ${e.cam_a_to_b}` : ""}`);
+  if (e.b_to_a) parts.push(`${t("edge", { a: name(e.b), b: name(e.a), n: e.b_to_a, lv: lv(e.levels_b_to_a) })}${e.cam_b_to_a ? `, CAM ${e.cam_b_to_a}` : ""}`);
   return parts.join("\n");
 }
 
@@ -330,8 +332,9 @@ const loadBuilds = () => { try { return JSON.parse(localStorage.getItem(STORE)) 
 const storeBuilds = (b) => localStorage.setItem(STORE, JSON.stringify(b));
 
 function defaultName(f, d) {
-  const sk = f.skills.length ? `${f.skills.length} skill${f.skills.length > 1 ? "s" : ""}` : "sem skills";
-  const how = f.mode === "battles" ? `${fmt(d.battles)} batalhas` : `${fmt(d.total_exp)} EXP`;
+  const n = f.skills.length;
+  const sk = n ? t(n > 1 ? "name_skills_n" : "name_skills_1", { n }) : t("name_no_skills");
+  const how = f.mode === "battles" ? t("name_battles", { n: fmt(d.battles) }) : `${fmt(d.total_exp)} EXP`;
   return `${f.target} · ABI ${d.final_abi} · ${sk} · ${how}`;
 }
 
@@ -339,9 +342,9 @@ function renderBuilds() {
   const b = loadBuilds();
   $("saved").hidden = b.length === 0;
   $("builds").innerHTML = b.map((x, i) => `<li>
-      <button type="button" class="link" data-open="${i}" title="Abrir sem recalcular">${esc(x.name)}</button>
-      <span class="muted">${new Date(x.saved_at).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}</span>
-      <button type="button" class="del" data-del="${i}" aria-label="Apagar ${esc(x.name)}">×</button>
+      <button type="button" class="link" data-open="${i}" title="${esc(t("open_saved"))}">${esc(x.name)}</button>
+      <span class="muted">${new Date(x.saved_at).toLocaleString(I18N.locale, { dateStyle: "short", timeStyle: "short" })}</span>
+      <button type="button" class="del" data-del="${i}" aria-label="${esc(t("delete", { x: x.name }))}">×</button>
     </li>`).join("");
 }
 
@@ -353,8 +356,8 @@ $("save-form").addEventListener("submit", (e) => {
   const i = b.findIndex((x) => x.name === name);  // mesmo nome = substitui
   const entry = { name, saved_at: Date.now(), form: last.form, result: last.data };
   if (i >= 0) b[i] = entry; else b.unshift(entry);
-  try { storeBuilds(b); } catch (err) { $("save-msg").textContent = "Não coube no armazenamento do navegador."; return; }
-  $("save-msg").textContent = i >= 0 ? "Build atualizada." : "Build salva.";
+  try { storeBuilds(b); } catch (err) { $("save-msg").textContent = t("storage_full"); return; }
+  $("save-msg").textContent = t(i >= 0 ? "build_updated" : "build_saved");
   renderBuilds();
 });
 
@@ -367,7 +370,7 @@ $("builds").addEventListener("click", (e) => {
     last = { form: x.form, data: x.result };
     render(x.result);
     $("save-name").value = x.name;
-    $("save-msg").textContent = `Aberta: salva em ${new Date(x.saved_at).toLocaleString("pt-BR")}.`;
+    $("save-msg").textContent = t("build_opened", { d: new Date(x.saved_at).toLocaleString(I18N.locale) });
   } else if (del !== undefined) {
     b.splice(+del, 1);
     storeBuilds(b);
@@ -383,23 +386,23 @@ const DRAFT = "dbo:draft";
 function updateAdvanced() {
   const f = readForm();
   const parts = [];
-  if (f.mode !== "battles") parts.push("minimiza EXP total");
-  else if (f.exp_per_battle !== DEFAULTS.exp_per_battle) parts.push(`batalhas de ${fmt(f.exp_per_battle)} EXP`);
-  if (f.cam_max !== DEFAULTS.cam_max) parts.push(`CAM até ${f.cam_max}`);
-  if (f.step_cost !== (f.mode === "battles" ? 0 : 1000)) parts.push(`troca custa ${fmt(f.step_cost)}`);
-  if (f.count_target_leveling) parts.push("conta o alvo");
-  if (f.start) parts.push(`começa em ${f.start}`);
-  if (f.start_abi) parts.push(`ABI atual ${f.start_abi}`);
-  if (f.allow_special) parts.push("item/quest/DNA");
-  $("adv-sum").textContent = parts.length ? parts.join(", ") : "CAM, batalhas, Digimon inicial";
+  if (f.mode !== "battles") parts.push(t("adv_min_exp"));
+  else if (f.exp_per_battle !== DEFAULTS.exp_per_battle) parts.push(t("adv_epb", { x: fmt(f.exp_per_battle) }));
+  if (f.cam_max !== DEFAULTS.cam_max) parts.push(t("adv_cam", { x: f.cam_max }));
+  if (f.step_cost !== (f.mode === "battles" ? 0 : 1000)) parts.push(t("adv_cost", { x: fmt(f.step_cost) }));
+  if (f.count_target_leveling) parts.push(t("adv_count"));
+  if (f.start) parts.push(t("adv_start", { x: f.start }));
+  if (f.start_abi) parts.push(t("adv_abi", { x: f.start_abi }));
+  if (f.allow_special) parts.push(t("adv_special"));
+  $("adv-sum").textContent = parts.length ? parts.join(", ") : t("adv_sum");
   $("adv-sum").classList.toggle("on", parts.length > 0);
 }
 
 function updateLinks() {
-  const t = $("target").value.trim();
-  const known = t && speciesNames.has(t);
-  $("suggest-skills").href = known ? `/skills?digimon=${encodeURIComponent(t)}` : "/skills";
-  $("suggest-skills").querySelector("b").textContent = known ? `Sugerir skills para ${t}` : "Sugerir skills";
+  const tg = $("target").value.trim();
+  const known = tg && speciesNames.has(tg);
+  $("suggest-skills").href = known ? `${R.skills}?digimon=${encodeURIComponent(tg)}` : R.skills;
+  $("suggest-skills").querySelector("b").textContent = known ? t("suggest_for", { x: tg }) : t("suggest");
 }
 
 // O rascunho fica na aba: ir à árvore ou às skills e voltar não perde o que foi preenchido.
@@ -440,7 +443,7 @@ if (epb > 0) {
   if ($("step_cost").value === "1000") $("step_cost").value = "0";
   $("exp_per_battle").value = epb;
   const lugar = params.get("lugar");
-  if (lugar) $("epb-src").innerHTML = `Média de ${esc(lugar)}. <a href="/onde-upar">Trocar o lugar</a>`;
+  if (lugar) $("epb-src").innerHTML = t("epb_from", { x: esc(lugar), url: R.grind });
   $("adv").open = true;
   // mostra onde o valor entrou: rola até o campo e destaca por um instante
   requestAnimationFrame(() => {
