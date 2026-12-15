@@ -225,16 +225,19 @@ function drawGraph(g) {
   const NW = 176, NH = 46, COLW = 260, ROWH = 80, PADX = 24, PADY = 44, IC = 34;
   const cols = [...new Set(g.nodes.map((n) => n.stage_index))].sort((a, b) => a - b);
   const colOf = Object.fromEntries(cols.map((c, i) => [c, i]));
-  const rowsUsed = {};
+  // cada skill aprendida ganha uma linha no nó: nós com 2+ skills ficam mais altos
+  const SKL = 13, nskills = (n) => new Set(n.learned || []).size;
+  const nodeH = (n) => (nskills(n) > 1 ? NH - SKL + nskills(n) * SKL : NH);
+  const colY = {};
   const pos = {};
   for (const n of g.nodes) {
     const c = colOf[n.stage_index];
-    const r = rowsUsed[c] = (rowsUsed[c] ?? -1) + 1;
-    pos[n.id] = { x: PADX + c * COLW, y: PADY + r * ROWH, c };
+    const y = colY[c] ?? PADY, h = nodeH(n);
+    pos[n.id] = { x: PADX + c * COLW, y, c, h };
+    colY[c] = y + h + (ROWH - NH);
   }
-  const maxRows = Math.max(...Object.values(rowsUsed)) + 1;
   const W = PADX * 2 + (cols.length - 1) * COLW + NW;
-  const H = PADY + maxRows * ROWH + 10;
+  const H = Math.max(...Object.values(colY)) + 10;
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
   svg.setAttribute("width", W);
   svg.setAttribute("height", H);
@@ -254,9 +257,9 @@ function drawGraph(g) {
 
   // ponto na borda do retângulo, na direção de (dx, dy)
   const border = (p, dx, dy) => {
-    const cx = p.x + NW / 2, cy = p.y + NH / 2;
+    const cx = p.x + NW / 2, cy = p.y + p.h / 2;
     const sx = dx === 0 ? Infinity : (NW / 2) / Math.abs(dx);
-    const sy = dy === 0 ? Infinity : (NH / 2) / Math.abs(dy);
+    const sy = dy === 0 ? Infinity : (p.h / 2) / Math.abs(dy);
     const s = Math.min(sx, sy);
     return [cx + dx * s, cy + dy * s];
   };
@@ -265,7 +268,7 @@ function drawGraph(g) {
   for (const e of g.edges) {
     const a = pos[e.a], b = pos[e.b];
     const both = e.a_to_b > 0 && e.b_to_a > 0;
-    const ax = a.x + NW / 2, ay = a.y + NH / 2, bx = b.x + NW / 2, by = b.y + NH / 2;
+    const ax = a.x + NW / 2, ay = a.y + a.h / 2, bx = b.x + NW / 2, by = b.y + b.h / 2;
     const len = Math.hypot(bx - ax, by - ay) || 1;
     const [dx, dy] = [(bx - ax) / len, (by - ay) / len];
     const [x1, y1] = border(a, dx, dy);
@@ -307,7 +310,7 @@ function drawGraph(g) {
   for (const n of g.nodes) {
     const p = pos[n.id];
     const gEl = el("g", { class: `node${n.start ? " start" : ""}${n.target ? " target" : ""}` });
-    gEl.appendChild(el("rect", { x: p.x, y: p.y, width: NW, height: NH, rx: 8, fill: `var(--stage${n.stage_index})` }));
+    gEl.appendChild(el("rect", { x: p.x, y: p.y, width: NW, height: p.h, rx: 8, fill: `var(--stage${n.stage_index})` }));
     // ícone à esquerda, recortado com cantos arredondados
     const pad = (NH - IC) / 2, clip = `clip-${n.id}`;
     const cp = el("clipPath", { id: clip });
@@ -322,24 +325,20 @@ function drawGraph(g) {
     const name = el("text", { x: tx, y: p.y + (n.learned ? 20 : 28), "font-weight": 600 }, n.name);
     gEl.appendChild(name);
     if (n.learned) {
-      // ícone do tipo de cada skill aprendida, antes dos nomes
-      // ícone e texto centralizados na mesma linha (cy), independente da fonte
-      const learned = [...new Set(n.learned)], SI = 11, cy = p.y + 31;
-      let ix = tx;
-      for (const s of learned) {
-        const u = skillIconUrl(s);
-        if (!u) continue;
-        gEl.appendChild(el("image", { href: u, x: ix, y: cy - SI / 2, width: SI, height: SI, class: "skicon" }));
-        ix += SI + 1;
-      }
-      const gap = ix > tx ? 3 : 0;
-      const sk = el("text", { x: ix + gap, y: cy, "dominant-baseline": "central", class: "skill" }, (ix > tx ? "" : "+ ") + learned.join(", "));
-      gEl.appendChild(sk);
-      fit(sk, tw - (ix - tx) - gap);
+      // uma linha por skill: ícone do tipo e nome centralizados na mesma linha (cy), independente da fonte
+      const SI = 11;
+      [...new Set(n.learned)].forEach((s, i) => {
+        const cy = p.y + 31 + i * SKL, u = skillIconUrl(s);
+        if (u) gEl.appendChild(el("image", { href: u, x: tx, y: cy - SI / 2, width: SI, height: SI, class: "skicon" }));
+        const off = u ? SI + 4 : 0;
+        const sk = el("text", { x: tx + off, y: cy, "dominant-baseline": "central", class: "skill" }, (u ? "" : "+ ") + s);
+        gEl.appendChild(sk);
+        fit(sk, tw - off);
+      });
     }
     fit(name, tw);
     if (n.final_abi != null) {
-      svg.appendChild(el("text", { x: p.x + NW / 2, y: p.y + NH + 14, "text-anchor": "middle", class: "lvl" }, t("node_final_abi", { x: n.final_abi })));
+      svg.appendChild(el("text", { x: p.x + NW / 2, y: p.y + p.h + 14, "text-anchor": "middle", class: "lvl" }, t("node_final_abi", { x: n.final_abi })));
     }
     gEl.appendChild(el("title", {}, n.name + (n.learned ? "\n" + t("node_learns", { x: [...new Set(n.learned)].join(", ") }) : "")));
     svg.appendChild(gEl);
