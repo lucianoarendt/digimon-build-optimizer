@@ -451,3 +451,23 @@ label.inline:has(input[type=checkbox]) { gap: 10px; cursor: pointer; padding: 4p
 @media (prefers-reduced-motion: reduce) {
   input[type=checkbox], input[type=checkbox]::after, fieldset.seg label.inline { transition: none; }
 }
+
+/* ---------- ícones dos Digimon fora do seletor ---------- */
+.dicon { display: inline-block; flex: none; width: 22px; height: 22px; border-radius: 6px; object-fit: cover; vertical-align: -6px; margin-right: 6px;
+  background: color-mix(in srgb, var(--accent) 10%, var(--card)); }
+.dicon-lg { width: 36px; height: 36px; border-radius: 8px; margin: 0; vertical-align: middle; }
+.dicon-xl { width: 44px; height: 44px; border-radius: 10px; vertical-align: middle; margin-right: 10px; }
+.dname { white-space: nowrap; font-weight: 600; }
+#steps li { line-height: 1.7; }
+#builds li { gap: 10px; }
+.build-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.build-txt .link { flex: none; }
+.tnode { flex-direction: row; align-items: center; gap: 10px; }
+.tnode-ic { width: 36px; height: 36px; margin: 0; border-radius: 8px; vertical-align: 0; }
+.tnode-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.tnode-txt b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.detail-head { align-items: center; }
+.detail-head h2 { display: flex; align-items: center; }
+.tlist .link .dicon, #tree-history .link .dicon, #tree-status .link .dicon { width: 20px; height: 20px; vertical-align: -5px; }
+svg .nicon { pointer-events: none; }
+@media (max-width: 640px) { .tnode-ic { width: 34px; height: 34px; } }

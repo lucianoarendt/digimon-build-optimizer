@@ -12,6 +12,7 @@ let tree = null, byName = new Map(), current = null, history = [];
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const cap = (s) => s ? s[0].toUpperCase() + s.slice(1) : "";
 const stageName = (s) => STAGE_NAMES[s] || s;
+const icon = (id, cls = "dicon") => `<img class="${cls}" src="/static/img/digimon/${encodeURIComponent(id)}.webp" alt="" loading="lazy" decoding="async">`;
 const stageIdx = (s) => Math.max(0, tree.stages.indexOf(s));
 const byStageName = (a, b) => stageIdx(tree.species[a].stage) - stageIdx(tree.species[b].stage)
   || tree.species[a].name.localeCompare(tree.species[b].name);
@@ -54,9 +55,12 @@ function nodeCard(id, role) {
   const req = role === "to" ? reqText(sp) : "";
   return `<button type="button" class="tnode s${stageIdx(sp.stage)}${role === "center" ? " center" : ""}" data-id="${esc(id)}"
     title="${esc(sp.name)}${role === "to" && reqText(sp, { html: false }) ? t("req_title") + esc(reqText(sp, { html: false })) : ""}">
-    <b>${esc(sp.name)}</b>
-    <span class="tstage">${esc(stageName(sp.stage))}${sp.special && role !== "to" ? " ★" : ""}</span>
-    ${req ? `<span class="treq">${req}</span>` : ""}
+    ${icon(id, "dicon tnode-ic")}
+    <span class="tnode-txt">
+      <b>${esc(sp.name)}</b>
+      <span class="tstage">${esc(stageName(sp.stage))}${sp.special && role !== "to" ? " ★" : ""}</span>
+      ${req ? `<span class="treq">${req}</span>` : ""}
+    </span>
   </button>`;
 }
 
@@ -107,7 +111,7 @@ function centerSelected() {
 
 function renderHistory() {
   $("tree-history").innerHTML = history.map((h) =>
-    `<button type="button" class="link" data-id="${esc(h)}"${h === current ? ' aria-current="true"' : ""}>${esc(tree.species[h].name)}</button>`).join("");
+    `<button type="button" class="link" data-id="${esc(h)}"${h === current ? ' aria-current="true"' : ""}>${icon(h)}${esc(tree.species[h].name)}</button>`).join("");
 }
 
 function linkList(ids, withReq) {
@@ -115,7 +119,7 @@ function linkList(ids, withReq) {
   return `<ul class="tlist">${[...ids].sort(byStageName).map((n) => {
     const s = tree.species[n];
     const req = withReq ? reqText(s) : "";
-    return `<li><button type="button" class="link" data-id="${esc(n)}">${esc(s.name)}</button>
+    return `<li><button type="button" class="link" data-id="${esc(n)}">${icon(n)}${esc(s.name)}</button>
       <span class="muted">${esc(stageName(s.stage))}</span>${req ? ` <span class="treq">${req}</span>` : ""}</li>`;
   }).join("")}</ul>`;
 }
@@ -132,7 +136,7 @@ function renderDetail(id) {
   ];
   $("tree-detail").innerHTML = `
     <div class="detail-head">
-      <h2>${esc(sp.name)}</h2>
+      <h2>${icon(id, "dicon dicon-xl")}${esc(sp.name)}</h2>
       <span class="jump">
         <a class="pick" href="${I18N.routes.optimizer}?alvo=${encodeURIComponent(sp.name)}">${t("use_target")}</a>
         <a href="${I18N.routes.skills}?digimon=${encodeURIComponent(sp.name)}">${t("recommend_skills")}</a>
@@ -228,6 +232,6 @@ function fromHash() {
     $("tree-status").textContent = t("tree_pick");
     const starters = ids.filter((id) => tree.species[id].stage === tree.stages[0]);
     $("tree-status").insertAdjacentHTML("beforeend", " " + starters.map((id) =>
-      `<button type="button" class="link" data-id="${esc(id)}">${esc(tree.species[id].name)}</button>`).join(" · "));
+      `<button type="button" class="link" data-id="${esc(id)}">${icon(id)}${esc(tree.species[id].name)}</button>`).join(" · "));
   }
 })();
