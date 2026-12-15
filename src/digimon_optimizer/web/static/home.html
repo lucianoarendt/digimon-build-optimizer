@@ -23,7 +23,7 @@
 <link rel="icon" href="/static/icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
 <link rel="manifest" href="/static/manifest.webmanifest">
-<link rel="stylesheet" href="/static/style.css?v=15">
+<link rel="stylesheet" href="/static/style.css?v=16">
 </head>
 <body>
 <header class="topbar">
@@ -93,11 +93,15 @@
       </a>
     </div>
   </section>
+  <div id="perseguicao-inicio" class="perseguicao-inicio"></div>
 </main>
 
 <footer class="foot">
   <span>Cyber Sleuth Complete Edition · dados extraídos do jogo</span>
   <a href="https://github.com/lucianoarendt/digimon-build-optimizer" target="_blank" rel="noopener">GitHub</a>
 </footer>
+<script src="/static/vendor/gsap.min.js?v=3.15.1"></script>
+<script src="/static/chase.js?v=2"></script>
+<script>if (window.gsap && window.Perseguicao) Perseguicao.iniciar(document.getElementById("perseguicao-inicio"));</script>
 </body>
 </html>
