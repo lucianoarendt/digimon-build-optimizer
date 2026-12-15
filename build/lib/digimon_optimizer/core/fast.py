@@ -1,0 +1,111 @@
+"""Ponte para o núcleo em Rust (search-rs/).
+
+O Python pré-calcula tudo que depende do jogo (ganho de ABI, bônus de nível máximo,
+treino exigido e skills aprendidas por nível) e o binário Rust faz a busca.
+"""
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import subprocess
+from pathlib import Path
+
+from digimon_optimizer.core.search import Result, _Search
+
+ROOT = Path(__file__).resolve().parents[3]
+# Modo batalhas: minimiza batalhas, depois trocas de espécie, depois EXP (ordem lexicográfica).
+BATTLE_WEIGHT = 10**12  # 1 batalha pesa mais que qualquer número de trocas
+TRADE_WEIGHT = 10**7  # 1 troca pesa mais que qualquer diferença de EXP
+
+
+def find_binary() -> str | None:
+    env = os.environ.get("DBO_SEARCH_BIN")
+    if env:
+        return env
+    for p in (ROOT / "search-rs/target/release/dbo-search", ROOT / "search-rs/target/release/dbo-search.exe"):
+        if p.exists():
+            return str(p)
+    return shutil.which("dbo-search")
+
+
+def build_problem(search: _Search) -> tuple[dict, list[str]]:
+    search._prepare()
+    r, d, q = search.r, search.d, search.q
+    ids = list(d.species)
+    index = {sid: i for i, sid in enumerate(ids)}
+    cap = r.level_cap
+    species = []
+    for sid in ids:
+        sp = d.species[sid]
+        curve = d.exp_curves[sp.exp_curve]
+        edges = []
+        for tgt, l0, _train, abi_req in search.evo_edges[sid]:
+            train = [0] * (cap + 1)
+            for L in range(l0, cap + 1):
+                deficit = search._training(sp, tgt, L)
+                train[L] = sum(r.training_cost(k, v) for k, v in deficit.items())
+            edges.append(_edge(r, sp, tgt, index, True, l0, abi_req, train))
+        for t in sp.evolves_from:
+            edges.append(_edge(r, sp, d.species[t], index, False, 1, 0, [0] * (cap + 1)))
+        exp = [0] + curve[:cap]
+        if q.exp_per_battle:
+            exp = [battles(e, q.exp_per_battle) * BATTLE_WEIGHT + e for e in exp]
+        species.append({
+            "exp": exp,
+            "base_max": sp.max_level,
+            "mask_at": search.mask_at[sid],
+            "skill_levels": sorted({sp.skills[k] for k in search.skill_bit if k in sp.skills}),
+            "edges": edges,
+        })
+    starts = q.start or tuple(s.id for s in d.species.values() if s.stage == d.stages[0])
+    problem = {
+        "species": species,
+        "target": index[q.target],
+        "full": search.full,
+        "target_abi": q.target_abi,
+        "abi_max": search.abi_ceiling,
+        "max_extra": r.max_extra,
+        "level_cap": cap,
+        "free_target": q.free_target_leveling,
+        "step_cost": q.step_cost + (TRADE_WEIGHT if q.exp_per_battle else 0),
+        "weight": q.weight,
+        "starts": [[index[s], min(q.start_abi, search.abi_ceiling)] for s in starts],
+        "training_points": [r.training_points(a) for a in range(search.abi_ceiling + 1)],
+        "max_expansions": q.max_expansions,
+        # 1 = heurística exata sem nível máximo (o A* quase não expande estados)
+        "abi_bucket": 1,
+    }
+    return problem, ids
+
+
+def battles(exp: int, per_battle: int) -> int:
+    return -(-exp // per_battle) if exp > 0 else 0
+
+
+def _edge(r, sp, tgt, index, evo, min_level, abi_req, train):
+    cap = r.level_cap
+    return {
+        "to": index[tgt.id],
+        "evo": evo,
+        "min_level": min_level,
+        "abi_req": abi_req,
+        "train": train,
+        "abi_gain": [0] + [r.abi_gain(sp, tgt, L, evo) for L in range(1, cap + 1)],
+        "extra_gain": [0] + [r.extra_max_level_gain(sp, tgt, L, evo) for L in range(1, cap + 1)],
+    }
+
+
+def run_rust(search: _Search, binary: str) -> Result | None:
+    problem, ids = build_problem(search)
+    out = subprocess.run([binary], input=json.dumps(problem), capture_output=True, text=True, check=True)
+    res = json.loads(out.stdout)
+    if not res["found"]:
+        return None
+    moves = [(ids[m["species"]], m["level"], ids[m["to"]] if m["to"] is not None else None, m["action"])
+             for m in res["moves"]]
+    result = search.build_result(moves, res["cost"], res["expansions"])
+    result.timing_ms = {"heuristic": res["heuristic_ms"], "search": res["search_ms"]}
+    if search.q.exp_per_battle:
+        result.battles = sum(battles(s.exp, search.q.exp_per_battle) for s in result.steps)
+    return result

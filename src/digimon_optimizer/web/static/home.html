@@ -23,7 +23,7 @@
 <link rel="icon" href="/static/icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
 <link rel="manifest" href="/static/manifest.webmanifest">
-<link rel="stylesheet" href="/static/style.css?v=11">
+<link rel="stylesheet" href="/static/style.css?v=13">
 </head>
 <body>
 <header class="topbar">
@@ -35,14 +35,14 @@
 <main class="home">
   <section class="hero">
     <picture>
-      <source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="/static/img/hero-mobile-dark-720.webp 720w, /static/img/hero-mobile-dark.webp 1080w" sizes="100vw" width="1080" height="1350">
-      <source media="(max-width: 640px)" srcset="/static/img/hero-mobile-light-720.webp 720w, /static/img/hero-mobile-light.webp 1080w" sizes="100vw" width="1080" height="1350">
-      <source media="(prefers-color-scheme: dark)" srcset="/static/img/hero-dark-1280.webp 1280w, /static/img/hero-dark.webp 2560w" sizes="(max-width: 1180px) 100vw, 1132px">
-      <img class="hero-art" src="/static/img/hero-light-1280.webp" srcset="/static/img/hero-light-1280.webp 1280w, /static/img/hero-light.webp 2560w" sizes="(max-width: 1180px) 100vw, 1132px" width="1280" height="640"
+      <source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="/static/img/hero-mobile-dark-720.webp?v=2 720w, /static/img/hero-mobile-dark.webp?v=2 1080w" sizes="100vw" width="1080" height="1350">
+      <source media="(max-width: 640px)" srcset="/static/img/hero-mobile-light-720.webp?v=2 720w, /static/img/hero-mobile-light.webp?v=2 1080w" sizes="100vw" width="1080" height="1350">
+      <source media="(prefers-color-scheme: dark)" srcset="/static/img/hero-dark-1280.webp?v=2 1280w, /static/img/hero-dark.webp?v=2 2560w" sizes="(max-width: 1180px) 100vw, 1132px">
+      <img class="hero-art" src="/static/img/hero-light-1280.webp?v=2" srcset="/static/img/hero-light-1280.webp?v=2 1280w, /static/img/hero-light.webp?v=2 2560w" sizes="(max-width: 1180px) 100vw, 1132px" width="1280" height="640"
       alt="Arte do Digimon Build Optimizer com personagens de Cyber Sleuth e Hacker&#39;s Memory">
     </picture>
     <div class="hero-text">
-      <h1>Monte o Digimon que você quer gastando o mínimo de EXP.</h1>
+      <h1 class="ti ti-ciel">Monte o Digimon que você quer gastando o mínimo de EXP.</h1>
       <div>
         <p>Diga o Digimon, o ABI e as skills que ele deve herdar. O otimizador acha a sequência de digievoluções e devoluções mais barata, sem passar do limite de CAM que você escolher.</p>
         <div class="cta">
@@ -54,7 +54,7 @@
   </section>
 
   <section class="how" aria-labelledby="how-title">
-    <h2 id="how-title">Como funciona</h2>
+    <h2 class="ti ti-par ti-blanc" id="how-title">Como funciona</h2>
     <ol class="steps-home">
       <li>
         <div class="step-text">
@@ -81,7 +81,7 @@
   </section>
 
   <section class="more" aria-labelledby="more-title">
-    <h2 id="more-title">Para planejar antes</h2>
+    <h2 class="ti ti-par ti-ciel" id="more-title">Para planejar antes</h2>
     <div class="more-grid">
       <a class="tool" href="/arvore">
         <img src="/static/img/arvore.gif" width="1200" height="750" loading="lazy" alt="Navegando pela árvore de evoluções a partir de Lilithmon">

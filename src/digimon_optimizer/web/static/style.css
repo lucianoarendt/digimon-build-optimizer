@@ -53,6 +53,14 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .foot { max-width: var(--wrap); margin: 0 auto; padding: 8px 24px 32px; display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: space-between; font-size: 12px; color: var(--muted); }
 .foot a { color: var(--muted); }
 h2 { margin: 0 0 12px; font-size: 16px; }
+/* Ciel e Blanc se alternam à esquerda dos títulos */
+.ti::before { content: ""; display: inline-block; width: 1.4em; height: 1.4em; margin-right: .35em; vertical-align: -.36em; background: center / contain no-repeat; }
+.ti-ciel::before { background-image: url(/static/icons/icon.svg); }
+.ti-blanc::before { background-image: url(/static/icons/blanc.svg); }
+/* títulos da página inicial e o primeiro de cada página: uma de cada lado */
+.ti-par::after { content: ""; display: inline-block; width: 1.4em; height: 1.4em; margin-left: .35em; vertical-align: -.36em; background: center / contain no-repeat; }
+.ti-par.ti-ciel::after { background-image: url(/static/icons/blanc.svg); }
+.ti-par.ti-blanc::after { background-image: url(/static/icons/icon.svg); }
 .sub, .muted, small, .opt { color: var(--muted); }
 small { display: block; margin-top: 4px; font-size: 12px; }
 main { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 16px; max-width: var(--wrap); margin: 0 auto; padding: 16px 24px 16px; align-items: start; }

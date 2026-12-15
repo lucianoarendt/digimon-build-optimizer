@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Digimon Build Optimizer</title>
+<meta name="description" content="Ache o caminho de digievoluções que gasta menos EXP para chegar no Digimon, ABI e skills herdáveis que você quer. Digimon Story Cyber Sleuth e Hacker&#x27;s Memory.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Digimon Build Optimizer">
+<meta property="og:title" content="Digimon Build Optimizer">
+<meta property="og:description" content="Ache o caminho de digievoluções que gasta menos EXP para chegar no Digimon, ABI e skills herdáveis que você quer. Digimon Story Cyber Sleuth e Hacker&#x27;s Memory.">
+<meta property="og:url" content="https://digimon-build-optimizer.onrender.com/otimizador">
+<meta property="og:image" content="https://raw.githubusercontent.com/lucianoarendt/digimon-build-optimizer/main/src/digimon_optimizer/web/static/img/og-preview.jpg">
+<meta property="og:image:secure_url" content="https://raw.githubusercontent.com/lucianoarendt/digimon-build-optimizer/main/src/digimon_optimizer/web/static/img/og-preview.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Digimon Build Optimizer, com personagens de Cyber Sleuth e Hacker's Memory">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://raw.githubusercontent.com/lucianoarendt/digimon-build-optimizer/main/src/digimon_optimizer/web/static/img/og-preview.jpg">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/static/icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
+<link rel="manifest" href="/static/manifest.webmanifest">
+<link rel="stylesheet" href="/static/style.css?v=11">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="/"><span class="logo" aria-hidden="true"></span>Digimon Build Optimizer</a>
+    <nav class="nav" aria-label="Páginas"><a href="/otimizador" aria-current="page">Otimizador</a><a href="/skills">Skills</a><a href="/onde-upar">Onde upar</a><a href="/arvore" class="nav-side">Árvore<span class="long"> de evoluções</span></a></nav>
+  </div>
+</header>
+<div class="page-head">
+  <h1>Otimizador de build</h1>
+  <p class="sub">Cyber Sleuth Complete Edition · caminho de digievoluções com menos EXP (ou menos batalhas)</p>
+</div>
+
+<main>
+<div class="left">
+<form id="form" autocomplete="off">
+  <section class="card">
+    <h2>O que você quer montar</h2>
+    <label>Digimon alvo
+      <input id="target" list="species-list" required placeholder="ex.: Lilithmon">
+    </label>
+    <label>ABI mínimo no final
+      <input id="target_abi" type="number" min="0" max="200" value="0">
+      <small>0 se não importa. 200 é o máximo.</small>
+    </label>
+    <label>Skills herdáveis
+      <div class="chips" id="skill-chips"></div>
+      <div class="row">
+        <input id="skill-input" list="skill-list" placeholder="ex.: Spirit Drain">
+        <button type="button" id="add-skill">Adicionar</button>
+      </div>
+    </label>
+    <a class="assist" id="suggest-skills" href="/skills">
+      <span class="assist-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6-4.5-4.2 6.1-.7z"/></svg></span>
+      <span><b>Sugerir skills</b><small>As herdáveis que valem a pena para o alvo, pelo papel dele</small></span>
+    </a>
+    <button type="submit" id="go" class="primary">Otimizar</button>
+  </section>
+
+  <details class="card adv" id="adv">
+    <summary><span class="adv-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></span><span class="adv-title">Configurações avançadas</span><span class="adv-sum muted" id="adv-sum">CAM, batalhas, Digimon inicial</span></summary>
+    <h3>Regras</h3>
+    <label>CAM máximo nas digievoluções
+      <input id="cam_max" type="number" min="0" max="100" value="0">
+      <small>0 = o menor possível: ele usa só o CAM que o caminho obriga. Com outro valor, se não der, sobe até o mínimo obrigatório.</small>
+    </label>
+    <fieldset>
+      <legend>O que minimizar</legend>
+      <label class="inline"><input type="radio" name="mode" value="exp" checked> EXP total</label>
+      <label class="inline"><input type="radio" name="mode" value="battles"> Batalhas (late game)</label>
+    </fieldset>
+    <label id="battle-wrap" hidden>EXP por batalha
+      <input id="exp_per_battle" type="number" min="1" value="45000">
+      <small id="epb-src">Quanto de EXP uma batalha rende para o seu time.</small>
+    </label>
+    <a class="assist" href="/onde-upar">
+      <span class="assist-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span>
+      <span><b>Não sabe onde upar?</b><small>Veja os lugares com mais EXP no seu capítulo e use a média aqui</small></span>
+    </a>
+    <label>Custo extra por troca de espécie (em EXP)
+      <input id="step_cost" type="number" min="0" value="1000">
+      <small>Evita centenas de ciclos que economizam pouca EXP. 0 = só EXP.</small>
+    </label>
+    <label class="inline"><input type="checkbox" id="count_target"> Contar a EXP de upar o alvo no final</label>
+    <small>Desligado: o alvo vai ao nível máximo de qualquer jeito, então as skills que ele aprende saem de graça.</small>
+
+    <h3>Começo</h3>
+    <label>Digimon inicial
+      <input id="start" list="species-list" placeholder="vazio = Baby mais próximo">
+    </label>
+    <label>ABI atual
+      <input id="start_abi" type="number" min="0" max="200" value="0">
+    </label>
+    <label class="inline"><input type="checkbox" id="allow_special"> Aceitar evoluções com item, quest ou DNA</label>
+  </details>
+</form>
+
+  <section class="card" id="saved" hidden>
+    <h2>Suas builds</h2>
+    <ul id="builds"></ul>
+    <small>Ficam só neste navegador.</small>
+  </section>
+</div>
+
+<section id="out">
+  <div id="intro" class="card empty-state">
+    <h2>O caminho aparece aqui</h2>
+    <p class="muted">Escolha o Digimon que você quer, o ABI e as skills que ele deve herdar. O otimizador monta a sequência de digievoluções e devoluções que gasta menos EXP.</p>
+    <button type="button" id="example">Carregar um exemplo: Lilithmon com ABI 200</button>
+  </div>
+  <div id="status" class="card" hidden></div>
+  <div id="result" hidden>
+    <div class="card">
+      <div class="summary" id="summary"></div>
+      <form id="save-form" class="save row">
+        <input id="save-name" placeholder="Nome da build" aria-label="Nome da build">
+        <button type="submit">Salvar build</button>
+      </form>
+      <small id="save-msg" aria-live="polite"></small>
+      <div class="jump" id="jump"></div>
+    </div>
+    <div class="card">
+      <h2>Caminho</h2>
+      <p class="legend">
+        <span class="sw start"></span> início
+        <span class="sw target"></span> alvo
+        <span class="arrow-key">⇄</span> ida e volta
+        <span class="muted">Colunas = estágio. Número na seta = quantas vezes a troca acontece (em ida e volta, quantas voltas). "Nv" perto de um Digimon = nível a atingir nele antes de trocar; CAM aparece quando a troca exige.</span>
+      </p>
+      <p class="mobile-hint">Arraste o grafo para o lado para ver o caminho todo.</p>
+      <div class="graph-wrap"><svg id="graph" role="img" aria-label="Grafo do caminho"></svg></div>
+    </div>
+    <div class="card">
+      <h2>Passo a passo</h2>
+      <ol id="steps"></ol>
+    </div>
+  </div>
+</section>
+</main>
+
+<datalist id="species-list"></datalist>
+<datalist id="skill-list"></datalist>
+<script src="/static/app.js?v=10"></script>
+<footer class="foot">
+  <span>Cyber Sleuth Complete Edition · dados extraídos do jogo</span>
+  <a href="https://github.com/lucianoarendt/digimon-build-optimizer" target="_blank" rel="noopener">GitHub</a>
+</footer>
+</body>
+</html>
