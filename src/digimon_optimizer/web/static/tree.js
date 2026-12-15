@@ -183,6 +183,9 @@ function renderDetail(id) {
 function drawLines() {
   const wrap = $("tree-wrap"), svg = $("tree-lines");
   const box = wrap.getBoundingClientRect();
+  // o SVG das linhas também conta no tamanho rolável: zera antes de medir,
+  // senão a área só cresce e nunca volta a encolher
+  svg.setAttribute("width", 0); svg.setAttribute("height", 0);
   const W = wrap.scrollWidth, H = wrap.scrollHeight;
   svg.setAttribute("width", W); svg.setAttribute("height", H);
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
