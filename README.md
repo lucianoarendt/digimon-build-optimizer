@@ -39,6 +39,10 @@ Exemplo de pergunta que o otimizador responde:
 
 ## O site
 
+<p align="center">
+  <img src="src/digimon_optimizer/web/static/img/otimizador-en.gif" alt="Otimizador montando a build de uma Lilithmon" width="720">
+</p>
+
 | Página | Inglês | Português | O que faz |
 |---|---|---|---|
 | Início | `/` | `/pt` | Apresentação com GIFs de cada ferramenta (gravados em inglês, tema claro) e a animação das Sistermons correndo atrás do Huckmon no fim |
