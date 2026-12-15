@@ -324,3 +324,10 @@ input.flash { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in sr
   .adv > summary { min-height: 44px; }
   .spot summary { padding: 6px 0; }
 }
+/* "Calculando": Ciel e Blanc correndo atrás do Huckmon */
+.perseguicao { position: relative; height: 112px; margin-top: 14px; overflow: hidden; }
+.perseguicao .chao { position: absolute; left: 0; right: 0; bottom: 6px; height: 2px; background: repeating-linear-gradient(90deg, var(--line) 0 12px, transparent 12px 24px); }
+.perseguicao .bando { position: absolute; left: 0; bottom: 6px; display: flex; align-items: flex-end; gap: 2px; }
+.perseguicao .corredor { width: 72px; height: 95px; }
+.perseguicao .corredor.huckmon { width: 76px; height: 76px; margin-left: 34px; }
+.perseguicao .corredor svg { display: block; width: 100%; height: 100%; overflow: visible; }
