@@ -40,7 +40,7 @@ Exemplo de pergunta que o otimizador responde:
 ## O site
 
 <p align="center">
-  <img src="src/digimon_optimizer/web/static/img/otimizador-en.gif" alt="Otimizador montando a build de uma Lilithmon" width="720">
+  <img src="src/digimon_optimizer/web/static/img/otimizador-en.gif" alt="Otimizador do site calculando uma build" width="720">
 </p>
 
 | Página | Inglês | Português | O que faz |
