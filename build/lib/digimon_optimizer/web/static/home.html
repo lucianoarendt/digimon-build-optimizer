@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Digimon Build Optimizer</title>
+<meta name="description" content="Ache o caminho de digievoluções que gasta menos EXP para chegar no Digimon, ABI e skills herdáveis que você quer. Digimon Story Cyber Sleuth e Hacker&#x27;s Memory.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Digimon Build Optimizer">
+<meta property="og:title" content="Digimon Build Optimizer">
+<meta property="og:description" content="Ache o caminho de digievoluções que gasta menos EXP para chegar no Digimon, ABI e skills herdáveis que você quer. Digimon Story Cyber Sleuth e Hacker&#x27;s Memory.">
+<meta property="og:url" content="https://digimon-build-optimizer.onrender.com/">
+<meta property="og:image" content="https://raw.githubusercontent.com/lucianoarendt/digimon-build-optimizer/main/src/digimon_optimizer/web/static/img/og-preview.jpg">
+<meta property="og:image:secure_url" content="https://raw.githubusercontent.com/lucianoarendt/digimon-build-optimizer/main/src/digimon_optimizer/web/static/img/og-preview.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Digimon Build Optimizer, com personagens de Cyber Sleuth e Hacker's Memory">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://raw.githubusercontent.com/lucianoarendt/digimon-build-optimizer/main/src/digimon_optimizer/web/static/img/og-preview.jpg">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/static/icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
+<link rel="manifest" href="/static/manifest.webmanifest">
+<link rel="stylesheet" href="/static/style.css?v=11">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="/" aria-current="page"><span class="logo" aria-hidden="true"></span>Digimon Build Optimizer</a>
+    <nav class="nav" aria-label="Páginas"><a href="/otimizador">Otimizador</a><a href="/skills">Skills</a><a href="/onde-upar">Onde upar</a><a href="/arvore" class="nav-side">Árvore<span class="long"> de evoluções</span></a></nav>
+  </div>
+</header>
+<main class="home">
+  <section class="hero">
+    <picture>
+      <source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="/static/img/hero-mobile-dark-720.webp 720w, /static/img/hero-mobile-dark.webp 1080w" sizes="100vw" width="1080" height="1350">
+      <source media="(max-width: 640px)" srcset="/static/img/hero-mobile-light-720.webp 720w, /static/img/hero-mobile-light.webp 1080w" sizes="100vw" width="1080" height="1350">
+      <source media="(prefers-color-scheme: dark)" srcset="/static/img/hero-dark-1280.webp 1280w, /static/img/hero-dark.webp 2560w" sizes="(max-width: 1180px) 100vw, 1132px">
+      <img class="hero-art" src="/static/img/hero-light-1280.webp" srcset="/static/img/hero-light-1280.webp 1280w, /static/img/hero-light.webp 2560w" sizes="(max-width: 1180px) 100vw, 1132px" width="1280" height="640"
+      alt="Arte do Digimon Build Optimizer com personagens de Cyber Sleuth e Hacker&#39;s Memory">
+    </picture>
+    <div class="hero-text">
+      <h1>Monte o Digimon que você quer gastando o mínimo de EXP.</h1>
+      <div>
+        <p>Diga o Digimon, o ABI e as skills que ele deve herdar. O otimizador acha a sequência de digievoluções e devoluções mais barata, sem passar do limite de CAM que você escolher.</p>
+        <div class="cta">
+          <a class="btn primary" href="/otimizador">Otimizar uma build</a>
+          <a class="btn" href="/arvore">Explorar a árvore de evoluções</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="how" aria-labelledby="how-title">
+    <h2 id="how-title">Como funciona</h2>
+    <ol class="steps-home">
+      <li>
+        <div class="step-text">
+          <h3>Diga o que você quer</h3>
+          <p>O Digimon alvo, o ABI mínimo e as skills herdáveis. Se não souber quais skills, a página de skills sugere as melhores pelo papel dele: atacante físico, mágico ou suporte.</p>
+        </div>
+        <figure class="shot"><img src="/static/img/otimizador.gif" width="1200" height="750" loading="lazy" alt="Escolhendo Lilithmon com quatro skills herdáveis e clicando em Otimizar"></figure>
+      </li>
+      <li>
+        <div class="step-text">
+          <h3>Siga o caminho</h3>
+          <p>O resultado mostra o grafo das trocas, o nível em que cada Digimon deve chegar, o CAM exigido e o passo a passo, incluindo quando repetir um ciclo para subir o ABI. Dá para salvar a build e voltar nela depois.</p>
+        </div>
+        <figure class="shot"><img src="/static/img/caminho.webp" width="1200" height="750" loading="lazy" alt="Resultado do otimizador com grafo de digievoluções e passo a passo"></figure>
+      </li>
+      <li>
+        <div class="step-text">
+          <h3>Upe onde rende mais</h3>
+          <p>No fim do jogo, o que pesa é o número de batalhas. Escolha o capítulo e o seu setup de PlatinumNumemon e Tactician USBs, e o otimizador passa a contar batalhas em vez de EXP.</p>
+        </div>
+        <figure class="shot"><img src="/static/img/onde-upar.webp" width="1200" height="750" loading="lazy" alt="Lista de lugares para upar com a média de EXP por inimigo"></figure>
+      </li>
+    </ol>
+  </section>
+
+  <section class="more" aria-labelledby="more-title">
+    <h2 id="more-title">Para planejar antes</h2>
+    <div class="more-grid">
+      <a class="tool" href="/arvore">
+        <img src="/static/img/arvore.gif" width="1200" height="750" loading="lazy" alt="Navegando pela árvore de evoluções a partir de Lilithmon">
+        <span class="tool-text"><b>Árvore de evoluções</b><span>De onde cada Digimon vem, para onde vai e o que exige: nível, ABI, CAM e stats.</span></span>
+      </a>
+      <a class="tool" href="/skills">
+        <img src="/static/img/skills.gif" width="1200" height="750" loading="lazy" alt="Recomendação de skills para Lilithmon e envio para o otimizador">
+        <span class="tool-text"><b>Skills recomendadas</b><span>As skills herdáveis que valem a pena para cada Digimon, com quem ensina cada uma.</span></span>
+      </a>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <span>Cyber Sleuth Complete Edition · dados extraídos do jogo</span>
+  <a href="https://github.com/lucianoarendt/digimon-build-optimizer" target="_blank" rel="noopener">GitHub</a>
+</footer>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Sistermon Blanc chibi</title>
+  <g stroke="#2a1f2e" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
+    <!-- orelhas compridas de coelho caindo dos lados -->
+    <path d="M13 24 C6 34 4 49 6 62 H19.5 C18.5 50 18.5 38 21 29 Z" fill="#f7cdd9"/>
+    <path d="M51 24 C58 34 60 49 58 62 H44.5 C45.5 50 45.5 38 43 29 Z" fill="#f7cdd9"/>
+    <!-- cabelo prateado atrás do rosto, com mechas laterais -->
+    <path d="M15.5 40 C15.5 30 23 26 32 26 S48.5 30 48.5 40 V59 H43 C44.4 54 44.4 50 43 46 H21 C19.6 50 19.6 54 21 59 H15.5 Z" fill="#dfe3ec"/>
+    <!-- rosto -->
+    <ellipse cx="32" cy="45" rx="13" ry="13" fill="#fdebe2"/>
+  </g>
+  <path d="M10.4 40 C9 48 8.6 55 9.2 61" fill="none" stroke="#eaa3b9" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M53.6 40 C55 48 55.4 55 54.8 61" fill="none" stroke="#eaa3b9" stroke-width="2.6" stroke-linecap="round"/>
+  <!-- franja reta -->
+  <path d="M18.5 31 H45.5 C46.6 36 46.6 42 45.6 48 C44.8 44.6 44.6 42 44.4 40 Q41.6 42.6 38.8 40 Q35.4 42.6 32 40 Q28.6 42.6 25.2 40 Q22.4 42.6 19.6 40 C19.4 42 19.2 44.6 18.4 48 C17.4 42 17.4 36 18.5 31 Z" fill="#dfe3ec" stroke="#2a1f2e" stroke-width="1.2" stroke-linejoin="round"/>
+  <!-- capuz de coelho -->
+  <path d="M10.5 33 C10.5 18 20 9 32 9 S53.5 18 53.5 33 Z" fill="#f7cdd9" stroke="#2a1f2e" stroke-width="1.5" stroke-linejoin="round"/>
+  <!-- faixa dourada na aba -->
+  <path d="M10.6 31 H53.4 V34.6 H10.6 Z" fill="#ecc85c" stroke="#2a1f2e" stroke-width="1.2" stroke-linejoin="round"/>
+  <!-- carinha do coelho no capuz -->
+  <circle cx="24.5" cy="20.5" r="2.3" fill="#2a1f2e"/>
+  <circle cx="39.5" cy="20.5" r="2.3" fill="#2a1f2e"/>
+  <circle cx="23.8" cy="19.8" r=".7" fill="#fff"/>
+  <circle cx="38.8" cy="19.8" r=".7" fill="#fff"/>
+  <path d="M28.6 24.6 q1.7 1.8 3.4 0 q1.7 1.8 3.4 0" fill="none" stroke="#2a1f2e" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <ellipse cx="19.6" cy="25.2" rx="2.4" ry="1.3" fill="#ee8fac" opacity=".8"/>
+  <ellipse cx="44.4" cy="25.2" rx="2.4" ry="1.3" fill="#ee8fac" opacity=".8"/>
+  <!-- olhos cinza-azulados com brilho em cruz -->
+  <ellipse cx="26.4" cy="46.4" rx="3.4" ry="4.3" fill="#2f3a5c"/>
+  <ellipse cx="37.6" cy="46.4" rx="3.4" ry="4.3" fill="#2f3a5c"/>
+  <ellipse cx="26.4" cy="47.4" rx="2.4" ry="3" fill="#a9bad8"/>
+  <circle cx="27.4" cy="49" r=".7" fill="#fff"/>
+  <ellipse cx="37.6" cy="47.4" rx="2.4" ry="3" fill="#a9bad8"/>
+  <circle cx="38.6" cy="49" r=".7" fill="#fff"/>
+  <path d="M25.4 44.2 V46.6 M24.2 45.4 H26.6 M36.6 44.2 V46.6 M35.4 45.4 H37.8" stroke="#fff" stroke-width="1" stroke-linecap="round"/>
+  <!-- bochechas e sorriso -->
+  <ellipse cx="22.2" cy="52.4" rx="2.3" ry="1.3" fill="#ffa8b8" opacity=".7"/>
+  <ellipse cx="41.8" cy="52.4" rx="2.3" ry="1.3" fill="#ffa8b8" opacity=".7"/>
+  <path d="M30.2 53.4 q1.8 1.5 3.6 0" fill="none" stroke="#7a3340" stroke-width="1.1" stroke-linecap="round"/>
+</svg>
