@@ -7,7 +7,10 @@ const STAGE_NAMES = { baby: "Baby", in_training: "In-Training", rookie: "Rookie"
   ultimate: "Ultimate", mega: "Mega", ultra: "Ultra" };
 const STAT = { hp: "HP", sp: "SP", atk: "ATK", def: "DEF", int: "INT", spd: "SPD" };
 const skills = [];
-let speciesNames = new Set(), skillNames = new Set();
+let speciesNames = new Set(), skillNames = new Set(), speciesId = new Map();
+const iconUrl = (id) => `/static/img/digimon/${encodeURIComponent(id)}.webp`;
+const icon = (id, cls = "dicon") => (id ? `<img class="${cls}" src="${iconUrl(id)}" alt="" loading="lazy" decoding="async">` : "");
+const named = (name, id) => `<span class="dname">${icon(id ?? speciesId.get(name))}${esc(name)}</span>`;
 
 async function loadLists() {
   const [sp, sk] = await Promise.all([
@@ -15,8 +18,9 @@ async function loadLists() {
     fetch(`/api/${GAME}/skills`).then((r) => r.json()),
   ]);
   speciesNames = new Set(sp.map((s) => s.name));
+  for (const s of sp) if (!speciesId.has(s.name)) speciesId.set(s.name, s.id);
   skillNames = new Set(sk);
-  $("species-list").innerHTML = sp.map((s) => `<option value="${esc(s.name)}" label="${esc(s.name)} · ${STAGE_NAMES[s.stage] || s.stage}"></option>`).join("");
+  $("species-list").innerHTML = sp.map((s) => `<option value="${esc(s.name)}" data-id="${esc(s.id)}" data-meta="${esc(STAGE_NAMES[s.stage] || s.stage)}"></option>`).join("");
   $("skill-list").innerHTML = sk.map((s) => `<option value="${esc(s)}">`).join("");
 }
 
@@ -181,12 +185,12 @@ function render(d) {
 }
 
 function stepText(s) {
-  const x = esc(s.species);
+  const x = named(s.species, s.species_id);
   let h = s.level === 1 ? t("step_lv1", { x }) : t("step_level", { x, lv: s.level, exp: fmt(s.exp) });
   if (s.action === "finish" && s.exp === 0 && s.level > 1) h = t("step_free", { x, lv: s.level });
   if (s.learned.length) h += `, <span class="learn">${t("step_learns", { x: s.learned.map(esc).join(", ") })}</span>`;
   if (s.action === "finish") return h + t("step_done");
-  h += t(s.action === "evolve" ? "step_evolve" : "step_devolve", { x: esc(s.to) });
+  h += t(s.action === "evolve" ? "step_evolve" : "step_devolve", { x: named(s.to, s.to_id) });
   if (s.cam_required > 0) h += ` <span class="cam-badge">CAM ${s.cam_required}</span>`;
   return h;
 }
@@ -218,7 +222,7 @@ function el(tag, attrs = {}, text) {
 function drawGraph(g) {
   const svg = $("graph");
   svg.innerHTML = "";
-  const NW = 150, NH = 40, COLW = 240, ROWH = 74, PADX = 24, PADY = 44;
+  const NW = 176, NH = 46, COLW = 260, ROWH = 80, PADX = 24, PADY = 44, IC = 34;
   const cols = [...new Set(g.nodes.map((n) => n.stage_index))].sort((a, b) => a - b);
   const colOf = Object.fromEntries(cols.map((c, i) => [c, i]));
   const rowsUsed = {};
@@ -304,10 +308,25 @@ function drawGraph(g) {
     const p = pos[n.id];
     const gEl = el("g", { class: `node${n.start ? " start" : ""}${n.target ? " target" : ""}` });
     gEl.appendChild(el("rect", { x: p.x, y: p.y, width: NW, height: NH, rx: 8, fill: `var(--stage${n.stage_index})` }));
-    gEl.appendChild(el("text", { x: p.x + NW / 2, y: p.y + (n.learned ? 17 : 25), "text-anchor": "middle", "font-weight": 600 }, n.name));
-    if (n.learned) {
-      gEl.appendChild(el("text", { x: p.x + NW / 2, y: p.y + 32, "text-anchor": "middle", class: "skill" }, "+ " + [...new Set(n.learned)].join(", ")));
+    // ícone à esquerda, recortado com cantos arredondados
+    const pad = (NH - IC) / 2, clip = `clip-${n.id}`;
+    const cp = el("clipPath", { id: clip });
+    cp.appendChild(el("rect", { x: p.x + pad, y: p.y + pad, width: IC, height: IC, rx: 6 }));
+    defs.appendChild(cp);
+    {
+      const im = el("image", { href: iconUrl(n.id), x: p.x + pad, y: p.y + pad, width: IC, height: IC, "clip-path": `url(#${clip})`, class: "nicon" });
+      im.addEventListener("error", () => im.remove());
+      gEl.appendChild(im);
     }
+    const tx = p.x + pad + IC + 8, tw = NW - (pad + IC + 8) - 6;
+    const name = el("text", { x: tx, y: p.y + (n.learned ? 20 : 28), "font-weight": 600 }, n.name);
+    gEl.appendChild(name);
+    if (n.learned) {
+      const sk = el("text", { x: tx, y: p.y + 35, class: "skill" }, "+ " + [...new Set(n.learned)].join(", "));
+      gEl.appendChild(sk);
+      fit(sk, tw);
+    }
+    fit(name, tw);
     if (n.final_abi != null) {
       svg.appendChild(el("text", { x: p.x + NW / 2, y: p.y + NH + 14, "text-anchor": "middle", class: "lvl" }, t("node_final_abi", { x: n.final_abi })));
     }
@@ -315,6 +334,16 @@ function drawGraph(g) {
     svg.appendChild(gEl);
   }
   labels.forEach((t) => svg.appendChild(t));
+}
+
+// encurta o texto com "…" até caber na largura (o nó tem tamanho fixo)
+function fit(textEl, w) {
+  requestAnimationFrame(() => {
+    let s = textEl.textContent;
+    try {
+      while (s.length > 3 && textEl.getComputedTextLength() > w) { s = s.slice(0, -1); textEl.textContent = s.trimEnd() + "…"; }
+    } catch { /* fora da tela */ }
+  });
 }
 
 function describeEdge(e, g) {
@@ -338,12 +367,21 @@ function defaultName(f, d) {
   return `${f.target} · ABI ${d.final_abi} · ${sk} · ${how}`;
 }
 
+// id do alvo: o último passo do resultado salvo; builds antigas, pelo nome
+function buildTargetId(x) {
+  const st = x.result?.steps, last = st?.[st.length - 1];
+  return last?.species_id || speciesId.get(x.form?.target);
+}
+
 function renderBuilds() {
   const b = loadBuilds();
   $("saved").hidden = b.length === 0;
   $("builds").innerHTML = b.map((x, i) => `<li>
-      <button type="button" class="link" data-open="${i}" title="${esc(t("open_saved"))}">${esc(x.name)}</button>
-      <span class="muted">${new Date(x.saved_at).toLocaleString(I18N.locale, { dateStyle: "short", timeStyle: "short" })}</span>
+      ${icon(buildTargetId(x), "dicon dicon-lg") || '<span class="dicon dicon-lg"></span>'}
+      <span class="build-txt">
+        <button type="button" class="link" data-open="${i}" title="${esc(t("open_saved"))}">${esc(x.name)}</button>
+        <span class="muted">${new Date(x.saved_at).toLocaleString(I18N.locale, { dateStyle: "short", timeStyle: "short" })}</span>
+      </span>
       <button type="button" class="del" data-del="${i}" aria-label="${esc(t("delete", { x: x.name }))}">×</button>
     </li>`).join("");
 }
@@ -454,4 +492,4 @@ if (epb > 0) {
 }
 if (params.toString()) history.replaceState(null, "", location.pathname);
 saveDraft();
-loadLists().then(() => updateLinks());
+loadLists().then(() => { updateLinks(); renderBuilds(); });

@@ -184,11 +184,17 @@ def species(game: str):
 
 @lru_cache(maxsize=8)
 def _evolutions(game: str) -> dict:
-    d = load_rules(game).data
+    rules = load_rules(game)
+    d = rules.data
     out = {}
     for s in d.species.values():
         if not (s.evolves_to or s.evolves_from):
             continue
+        # stats só upando (sem personalidade nem equipamento), no nível 1 e no 99
+        try:
+            stats = {"base": rules.stats_at(s, 1), "lv99": rules.stats_at(s, 99)}
+        except (KeyError, IndexError, NotImplementedError):
+            stats = None
         out[s.id] = {
             "name": s.name, "stage": s.stage, "max_level": s.max_level, "memory": s.memory,
             "attribute": s.attribute, "type": s.type,
@@ -196,6 +202,7 @@ def _evolutions(game: str) -> dict:
             "to": [x for x in s.evolves_to if x in d.species],
             "from": [x for x in s.evolves_from if x in d.species],
             "skills": sorted(([d.skills.get(k, k), lv] for k, lv in s.skills.items()), key=lambda t: t[1]),
+            "stats": stats,
         }
     return {"stages": d.stages, "species": out}
 

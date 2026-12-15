@@ -160,7 +160,9 @@ GameFAQs de Draken70 (Cyber Sleuth), Jadebell e vreaper (Hacker's Memory).
 Tabelas extraídas dos arquivos do jogo pela comunidade:
 
 - [tshadowknight/DigiPathFinder_standalone](https://github.com/tshadowknight/DigiPathFinder_standalone):
-  evoluções, requisitos, skills herdáveis por nível e nomes.
+  evoluções, requisitos, skills herdáveis por nível e nomes. Também os ícones dos Digimon
+  (`static/img/digimon/<id>.webp`, de `game_data/unpacked/images/converted/ui_chara_icon_1<id>.png`,
+  desvirados e convertidos para WebP). As imagens são da Bandai Namco, usadas como em qualquer fan-site.
 - [caiocerqueira023-svg/vbhelper](https://github.com/caiocerqueira023-svg/vbhelper) (MIT):
   curva de EXP de cada espécie e tabelas de EXP (`experience_table.mbe`).
 - Conferência cruzada com a planilha de [Apoppiti93/DSCSCE_Companion](https://github.com/Apoppiti93/DSCSCE_Companion):
