@@ -494,4 +494,3 @@ svg .nicon { pointer-events: none; }
 .combo-skill .combo-pic { width: 22px; height: 22px; margin-top: -11px; left: 9px; border-radius: 0; background: none; object-fit: contain; }
 .combo-skill .combo-list li[role=option] { min-height: 38px; }
 .combo-skill .combo-list img { width: 22px; height: 22px; margin: 0 2px; border-radius: 0; background: none; object-fit: contain; }
-svg image.sicon { filter: none; }
