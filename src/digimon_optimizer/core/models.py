@@ -41,6 +41,8 @@ class GameData:
     skills: dict[str, str]  # id -> nome
     species: dict[str, Species]
     growth: dict[str, list[int]] = field(default_factory=dict)
+    # skill id -> tipo do ícone (neutral, fire, water, ..., heal, buff, debuff)
+    skill_kinds: dict[str, str] = field(default_factory=dict)
 
     def stage_index(self, stage: str) -> int:
         return self.stages.index(stage)

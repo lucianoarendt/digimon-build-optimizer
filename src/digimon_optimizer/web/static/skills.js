@@ -88,7 +88,7 @@ function renderPresets() {
   $("preset-lists").innerHTML = `
     <div class="preset">
       <ol class="plist">${p.skills.map((s, i, a) => `<li>
-        <span>${esc(s)}</span>
+        <span class="sname">${skillIcon(s)}${esc(s)}</span>
         <span class="pbtns">
           <button type="button" data-act="up" data-i="${i}" ${i ? "" : "disabled"} aria-label="${esc(t("move_up", { x: s }))}">↑</button>
           <button type="button" data-act="down" data-i="${i}" ${i < a.length - 1 ? "" : "disabled"} aria-label="${esc(t("move_down", { x: s }))}">↓</button>
@@ -188,7 +188,7 @@ function render(d) {
       : x.sources.length
         ? `${t("inherit_from", { x: x.sources.map((s) => `<a href="${R.tree}#${encodeURIComponent(s.name)}">${esc(s.name)}</a> <span class="muted">(${STAGE[s.stage] || s.stage}, ${t("lv")} ${s.level})</span>`).join(", ") })}${x.source_count > x.sources.length ? ` <span class="muted">+${x.source_count - x.sources.length}</span>` : ""}`
         : `<span class="warn">${t("nobody_teaches")}</span>`;
-    return `<li><b>${esc(x.skill)}</b><br><small>${how}</small></li>`;
+    return `<li><b class="sname">${skillIcon(x.skill)}${esc(x.skill)}</b><br><small>${how}</small></li>`;
   };
   const eq = d.skills.filter((x) => x.equip), extra = d.skills.filter((x) => !x.equip);
   el.innerHTML = `
@@ -215,7 +215,7 @@ function render(d) {
   ]);
   skillNames = new Set(sk);
   $("species-list").innerHTML = sp.map((s) => `<option value="${esc(s.name)}" data-id="${esc(s.id)}" data-meta="${esc(STAGE[s.stage] || s.stage)}"></option>`).join("");
-  $("skill-list").innerHTML = sk.map((s) => `<option value="${esc(s)}">`).join("");
+  $("skill-list").innerHTML = sk.map((s) => `<option value="${esc(s)}" data-icon="${skillIconUrl(s)}">`).join("");
   defaults = def;
   state = localizeNames(loadState());
   editing = state.presets[0].id;

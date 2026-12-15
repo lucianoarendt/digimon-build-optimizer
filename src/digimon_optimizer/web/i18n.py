@@ -27,7 +27,7 @@ LANGS = ("pt", "en")
 HTML_LANG = {"pt": "pt-BR", "en": "en"}
 LOCALE = {"pt": "pt-BR", "en": "en-US"}
 OG_LOCALE = {"pt": "pt_BR", "en": "en_US"}
-CSS_VERSION = 24
+CSS_VERSION = 25
 
 DEFAULT_LANG = "en"  # inglês na raiz; português em /pt/...
 # página -> endereço em cada idioma
@@ -40,6 +40,9 @@ ROUTES = {
 }
 # endereços antigos (do site só em português) -> página em português
 LEGACY_PT = {"/otimizador": "optimizer", "/onde-upar": "grind", "/arvore": "tree"}
+# páginas que mostram skills: recebem o tipo de cada skill (ícone de elemento, cura, buff, debuff)
+SKILL_PAGES = ("optimizer", "skills", "tree")
+SKILL_GAME = "cyber_sleuth_ce"
 # página -> (modelo, chave do título)
 PAGES = {
     "home": ("home.html", "title.home"),
@@ -81,8 +84,8 @@ S: dict[str, tuple[str, str]] = {
     "foot.data": ("Dados", "Data"),
     "foot.data_game": ("Digimon, skills e requisitos extraídos do Cyber Sleuth Complete Edition.",
                        "Digimon, skills and requirements extracted from Cyber Sleuth Complete Edition."),
-    "foot.data_icons": ("Ícones dos Digimon: do jogo, via DigiPathFinder (tshadowknight).",
-                        "Digimon icons: from the game, via DigiPathFinder (tshadowknight)."),
+    "foot.data_icons": ("Ícones dos Digimon e das skills: do jogo, via DigiPathFinder (tshadowknight).",
+                        "Digimon and skill icons: from the game, via DigiPathFinder (tshadowknight)."),
     "foot.data_grind": ("Lugares para upar: guias do GameFAQs e da Twinfinite.",
                         "Grinding spots: guides from GameFAQs and Twinfinite."),
     "foot.code": ("Código no GitHub", "Source code on GitHub"),
@@ -429,6 +432,19 @@ S: dict[str, tuple[str, str]] = {
     "js.needs_abi": (" (precisa de ABI)", " (needs ABI)"),
     "js.tree_loading": ("Carregando a árvore…", "Loading the tree…"),
     "js.tree_load_err": ("Erro ao carregar: {x}", "Error loading: {x}"),
+    # tipo da skill (ícone ao lado do nome; aparece ao passar o mouse)
+    "js.kind_neutral": ("Neutro", "Neutral"),
+    "js.kind_fire": ("Fogo", "Fire"),
+    "js.kind_water": ("Água", "Water"),
+    "js.kind_plant": ("Planta", "Plant"),
+    "js.kind_electric": ("Elétrico", "Electric"),
+    "js.kind_earth": ("Terra", "Earth"),
+    "js.kind_wind": ("Vento", "Wind"),
+    "js.kind_light": ("Luz", "Light"),
+    "js.kind_dark": ("Trevas", "Dark"),
+    "js.kind_heal": ("Cura", "Heal"),
+    "js.kind_buff": ("Buff (fortalece aliados)", "Buff (helps allies)"),
+    "js.kind_debuff": ("Debuff (enfraquece inimigos)", "Debuff (weakens foes)"),
     "js.tree_pick": ("Escolha um Digimon acima, ou comece por um destes:", "Pick a Digimon above, or start with one of these:"),
 }
 
@@ -522,6 +538,25 @@ def _head(page: str, lang: str) -> str:
 <script>
 window.I18N = {i18n_json};
 window.t = (k, p = {{}}) => (I18N.s[k] ?? k).replace(/\\{{(\\w+)\\}}/g, (m, x) => (x in p ? p[x] : m));
+</script>{_skill_kinds() if page in SKILL_PAGES else ""}"""
+
+
+def _skill_kinds() -> str:
+    """Tipo de cada skill (nome -> neutral, fire, ..., heal, buff, debuff) e skillIcon(nome), que devolve o
+    <img> do ícone. Ícones em static/img/skill/<tipo>.webp."""
+    from digimon_optimizer.games import load_game
+
+    d = load_game(SKILL_GAME)
+    kinds = json.dumps({d.skills[k]: v for k, v in d.skill_kinds.items() if k in d.skills}, ensure_ascii=False)
+    kinds = kinds.replace("</", "<\\/")
+    return f"""
+<script>
+window.SKILL_KINDS = {kinds};
+window.skillIconUrl = (n) => (SKILL_KINDS[n] ? `/static/img/skill/${{SKILL_KINDS[n]}}.webp` : "");
+window.skillIcon = (n, cls = "sicon") => {{
+  const k = SKILL_KINDS[n];
+  return k ? `<img class="${{cls}}" src="/static/img/skill/${{k}}.webp" alt="" title="${{t("kind_" + k)}}" width="18" height="18" decoding="async">` : "";
+}};
 </script>"""
 
 

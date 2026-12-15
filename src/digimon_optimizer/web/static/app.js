@@ -21,7 +21,7 @@ async function loadLists() {
   for (const s of sp) if (!speciesId.has(s.name)) speciesId.set(s.name, s.id);
   skillNames = new Set(sk);
   $("species-list").innerHTML = sp.map((s) => `<option value="${esc(s.name)}" data-id="${esc(s.id)}" data-meta="${esc(STAGE_NAMES[s.stage] || s.stage)}"></option>`).join("");
-  $("skill-list").innerHTML = sk.map((s) => `<option value="${esc(s)}">`).join("");
+  $("skill-list").innerHTML = sk.map((s) => `<option value="${esc(s)}" data-icon="${skillIconUrl(s)}">`).join("");
 }
 
 function esc(s) {
@@ -30,7 +30,7 @@ function esc(s) {
 
 function renderChips() {
   $("skill-chips").innerHTML = skills.map((s, i) =>
-    `<span class="chip">${esc(s)}<button type="button" aria-label="${esc(t("remove", { x: s }))}" data-i="${i}">×</button></span>`).join("");
+    `<span class="chip">${skillIcon(s)}${esc(s)}<button type="button" aria-label="${esc(t("remove", { x: s }))}" data-i="${i}">×</button></span>`).join("");
 }
 
 function addSkill() {
@@ -188,7 +188,7 @@ function stepText(s) {
   const x = named(s.species, s.species_id);
   let h = s.level === 1 ? t("step_lv1", { x }) : t("step_level", { x, lv: s.level, exp: fmt(s.exp) });
   if (s.action === "finish" && s.exp === 0 && s.level > 1) h = t("step_free", { x, lv: s.level });
-  if (s.learned.length) h += `, <span class="learn">${t("step_learns", { x: s.learned.map(esc).join(", ") })}</span>`;
+  if (s.learned.length) h += `, <span class="learn">${t("step_learns", { x: s.learned.map((n) => `<span class="sname">${skillIcon(n)}${esc(n)}</span>`).join(", ") })}</span>`;
   if (s.action === "finish") return h + t("step_done");
   h += t(s.action === "evolve" ? "step_evolve" : "step_devolve", { x: named(s.to, s.to_id) });
   if (s.cam_required > 0) h += ` <span class="cam-badge">CAM ${s.cam_required}</span>`;
@@ -322,9 +322,18 @@ function drawGraph(g) {
     const name = el("text", { x: tx, y: p.y + (n.learned ? 20 : 28), "font-weight": 600 }, n.name);
     gEl.appendChild(name);
     if (n.learned) {
-      const sk = el("text", { x: tx, y: p.y + 35, class: "skill" }, "+ " + [...new Set(n.learned)].join(", "));
+      // ícone do tipo de cada skill aprendida, antes dos nomes
+      const learned = [...new Set(n.learned)], SI = 12;
+      let ix = tx;
+      for (const s of learned) {
+        const u = skillIconUrl(s);
+        if (!u) continue;
+        gEl.appendChild(el("image", { href: u, x: ix, y: p.y + 26, width: SI, height: SI, class: "sicon" }));
+        ix += SI + 1;
+      }
+      const sk = el("text", { x: ix + (ix > tx ? 2 : 0), y: p.y + 35, class: "skill" }, (ix > tx ? "" : "+ ") + learned.join(", "));
       gEl.appendChild(sk);
-      fit(sk, tw);
+      fit(sk, tw - (ix - tx));
     }
     fit(name, tw);
     if (n.final_abi != null) {

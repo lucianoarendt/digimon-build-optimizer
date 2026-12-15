@@ -163,3 +163,11 @@ def test_grinding_texts_all_translated():
     for g in GAMES.values():
         assert all(a["note"] in en.NOTES for a in g["areas"] if a["note"])
         assert all(tip[2] in en.TIPS for tip in g["tips"])
+
+
+def test_skill_pages_get_skill_kinds():
+    for path in ("/optimizer", "/pt/skills", "/evolution-tree"):
+        html = client.get(path).text
+        assert '"Spirit Drain": "neutral"' in html and "skillIcon" in html, path
+    assert "SKILL_KINDS" not in client.get("/").text
+    assert client.get("/static/img/skill/fire.webp").status_code == 200

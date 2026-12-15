@@ -173,7 +173,7 @@ function renderDetail(id) {
       <div><h3>${t("from_h", { n: sp.from.length })}</h3>${linkList(sp.from, false)}</div>
       <div><h3>${t("to_h", { n: sp.to.length })}</h3>${linkList(sp.to, true)}</div>
       <div><h3>${t("skills_h", { n: sp.skills.length })}</h3>${sp.skills.length
-        ? `<ul class="tlist">${sp.skills.map(([n, lv]) => `<li>${esc(n)} <span class="muted">${t("lv")} ${lv}${lv > sp.max_level ? t("needs_abi") : ""}</span></li>`).join("")}</ul>`
+        ? `<ul class="tlist">${sp.skills.map(([n, lv]) => `<li><span class="sname">${skillIcon(n)}${esc(n)}</span> <span class="muted">${t("lv")} ${lv}${lv > sp.max_level ? t("needs_abi") : ""}</span></li>`).join("")}</ul>`
         : `<p class="muted">${t("none_f")}</p>`}</div>
     </div>`;
   $("tree-detail").hidden = false;
