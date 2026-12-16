@@ -3,3 +3,9 @@ __pycache__/
 .venv/
 *.egg-info/
 .pytest_cache/
+
+# gerados localmente (pip install . cria build/)
+build/
+dist/
+.mypy_cache/
+.ruff_cache/
