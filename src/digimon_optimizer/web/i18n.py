@@ -436,6 +436,7 @@ S: dict[str, tuple[str, str]] = {
     "js.no_reqs": ("Sem requisitos.", "No requirements."),
     "js.needs_special": ("Precisa de item, quest ou DNA, além dos números.",
                          "Also needs an item, a quest or DNA, besides the numbers."),
+    "js.sp_title": ("★ Evolução especial", "★ Special Digivolution"),
     "js.sp_hm": ("Só depois de completar o Hacker's Memory.", "Only after finishing Hacker's Memory."),
     "js.sp_hm_line": ("Só existe depois do Hacker's Memory: a linha dele começa num Digimon de lá.",
                       "Only exists after Hacker's Memory: its line starts with a Digimon from there."),
