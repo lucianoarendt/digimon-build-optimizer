@@ -14,6 +14,7 @@ class GameRules(Protocol):
     level_cap: int
     max_learned_skills: int  # inclui signatures
     max_equipped_skills: int  # inclui signatures
+    max_extra: int  # teto do bônus de nível máximo acumulado
 
     def abi_gain(self, cur: Species, tgt: Species, level: int, evolving: bool) -> int:
         """ABI ganho ao trocar de cur para tgt no nível `level`."""

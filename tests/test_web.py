@@ -1,5 +1,9 @@
+import re
+from pathlib import Path
+
 from fastapi.testclient import TestClient
 
+from digimon_optimizer.web import i18n
 from digimon_optimizer.web.app import app
 
 client = TestClient(app)
@@ -90,16 +94,12 @@ def test_pages_answer_head_for_link_previews():
 
 
 # ---------- versão em inglês ----------
-import re
-from pathlib import Path
-
-from digimon_optimizer.web import i18n
 
 WEB = Path(i18n.__file__).parent
 
 
 def test_english_pages_and_language_switch():
-    for page, routes in i18n.ROUTES.items():
+    for _page, routes in i18n.ROUTES.items():
         for lang, path in routes.items():
             r = client.get(path)
             assert r.status_code == 200, path

@@ -73,7 +73,10 @@ def game_cache(rules, name: str) -> dict:
     return vars(rules.data).setdefault(f"_cache_{name}", {})
 
 
-class _Search:
+class Search:
+    """Uma busca para um limite de CAM. `run()` é o A* em Python; `fast.run_rust()` usa os mesmos
+    pré-cálculos (`prepare()`, `training_deficit()`) para montar o problema do motor Rust."""
+
     def __init__(self, rules: GameRules, q: Query, cam_limit: int):
         self.r = rules
         self.d = rules.data
@@ -83,14 +86,14 @@ class _Search:
         self.skill_bit = {s: 1 << i for i, s in enumerate(q.skills)}
         self.full = (1 << len(q.skills)) - 1
         # menor EXP possível para aprender cada skill (para a heurística)
-        self.skill_floor = {}
+        self.skill_floor: dict[str, int | None] = {}
         for s in q.skills:
             costs = [self.d.exp_to_level(sp, lv) for sp in self.d.species.values()
                      if (lv := sp.skills.get(s)) and self._reachable_species(sp)]
             self.skill_floor[s] = min(costs) if costs else None
         self.dist = self._distances_to_target()
         self._build_cover()
-        self.relaxed = None  # calculado em run(), depois do _prepare
+        self.relaxed: dict[tuple[str, int], int] | None = None  # calculado em run(), depois do prepare()
         # ABI acima do maior valor que ainda pode ser exigido não muda nada: corta o estado aí
         self.abi_ceiling = max([q.target_abi] + [sp.requirements.get("abi", 0) for sp in self.d.species.values()])
 
@@ -185,7 +188,7 @@ class _Search:
         d, full = self.d, self.full
         step = self.q.step_cost
         INF = 1 << 60
-        subsets = {}
+        subsets: dict[int, list[int]] = {}
 
         def subs(m):  # todos os submasks de m
             r = subsets.get(m)
@@ -205,7 +208,7 @@ class _Search:
             lv = {1} | {sp.skills[k] for k in self.skill_bit if k in sp.skills}
             rel_levels[sid] = sorted(lv)
         dist: dict[tuple[str, int], int] = {}
-        heap = []
+        heap: list[tuple] = []
         tgt = self.target
         curve = self.exp[tgt.id]
         for m in range(full + 1):
@@ -300,8 +303,9 @@ class _Search:
     def h(self, sid: str, mask: int) -> int:
         best = 0
         for s, bit in self.skill_bit.items():
-            if not mask & bit and self.skill_floor[s] is not None:
-                best = max(best, self.skill_floor[s])
+            floor = self.skill_floor[s]
+            if not mask & bit and floor is not None:
+                best = max(best, floor)
         return max(best, self.dist.get(sid, 1 << 60))
 
     def learned_mask(self, sp: Species, level: int) -> int:
@@ -341,7 +345,7 @@ class _Search:
     def target_reachable(self) -> bool:
         """Teste barato antes da busca: dá para chegar no alvo pelo grafo de trocas, ignorando
         ABI e treino? Se nem assim, este limite de CAM é impossível e não vale montar a busca."""
-        self._prepare()
+        self.prepare()
         d = self.d
         starts = self.q.start or tuple(s.id for s in d.species.values() if s.stage == d.stages[0])
         seen = set(starts)
@@ -357,7 +361,7 @@ class _Search:
                     stack.append(t)
         return False
 
-    def _prepare(self):
+    def prepare(self):
         """Pré-calcula, por espécie, tudo que não depende do estado."""
         if getattr(self, "_prepared", False):
             return
@@ -398,13 +402,13 @@ class _Search:
 
     def run(self) -> Result | None:
         q, r, d = self.q, self.r, self.d
-        self._prepare()
+        self.prepare()
         starts = q.start or tuple(s.id for s in d.species.values() if s.stage == d.stages[0])
         counter = itertools.count()
-        heap = []
+        heap: list[tuple] = []
         pareto: dict[tuple[str, int], list[tuple[int, int, int]]] = {}
         parents = {}
-        h_cache = {}
+        h_cache: dict[tuple, int] = {}
         INF = 1 << 60
 
         target_id = self.target.id
@@ -476,10 +480,10 @@ class _Search:
             cap = r.max_level(sp, extra)
             exp = self.exp[sid]
             mask_at = self.mask_at[sid]
-            levels = {1, cap}
-            levels.update(range(5, cap + 1, 5))
-            levels.update(L for L in self.skill_levels[sid] if L <= cap)
-            levels = sorted(levels)
+            level_set = {1, cap}
+            level_set.update(range(5, cap + 1, 5))
+            level_set.update(L for L in self.skill_levels[sid] if L <= cap)
+            levels = sorted(level_set)
 
             if sid == target_id and abi >= q.target_abi:
                 for L in levels:
@@ -516,7 +520,8 @@ class _Search:
                     push(g + exp[L - 1] + step, t, na, ne, mask | mask_at[L], node, (sid, L, t, "devolve"))
         return None
 
-    def _training(self, sp: Species, tgt: Species, level: int) -> dict[str, int]:
+    def training_deficit(self, sp: Species, tgt: Species, level: int) -> dict[str, int]:
+        """Quanto falta em cada stat para sp digievoluir em tgt no nível `level` (só upando)."""
         st = self.r.stats_at(sp, level)
         return {s: tgt.requirements[s] - st[s] for s in STATS if tgt.requirements.get(s, 0) > st[s]}
 
@@ -554,7 +559,7 @@ class _Search:
             # o teto da busca só serve para podar estados; o ABI mostrado é o real (até o máximo do jogo)
             abi = min(r.abi_cap, abi + r.abi_gain(sp, tgt, L, evo))
             extra = min(r.max_extra, extra + r.extra_max_level_gain(sp, tgt, L, evo))
-            training = self._training(sp, tgt, L) if evo else {}
+            training = self.training_deficit(sp, tgt, L) if evo else {}
             steps.append(Step(sid, L, exp, learned, action, t, abi, r.max_level(tgt, extra),
                               tgt.cam_required if evo else 0, training))
         cam_used = max((s.cam_required for s in steps), default=0)
@@ -577,7 +582,7 @@ def optimize(rules: GameRules, q: Query, engine: str = "auto") -> Result | None:
                         f"skills contando {tgt.signature_skills} signature(s)")
     cams = sorted({sp.cam_required for sp in rules.data.species.values()} | {q.cam_max})
     for limit in [c for c in cams if c >= q.cam_max]:
-        search = _Search(rules, q, limit)
+        search = Search(rules, q, limit)
         if not search.target_reachable():
             continue
         if engine in ("auto", "rust"):

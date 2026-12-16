@@ -11,7 +11,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from digimon_optimizer.core.search import Result, _Search, game_cache
+from digimon_optimizer.core.search import Result, Search, game_cache
 
 ROOT = Path(__file__).resolve().parents[3]
 # Modo batalhas: minimiza batalhas, depois trocas de espécie, depois EXP (ordem lexicográfica).
@@ -29,8 +29,13 @@ def find_binary() -> str | None:
     return shutil.which("dbo-search")
 
 
-def build_problem(search: _Search) -> tuple[dict, list[str]]:
-    search._prepare()
+def build_problem(search: Search) -> tuple[dict, list[str]]:
+    """Monta o JSON que vai pelo stdin para o dbo-search (struct Problem em search-rs/src/main.rs).
+
+    Espécies viram índices; devolve também a lista de ids para traduzir a resposta. Contrato campo a
+    campo em docs/busca.md: campo novo aqui precisa existir no Rust (ou ter #[serde(default)] lá).
+    """
+    search.prepare()
     r, d, q = search.r, search.d, search.q
     ids = list(d.species)
     index = {sid: i for i, sid in enumerate(ids)}
@@ -79,7 +84,7 @@ def battles(exp: int, per_battle: int) -> int:
     return -(-exp // per_battle) if exp > 0 else 0
 
 
-def _cached_edge(search: _Search, sp, tgt, index, evo, min_level, abi_req):
+def _cached_edge(search: Search, sp, tgt, index, evo, min_level, abi_req):
     """Aresta pronta para o Rust. Só depende do jogo, então fica guardada entre as buscas:
     montar tudo de novo a cada pedido custava mais que a própria busca."""
     r = search.r
@@ -91,7 +96,7 @@ def _cached_edge(search: _Search, sp, tgt, index, evo, min_level, abi_req):
         train = [0] * (cap + 1)
         if evo:
             for L in range(min_level, cap + 1):
-                deficit = search._training(sp, tgt, L)
+                deficit = search.training_deficit(sp, tgt, L)
                 train[L] = sum(r.training_cost(k, v) for k, v in deficit.items())
         e = cache[key] = _edge(r, sp, tgt, None, evo, min_level, abi_req, train)
     return {**e, "to": index[tgt.id]}
@@ -110,7 +115,7 @@ def _edge(r, sp, tgt, index, evo, min_level, abi_req, train):
     }
 
 
-def run_rust(search: _Search, binary: str) -> Result | None:
+def run_rust(search: Search, binary: str) -> Result | None:
     problem, ids = build_problem(search)
     out = subprocess.run([binary], input=json.dumps(problem), capture_output=True, text=True, check=True)
     res = json.loads(out.stdout)
