@@ -177,6 +177,11 @@ S: dict[str, tuple[str, str]] = {
         "Desligado: o alvo vai ao nível máximo de qualquer jeito, então as skills que ele aprende saem de graça.",
         "Off: the target goes to max level anyway, so the skills it learns come for free."),
     "opt.start_h": ("Começo", "Start"),
+    "opt.hackers_memory_hint": (
+        "Desmarcado, o caminho nunca passa pela linha Arcadiamon, pelos Espíritos Lendários (Agunimon, Lobomon "
+        "e evoluções, Susanomon) nem por Hudiemon: no Cyber Sleuth eles só aparecem depois do Hacker's Memory.",
+        "Unchecked, the path never goes through the Arcadiamon line, the Legendary Spirits (Agunimon, Lobomon and "
+        "their Digivolutions, Susanomon) or Hudiemon: in Cyber Sleuth they only show up after Hacker's Memory."),
     "opt.start": ("Digimon inicial", "Starting Digimon"),
     "opt.start_ph": ("vazio = Baby mais próximo", "empty = closest Baby"),
     "opt.start_abi": ("ABI atual", "Current ABI"),
@@ -277,6 +282,11 @@ S: dict[str, tuple[str, str]] = {
     "js.adv_sum": ("CAM, batalhas, Digimon inicial", "CAM, battles, starting Digimon"),
     "js.allow_special": ("Aceitar evoluções com item, quest ou DNA",
                          "Allow Digivolutions that need an item, quest or DNA"),
+    "js.hackers_memory": ("Já completei o Hacker's Memory", "I've finished Hacker's Memory"),
+    "js.hm_locked": ("{x} só fica disponível depois de completar o Hacker's Memory.",
+                     "{x} is only available after finishing Hacker's Memory."),
+    "js.hm_locked_btn": ("Já completei o Hacker's Memory: recalcular", "I've finished Hacker's Memory: recalculate"),
+    "js.adv_hm": ("Hacker's Memory completo", "Hacker's Memory finished"),
     "js.no_path": ("Nenhum caminho encontrado com essas regras.", "No path found with these rules."),
     "js.no_path_why": (
         "Isso costuma acontecer quando o alvo, ou alguém no caminho até ele, só digievolui com um item, uma quest "
@@ -426,6 +436,16 @@ S: dict[str, tuple[str, str]] = {
     "js.no_reqs": ("Sem requisitos.", "No requirements."),
     "js.needs_special": ("Precisa de item, quest ou DNA, além dos números.",
                          "Also needs an item, a quest or DNA, besides the numbers."),
+    "js.sp_title": ("★ Evolução especial", "★ Special Digivolution"),
+    "js.sp_hm": ("Só depois de completar o Hacker's Memory.", "Only after finishing Hacker's Memory."),
+    "js.sp_hm_line": ("Só existe depois do Hacker's Memory: a linha dele começa num Digimon de lá.",
+                      "Only exists after Hacker's Memory: its line starts with a Digimon from there."),
+    "js.sp_item": ("Precisa do item <b>{x}</b>, que vem do Hacker's Memory (cap. {n}).",
+                   "Needs the <b>{x}</b> item, which comes from Hacker's Memory (ch. {n})."),
+    "js.sp_dna": ("DNA: junte {a} e {b}, os dois com CAM 100%.", "DNA: merge {a} and {b}, both at 100% CAM."),
+    "js.sp_mode": ("Mode Change a partir de {x}, sem requisitos.", "Mode Change from {x}, no requirements."),
+    "js.sp_mode_partial": ("Vindo de {x} é Mode Change, sem requisitos. Dos outros, valem os números acima.",
+                           "From {x} it's a Mode Change, no requirements. From the others, the numbers above apply."),
     "js.from_h": ("Vem de ({n})", "Comes from ({n})"),
     "js.to_h": ("Vai para ({n})", "Goes to ({n})"),
     "js.skills_h": ("Skills herdáveis ({n})", "Inheritable skills ({n})"),

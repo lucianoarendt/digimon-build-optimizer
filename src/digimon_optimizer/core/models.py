@@ -5,7 +5,7 @@ só conhece estas classes e as regras do jogo (GameRules), nunca o formato de or
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 
 @dataclass(frozen=True)
@@ -43,6 +43,25 @@ class GameData:
     growth: dict[str, list[int]] = field(default_factory=dict)
     # skill id -> tipo do ícone (neutral, fire, water, ..., heal, buff, debuff)
     skill_kinds: dict[str, str] = field(default_factory=dict)
+    # Digimons que só ficam disponíveis depois de algo no jogo: nome da trava -> ids.
+    # Ex.: "hackers_memory" no Cyber Sleuth CE (linha Arcadiamon, Espíritos Lendários...).
+    locks: dict[str, tuple[str, ...]] = field(default_factory=dict)
+    # O que é o requisito especial de cada espécie (só para mostrar; a busca usa special_requirement).
+    # id -> lista de {"kind": "hm"} | {"kind": "item", "item", "hm_chapter"} | {"kind": "dna", "with": [ids]}
+    #       | {"kind": "mode", "from": id}
+    special: dict[str, list[dict]] = field(default_factory=dict)
+
+    def locked_ids(self, locks) -> set[str]:
+        return {sid for name in locks for sid in self.locks.get(name, ())}
+
+    def without(self, ids: set[str]) -> "GameData":
+        """Cópia sem essas espécies: some das buscas, inclusive como destino de devolução."""
+        species = {
+            sid: replace(s, evolves_to=tuple(x for x in s.evolves_to if x not in ids),
+                         evolves_from=tuple(x for x in s.evolves_from if x not in ids))
+            for sid, s in self.species.items() if sid not in ids
+        }
+        return replace(self, species=species, locks={})
 
     def stage_index(self, stage: str) -> int:
         return self.stages.index(stage)

@@ -17,14 +17,34 @@ const stageIdx = (s) => Math.max(0, tree.stages.indexOf(s));
 const byStageName = (a, b) => stageIdx(tree.species[a].stage) - stageIdx(tree.species[b].stage)
   || tree.species[a].name.localeCompare(tree.species[b].name);
 
-function reqText(sp, { html = true } = {}) {
+function reqText(sp, { html = true, special = true } = {}) {
   const r = sp.requirements || {};
   const parts = REQ_ORDER.filter((k) => r[k]).map((k) => {
     const txt = `${REQ_NAMES[k]} ${r[k]}`;
     return html && k === "cam" ? `<span class="cam-badge">${txt}</span>` : txt;
   });
-  if (sp.special) parts.push(html ? `<span class="badge">${t("req_special")}</span>` : t("req_special"));
+  if (sp.special && special) parts.push(html ? `<span class="badge">${t("req_special")}</span>` : t("req_special"));
   return parts.join(html ? " · " : ", ");
+}
+
+// o que o requisito especial pede, em frases: Hacker's Memory, item, DNA ou Mode Change
+function specialHtml(sp) {
+  const name = (id) => `<button type="button" class="link" data-id="${esc(id)}">${icon(id)}${esc(tree.species[id].name)}</button>`;
+  const hasNumbers = REQ_ORDER.some((k) => (sp.requirements || {})[k]);
+  const lines = (sp.special_detail || []).map((c) => {
+    if (c.kind === "hm") return t("sp_hm");
+    if (c.kind === "item") return t("sp_item", { x: esc(c.item), n: c.hm_chapter });
+    if (c.kind === "dna") return t("sp_dna", { a: name(c.with[0]), b: name(c.with[1]) });
+    if (c.kind === "mode") return t(hasNumbers ? "sp_mode_partial" : "sp_mode", { x: name(c.from) });
+    return "";
+  }).filter(Boolean);
+  const kinds = (sp.special_detail || []).map((c) => c.kind);
+  // vem de quem só existe depois do Hacker's Memory (KaiserGreymon, Susanomon...)
+  if (sp.hackers_memory && !kinds.includes("hm") && !kinds.includes("item")) lines.unshift(t("sp_hm_line"));
+  if (!lines.length && sp.special) lines.push(t("needs_special"));
+  if (!lines.length) return "";
+  return `<div class="tspecial"><div class="tspecial-h">${t("sp_title")}</div>`
+    + `<ul>${lines.map((l) => `<li>${l}</li>`).join("")}</ul></div>`;
 }
 
 // colunas: [..., de², de¹, centro, para¹, para², ...]; cada nó aparece só na coluna mais próxima do centro
@@ -149,7 +169,7 @@ function statsHtml(sp) {
 
 function renderDetail(id) {
   const sp = tree.species[id];
-  const req = reqText(sp);
+  const req = reqText(sp, { special: false });  // o especial vai explicado no quadro logo abaixo
   const facts = [
     [t("f_stage"), stageName(sp.stage)],
     [t("f_attr"), cap(sp.attribute) || "—"],
@@ -168,7 +188,8 @@ function renderDetail(id) {
     <dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
     ${statsHtml(sp)}
     <h3>${t("to_evolve", { x: esc(sp.name) })}</h3>
-    <p>${req || `<span class="muted">${t("no_reqs")}</span>`}${sp.special ? ` <span class="muted">${t("needs_special")}</span>` : ""}</p>
+    ${req || !specialHtml(sp) ? `<p>${req || `<span class="muted">${t("no_reqs")}</span>`}</p>` : ""}
+    ${specialHtml(sp)}
     <div class="detail-grid">
       <div><h3>${t("from_h", { n: sp.from.length })}</h3>${linkList(sp.from, false)}</div>
       <div><h3>${t("to_h", { n: sp.to.length })}</h3>${linkList(sp.to, true)}</div>

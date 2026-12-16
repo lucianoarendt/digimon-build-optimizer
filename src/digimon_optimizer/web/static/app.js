@@ -70,7 +70,17 @@ function alertStatus(html) {
 }
 
 // sem caminho: oferece liberar evoluções com item/quest/DNA e recalcula na hora
-function semCaminho(form) {
+function semCaminho(form, data = {}) {
+  if (data.locked === "hackers_memory") {
+    alertStatus(`<div class="sem-caminho"><p><b>${esc(t("hm_locked", { x: data.digimon }))}</b></p>`
+      + `<button type="button" class="primary" id="liberar-hm">${t("hm_locked_btn")}</button></div>`);
+    $("liberar-hm").onclick = () => {
+      $("hackers_memory").checked = true;
+      saveDraft();
+      $("form").requestSubmit();
+    };
+    return;
+  }
   if (form.allow_special) { alertStatus(t("no_path")); return; }
   alertStatus(`<div class="sem-caminho"><p><b>${t("no_path")}</b></p>`
     + `<p class="muted">${t("no_path_why")}</p>`
@@ -102,6 +112,7 @@ function readForm() {
     start: $("start").value.trim(),
     start_abi: +$("start_abi").value || 0,
     allow_special: $("allow_special").checked,
+    hackers_memory: $("hackers_memory").checked,
   };
 }
 
@@ -119,6 +130,8 @@ function writeForm(f) {
   $("start").value = f.start ?? "";
   $("start_abi").value = f.start_abi ?? 0;
   $("allow_special").checked = !!f.allow_special;
+  // progresso no jogo, não da build: só muda se quem chamou disse algo
+  if (f.hackers_memory !== undefined) $("hackers_memory").checked = !!f.hackers_memory;
 }
 
 let last = null;  // {form, data} do último resultado mostrado
@@ -139,6 +152,7 @@ $("form").addEventListener("submit", async (e) => {
     step_cost: form.step_cost,
     exp_per_battle: battles ? form.exp_per_battle : 0,
     allow_special: form.allow_special,
+    hackers_memory: form.hackers_memory,
     count_target_leveling: form.count_target_leveling,
   };
   $("go").disabled = true;
@@ -150,7 +164,7 @@ $("form").addEventListener("submit", async (e) => {
     });
     const data = await r.json();
     if (!r.ok) { alertStatus(esc(t("error", { x: data.detail ?? r.statusText }))); return; }
-    if (!data.found) { semCaminho(form); return; }
+    if (!data.found) { semCaminho(form, data); return; }
     last = { form, data };
     render(data);
     $("save-name").value = defaultName(form, data);
@@ -429,6 +443,8 @@ $("builds").addEventListener("click", (e) => {
 // ---------- configurações avançadas, rascunho e links ----------
 const DEFAULTS = { cam_max: 0, mode: "battles", exp_per_battle: 45000, step_cost: 0, count_target_leveling: false, start: "", start_abi: 0, allow_special: false };
 const DRAFT = "dbo:draft";
+// "já completei o Hacker's Memory" vale para todas as visitas, não só para esta aba
+const HM = "dbo:hackers_memory";
 
 // Resumo das configurações avançadas que fogem do padrão, para mostrar com o bloco fechado.
 function updateAdvanced() {
@@ -442,6 +458,7 @@ function updateAdvanced() {
   if (f.start) parts.push(t("adv_start", { x: f.start }));
   if (f.start_abi) parts.push(t("adv_abi", { x: f.start_abi }));
   if (f.allow_special) parts.push(t("adv_special"));
+  if (f.hackers_memory) parts.push(t("adv_hm"));
   $("adv-sum").textContent = parts.length ? parts.join(", ") : t("adv_sum");
   $("adv-sum").classList.toggle("on", parts.length > 0);
 }
@@ -455,7 +472,10 @@ function updateLinks() {
 
 // O rascunho fica na aba: ir à árvore ou às skills e voltar não perde o que foi preenchido.
 function saveDraft() {
-  try { sessionStorage.setItem(DRAFT, JSON.stringify(readForm())); } catch { /* sem armazenamento */ }
+  try {
+    sessionStorage.setItem(DRAFT, JSON.stringify(readForm()));
+    localStorage.setItem(HM, $("hackers_memory").checked ? "1" : "0");
+  } catch { /* sem armazenamento */ }
   updateAdvanced();
   updateLinks();
 }
@@ -474,6 +494,7 @@ $("example").addEventListener("click", () => {
 
 renderChips();
 renderBuilds();
+try { $("hackers_memory").checked = localStorage.getItem(HM) === "1"; } catch { /* sem armazenamento */ }
 try { const d = JSON.parse(sessionStorage.getItem(DRAFT)); if (d) writeForm(d); } catch { /* ignora */ }
 
 // vindo da árvore de evoluções: /otimizador?alvo=Lilithmon
