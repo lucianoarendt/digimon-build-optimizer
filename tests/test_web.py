@@ -195,3 +195,15 @@ def test_hackers_memory_option():
     r = client.post("/api/cyber_sleuth_ce/optimize", json={"target": "Arcadiamon Mega", "hackers_memory": True,
                                                             "allow_special": True}).json()
     assert r["found"]
+
+
+def test_tree_explains_special_requirements():
+    sp = client.get("/api/cyber_sleuth_ce/evolutions").json()["species"]
+    by = {v["name"]: v for v in sp.values()}
+    # todo requisito especial diz o que pede
+    assert all(v["special_detail"] for v in sp.values() if v["special"])
+    assert by["Arcadiamon Rookie"]["special_detail"] == [{"kind": "hm"}] and by["Arcadiamon Rookie"]["hackers_memory"]
+    assert by["Agunimon"]["special_detail"] == [{"kind": "item", "item": "Human Spirit of Flame", "hm_chapter": 7}]
+    assert {sp[x]["name"] for x in by["Omnimon"]["special_detail"][0]["with"]} == {"WarGreymon", "MetalGarurumon"}
+    assert sp[by["Imperialdramon FM"]["special_detail"][0]["from"]]["name"] == "Imperialdramon DM"
+    assert by["KaiserGreymon"]["hackers_memory"] and not by["Leomon"]["hackers_memory"]

@@ -224,6 +224,9 @@ def _evolutions(game: str) -> dict:
             "name": s.name, "stage": s.stage, "max_level": s.max_level, "memory": s.memory,
             "attribute": s.attribute, "type": s.type,
             "requirements": s.requirements, "special": s.special_requirement,
+            # o que o requisito especial pede (item, DNA, Mode Change...) e se a espécie exige o Hacker's Memory
+            "special_detail": d.special.get(s.id, []),
+            "hackers_memory": s.id in d.locks.get("hackers_memory", ()),
             "to": [x for x in s.evolves_to if x in d.species],
             "from": [x for x in s.evolves_from if x in d.species],
             "skills": sorted(([d.skills.get(k, k), lv] for k, lv in s.skills.items()), key=lambda t: t[1]),

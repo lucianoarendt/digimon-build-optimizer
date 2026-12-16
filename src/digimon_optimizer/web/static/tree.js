@@ -27,6 +27,24 @@ function reqText(sp, { html = true } = {}) {
   return parts.join(html ? " · " : ", ");
 }
 
+// o que o requisito especial pede, em frases: Hacker's Memory, item, DNA ou Mode Change
+function specialHtml(sp) {
+  const name = (id) => `<button type="button" class="link" data-id="${esc(id)}">${icon(id)}${esc(tree.species[id].name)}</button>`;
+  const hasNumbers = REQ_ORDER.some((k) => (sp.requirements || {})[k]);
+  const lines = (sp.special_detail || []).map((c) => {
+    if (c.kind === "hm") return t("sp_hm");
+    if (c.kind === "item") return t("sp_item", { x: esc(c.item), n: c.hm_chapter });
+    if (c.kind === "dna") return t("sp_dna", { a: name(c.with[0]), b: name(c.with[1]) });
+    if (c.kind === "mode") return t(hasNumbers ? "sp_mode_partial" : "sp_mode", { x: name(c.from) });
+    return "";
+  }).filter(Boolean);
+  const kinds = (sp.special_detail || []).map((c) => c.kind);
+  // vem de quem só existe depois do Hacker's Memory (KaiserGreymon, Susanomon...)
+  if (sp.hackers_memory && !kinds.includes("hm") && !kinds.includes("item")) lines.unshift(t("sp_hm_line"));
+  if (!lines.length && sp.special) lines.push(t("needs_special"));
+  return lines.length ? `<ul class="tspecial">${lines.map((l) => `<li>${l}</li>`).join("")}</ul>` : "";
+}
+
 // colunas: [..., de², de¹, centro, para¹, para², ...]; cada nó aparece só na coluna mais próxima do centro
 function buildColumns(center, depth) {
   const seen = new Set([center]);
@@ -168,7 +186,8 @@ function renderDetail(id) {
     <dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
     ${statsHtml(sp)}
     <h3>${t("to_evolve", { x: esc(sp.name) })}</h3>
-    <p>${req || `<span class="muted">${t("no_reqs")}</span>`}${sp.special ? ` <span class="muted">${t("needs_special")}</span>` : ""}</p>
+    <p>${req || `<span class="muted">${t("no_reqs")}</span>`}</p>
+    ${specialHtml(sp)}
     <div class="detail-grid">
       <div><h3>${t("from_h", { n: sp.from.length })}</h3>${linkList(sp.from, false)}</div>
       <div><h3>${t("to_h", { n: sp.to.length })}</h3>${linkList(sp.to, true)}</div>

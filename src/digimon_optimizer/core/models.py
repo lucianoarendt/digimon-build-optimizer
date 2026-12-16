@@ -46,6 +46,10 @@ class GameData:
     # Digimons que só ficam disponíveis depois de algo no jogo: nome da trava -> ids.
     # Ex.: "hackers_memory" no Cyber Sleuth CE (linha Arcadiamon, Espíritos Lendários...).
     locks: dict[str, tuple[str, ...]] = field(default_factory=dict)
+    # O que é o requisito especial de cada espécie (só para mostrar; a busca usa special_requirement).
+    # id -> lista de {"kind": "hm"} | {"kind": "item", "item", "hm_chapter"} | {"kind": "dna", "with": [ids]}
+    #       | {"kind": "mode", "from": id}
+    special: dict[str, list[dict]] = field(default_factory=dict)
 
     def locked_ids(self, locks) -> set[str]:
         return {sid for name in locks for sid in self.locks.get(name, ())}
