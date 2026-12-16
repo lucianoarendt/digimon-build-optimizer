@@ -1,0 +1,24 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pytest:*)",
+      "Bash(python -m pytest:*)",
+      "Bash(ruff check:*)",
+      "Bash(mypy:*)",
+      "Bash(cargo build:*)",
+      "Bash(cargo test:*)",
+      "Bash(python scripts/inspect_data.py:*)",
+      "Bash(python scripts/repo_map.py:*)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)"
+    ],
+    "deny": [
+      "Read(./build/**)",
+      "Read(./search-rs/target/**)",
+      "Read(./src/digimon_optimizer/web/static/vendor/**)",
+      "Read(./**/__pycache__/**)",
+      "Read(./**/*.egg-info/**)"
+    ]
+  }
+}
