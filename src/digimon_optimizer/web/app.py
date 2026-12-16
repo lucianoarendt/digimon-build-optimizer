@@ -10,16 +10,17 @@ from contextlib import asynccontextmanager
 from functools import lru_cache
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException, Query as Q, Request
+from fastapi import FastAPI, HTTPException, Request
+from fastapi import Query as Q
 from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from digimon_optimizer import grinding, skill_reco
 from digimon_optimizer.core.fast import find_binary
 from digimon_optimizer.core.present import group_steps, path_graph
 from digimon_optimizer.core.search import Query, optimize
 from digimon_optimizer.games import GAMES, load_rules, locked_reason
-from digimon_optimizer import grinding, skill_reco
 from digimon_optimizer.web import i18n
 
 STATIC = Path(__file__).parent / "static"

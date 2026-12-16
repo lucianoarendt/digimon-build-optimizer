@@ -97,9 +97,9 @@ def build(pathfinder: Path, stats: Path, commands: Path) -> dict:
         "game": "cyber_sleuth_ce",
         "title": "Digimon Story Cyber Sleuth: Complete Edition",
         "stages": list(STAGES.values()),
-        "exp_curves": st["expCurves"],
+        "exp_curves": st["expCurves"],  # EXP total para atingir os níveis 1..99
         # ganho de stats por nível (centésimos), ordem HP SP ATK DEF INT SPD
-        "growth": st["growth"],  # EXP total para atingir os níveis 1..99
+        "growth": st["growth"],
         "skills": {m: move_names[m] for m in sorted(used, key=int)},
         # tipo do ícone da skill: neutral, fire, water, plant, electric, earth, wind, light, dark, heal, buff, debuff
         "skill_kinds": skill_kinds(commands, pf["moveDescriptions"]["English"], used),

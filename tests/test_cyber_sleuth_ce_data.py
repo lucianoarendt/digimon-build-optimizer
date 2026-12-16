@@ -35,7 +35,7 @@ def test_exp_curves_are_cumulative():
         if cid == "5":
             continue
         assert curve[0] == 0
-        assert all(a < b for a, b in zip(curve, curve[1:]))
+        assert all(a < b for a, b in zip(curve, curve[1:], strict=False))
     assert GAME.exp_to_level(GAME.by_name("Lilithmon"), 1) == 0
 
 

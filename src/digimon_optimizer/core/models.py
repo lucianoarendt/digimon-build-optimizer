@@ -54,7 +54,7 @@ class GameData:
     def locked_ids(self, locks) -> set[str]:
         return {sid for name in locks for sid in self.locks.get(name, ())}
 
-    def without(self, ids: set[str]) -> "GameData":
+    def without(self, ids: set[str]) -> GameData:
         """Cópia sem essas espécies: some das buscas, inclusive como destino de devolução."""
         species = {
             sid: replace(s, evolves_to=tuple(x for x in s.evolves_to if x not in ids),

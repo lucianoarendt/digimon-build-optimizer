@@ -52,7 +52,8 @@ def group_steps(res: Result, d: GameData) -> list[dict]:
 
 def path_graph(res: Result, d: GameData) -> dict:
     """Nós = espécies visitadas; arestas = trocas, juntando ida e volta no mesmo par."""
-    order, nodes = [], {}
+    order: list[str] = []
+    nodes: dict[str, dict] = {}
     for s in res.steps:
         for sid in (s.species, s.to):
             if sid and sid not in nodes:
