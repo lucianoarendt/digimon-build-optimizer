@@ -18,7 +18,7 @@ from pydantic import BaseModel, Field
 from digimon_optimizer.core.fast import find_binary
 from digimon_optimizer.core.present import group_steps, path_graph
 from digimon_optimizer.core.search import Query, optimize
-from digimon_optimizer.games import GAMES, load_rules
+from digimon_optimizer.games import GAMES, load_rules, locked_reason
 from digimon_optimizer import grinding, skill_reco
 from digimon_optimizer.web import i18n
 
@@ -28,13 +28,15 @@ def _warm_up():
     """Pré-calcula o que só depende do jogo (arestas, treino, ganho de ABI), para o primeiro
     pedido depois que o servidor acorda não pagar isso. Roda em segundo plano."""
     for game in GAMES:
-        try:
-            rules = load_rules(game)
-            d = rules.data
-            q = Query(target=next(iter(d.species)), cam_max=100, allow_special=True)
-            optimize(rules, q, engine="rust" if find_binary() else "python")
-        except Exception:  # aquecer é só otimização: se falhar, o pedido calcula na hora
-            pass
+        # primeiro sem o Hacker's Memory (o padrão do site), depois com tudo liberado
+        for locks in (("hackers_memory",), ()):
+            try:
+                rules = load_rules(game, locks)
+                d = rules.data
+                q = Query(target=next(iter(d.species)), cam_max=100, allow_special=True)
+                optimize(rules, q, engine="rust" if find_binary() else "python")
+            except Exception:  # aquecer é só otimização: se falhar, o pedido calcula na hora
+                pass
 
 
 @asynccontextmanager
@@ -57,6 +59,8 @@ class OptimizeRequest(BaseModel):
     step_cost: int = Field(1000, ge=0, le=1_000_000)
     exp_per_battle: int = Field(0, ge=0, le=10_000_000, description="0 = conta EXP; >0 = conta batalhas")
     allow_special: bool = False
+    hackers_memory: bool = Field(False, description="já completou o Hacker's Memory: libera Arcadiamon, "
+                                 "os Espíritos Lendários e Hudiemon")
     count_target_leveling: bool = Field(False, description="conta a EXP de upar o alvo no final")
 
 
@@ -246,10 +250,15 @@ def skills(game: str):
 
 @lru_cache(maxsize=256)
 def _cached(game: str, key: tuple):
-    rules = load_rules(game)
-    d = rules.data
     (target, target_abi, skills, cam_max, start, start_abi, step_cost, exp_per_battle, allow_special,
-     count_target) = key
+     count_target, hackers_memory) = key
+    locks = () if hackers_memory else ("hackers_memory",)
+    for name in (target, *start):
+        lock = locked_reason(game, name, locks)
+        if lock:  # o navegador oferece liberar e recalcular
+            return {"found": False, "locked": lock, "digimon": name}
+    rules = load_rules(game, locks)
+    d = rules.data
     q = Query(
         target=d.by_name(target).id,
         target_abi=target_abi,
@@ -290,7 +299,8 @@ def optimize_endpoint(game: str, req: OptimizeRequest, lang: str = "pt"):
     _rules(game, lang)
     # ordem das skills não importa: normaliza para aproveitar o cache
     key = (req.target, req.target_abi, tuple(sorted(set(req.skills))), req.cam_max, tuple(req.start),
-           req.start_abi, req.step_cost, req.exp_per_battle, req.allow_special, req.count_target_leveling)
+           req.start_abi, req.step_cost, req.exp_per_battle, req.allow_special, req.count_target_leveling,
+           req.hackers_memory)
     try:
         res = _cached(game, key)
     except KeyError as e:

@@ -177,6 +177,11 @@ S: dict[str, tuple[str, str]] = {
         "Desligado: o alvo vai ao nível máximo de qualquer jeito, então as skills que ele aprende saem de graça.",
         "Off: the target goes to max level anyway, so the skills it learns come for free."),
     "opt.start_h": ("Começo", "Start"),
+    "opt.hackers_memory_hint": (
+        "Desmarcado, o caminho nunca passa pela linha Arcadiamon, pelos Espíritos Lendários (Agunimon, Lobomon "
+        "e evoluções, Susanomon) nem por Hudiemon: no Cyber Sleuth eles só aparecem depois do Hacker's Memory.",
+        "Unchecked, the path never goes through the Arcadiamon line, the Legendary Spirits (Agunimon, Lobomon and "
+        "their Digivolutions, Susanomon) or Hudiemon: in Cyber Sleuth they only show up after Hacker's Memory."),
     "opt.start": ("Digimon inicial", "Starting Digimon"),
     "opt.start_ph": ("vazio = Baby mais próximo", "empty = closest Baby"),
     "opt.start_abi": ("ABI atual", "Current ABI"),
@@ -277,6 +282,11 @@ S: dict[str, tuple[str, str]] = {
     "js.adv_sum": ("CAM, batalhas, Digimon inicial", "CAM, battles, starting Digimon"),
     "js.allow_special": ("Aceitar evoluções com item, quest ou DNA",
                          "Allow Digivolutions that need an item, quest or DNA"),
+    "js.hackers_memory": ("Já completei o Hacker's Memory", "I've finished Hacker's Memory"),
+    "js.hm_locked": ("{x} só fica disponível depois de completar o Hacker's Memory.",
+                     "{x} is only available after finishing Hacker's Memory."),
+    "js.hm_locked_btn": ("Já completei o Hacker's Memory: recalcular", "I've finished Hacker's Memory: recalculate"),
+    "js.adv_hm": ("Hacker's Memory completo", "Hacker's Memory finished"),
     "js.no_path": ("Nenhum caminho encontrado com essas regras.", "No path found with these rules."),
     "js.no_path_why": (
         "Isso costuma acontecer quando o alvo, ou alguém no caminho até ele, só digievolui com um item, uma quest "

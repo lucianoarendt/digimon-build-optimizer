@@ -171,3 +171,27 @@ def test_skill_pages_get_skill_kinds():
         assert '"Spirit Drain": "neutral"' in html and "skillIcon" in html, path
     assert "SKILL_KINDS" not in client.get("/").text
     assert client.get("/static/img/skill/fire.webp").status_code == 200
+
+
+HM_LINE = {"Arcadiamon In-Tr.", "Arcadiamon Rookie", "Arcadiamon Champion", "Arcadiamon Ultimate",
+           "Arcadiamon Mega", "Arcadiamon Ultra", "Agunimon", "BurningGreymon", "KaiserGreymon", "Lobomon",
+           "KendoGarurumon", "MagnaGarurumon", "MagnaGarurumon (SV)", "Susanomon", "Hudiemon"}
+
+
+def test_hackers_memory_option():
+    # Rosemon BM com Acceleration Boost: com tudo liberado o caminho passa pela Arcadiamon Rookie
+    # (devolvendo de Leomon); sem o Hacker's Memory ela não pode aparecer.
+    body = {"target": "Rosemon BM", "skills": ["Acceleration Boost"], "step_cost": 0, "exp_per_battle": 45000}
+    with_hm = client.post("/api/cyber_sleuth_ce/optimize", json={**body, "hackers_memory": True}).json()
+    assert {n["name"] for n in with_hm["graph"]["nodes"]} & HM_LINE
+    without = client.post("/api/cyber_sleuth_ce/optimize", json=body).json()  # padrão: não completou
+    assert without["found"]
+    assert not {n["name"] for n in without["graph"]["nodes"]} & HM_LINE
+    # alvo ou início travado: o site oferece liberar
+    r = client.post("/api/cyber_sleuth_ce/optimize", json={"target": "Arcadiamon Mega"}).json()
+    assert r == {"found": False, "locked": "hackers_memory", "digimon": "Arcadiamon Mega"}
+    r = client.post("/api/cyber_sleuth_ce/optimize", json={"target": "Leomon", "start": ["Lobomon"]}).json()
+    assert r["locked"] == "hackers_memory"
+    r = client.post("/api/cyber_sleuth_ce/optimize", json={"target": "Arcadiamon Mega", "hackers_memory": True,
+                                                            "allow_special": True}).json()
+    assert r["found"]

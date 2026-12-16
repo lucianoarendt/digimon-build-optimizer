@@ -13,7 +13,7 @@ import time
 from dataclasses import asdict
 
 from digimon_optimizer.core.search import Query, Result, Step, optimize
-from digimon_optimizer.games import GAMES, load_rules
+from digimon_optimizer.games import GAMES, load_rules, locked_reason
 
 ACTIONS = {"evolve": "digievolui para", "devolve": "devolve para", "finish": "pronto"}
 STAT_NAMES = {"hp": "HP", "sp": "SP", "atk": "ATK", "def": "DEF", "int": "INT", "spd": "SPD"}
@@ -93,11 +93,19 @@ def main(argv=None) -> int:
     ap.add_argument("--count-target-leveling", action="store_true",
                     help="conta a EXP de upar o alvo no final (padrão: não conta, ele vai ao máximo de qualquer jeito)")
     ap.add_argument("--allow-special", action="store_true", help="aceita evoluções com item/quest/DNA")
+    ap.add_argument("--hackers-memory", action="store_true",
+                    help="já completei o Hacker's Memory: libera a linha Arcadiamon, os Espíritos e Hudiemon")
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args(argv)
 
-    rules = load_rules(a.game)
+    locks = () if a.hackers_memory else ("hackers_memory",)
+    rules = load_rules(a.game, locks)
     d = rules.data
+    for name in [a.target, *a.start]:
+        if locked_reason(a.game, name, locks):
+            print(f"Erro: {name} só fica disponível depois de completar o Hacker's Memory "
+                  "(use --hackers-memory)", file=sys.stderr)
+            return 2
     try:
         q = Query(
             target=d.by_name(a.target).id,
