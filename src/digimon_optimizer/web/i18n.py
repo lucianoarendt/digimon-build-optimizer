@@ -29,7 +29,7 @@ LANGS = ("pt", "en")
 HTML_LANG = {"pt": "pt-BR", "en": "en"}
 LOCALE = {"pt": "pt-BR", "en": "en-US"}
 OG_LOCALE = {"pt": "pt_BR", "en": "en_US"}
-CSS_VERSION = 29
+CSS_VERSION = 30
 
 DEFAULT_LANG = "en"  # inglês na raiz; português em /pt/...
 # página -> endereço em cada idioma
@@ -190,7 +190,7 @@ def _header(page: str, lang: str) -> str:
     label = {"pt": "Ver em português", "en": "View in English"}[other]
     return f"""<header class="topbar">
   <div class="topbar-in">
-    <a class="brand" href="{_url("home", lang)}"{brand_cur}><span class="logo" aria-hidden="true"></span>Digimon Build Optimizer</a>
+    <a class="brand" href="{_url("home", lang)}"{brand_cur}><span class="logo" aria-hidden="true"></span><span class="brand-name">Digimon Build Optimizer</span></a>
     <nav class="nav" aria-label="{t("nav.label", lang)}">{link("optimizer")}{link("skills")}{link("grind")}{link("tree", ' class="nav-side"')}</nav>
     <a class="lang-top" href="{_switch_href(page, other)}" hreflang="{HTML_LANG[other]}" lang="{HTML_LANG[other]}" aria-label="{label}" data-lang-switch><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg>{other.upper()}</a>
   </div>

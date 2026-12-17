@@ -25,8 +25,10 @@ body { margin: 0; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, 
 /* celular: barra de cima só com o nome; páginas numa barra fixa embaixo, ao alcance do polegar */
 @media (max-width: 640px) {
   .topbar { backdrop-filter: none; background: color-mix(in srgb, var(--card) 94%, transparent); }
-  .topbar-in { height: 52px; padding: 0 16px; }
-  .brand { font-size: 16px; }
+  .topbar-in { height: 52px; padding: 0 16px; gap: 12px; }
+  .brand { font-size: 16px; min-width: 0; }
+  /* tela estreita: o nome encolhe (reticências) em vez de empurrar o botão de idioma para fora */
+  .brand-name { overflow: hidden; text-overflow: ellipsis; }
   .nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; height: auto; gap: 0; overflow: visible;
     padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
     background: color-mix(in srgb, var(--card) 96%, transparent); border-top: 1px solid var(--line); }
@@ -302,6 +304,11 @@ details.adv#adv:not([open]):hover { border-color: var(--accent); background: col
 #adv .adv-sum { grid-column: 2; }
 .adv .assist { margin: 4px 0 16px; }
 input.flash { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent); transition: box-shadow .3s; }
+@media (max-width: 380px) {
+  .brand { font-size: 15px; gap: 8px; }
+  .logo { width: 26px; height: 26px; }
+  .lang-top { padding: 6px 8px; }
+}
 /* ---------- celular ---------- */
 .mobile-hint { display: none; }
 @media (max-width: 640px) {
@@ -316,7 +323,7 @@ input.flash { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in sr
   .foot-in { padding: 24px 16px 20px; grid-template-columns: 1fr; gap: 22px; }
   .foot-pages { display: none; }  /* as páginas já estão na barra de baixo */
   .lang-switch a { padding: 10px 18px; }
-  .lang-top { display: inline-flex; align-items: center; gap: 5px; margin-left: auto; padding: 6px 10px; min-height: 36px;
+  .lang-top { display: inline-flex; flex: none; align-items: center; gap: 5px; margin-left: auto; padding: 6px 10px; min-height: 36px;
     border: 1px solid var(--line); border-radius: 999px; color: var(--ink); font-size: 13px; font-weight: 700; text-decoration: none; letter-spacing: .02em; }
   .lang-top svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; }
   .lang-top:active { background: color-mix(in srgb, var(--accent) 10%, transparent); }
