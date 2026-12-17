@@ -69,24 +69,45 @@ function alertStatus(html) {
   toOutput("status");
 }
 
-// sem caminho: oferece liberar evoluções com item/quest/DNA e recalcula na hora
+// ---------- evoluções especiais: uma opção geral e uma por tipo ----------
+const SPECIAL_KINDS = ["item", "dna", "mode"];
+const kindBoxes = [...document.querySelectorAll(".special-kind")];
+const specialKinds = () => kindBoxes.filter((b) => b.checked).map((b) => b.value);
+function setSpecialKinds(kinds) {
+  for (const b of kindBoxes) b.checked = kinds.includes(b.value);
+}
+// a geral fica marcada com tudo marcado (Hacker's Memory incluído) e "meio marcada" com só uma parte
+function syncSpecial() {
+  const boxes = [...kindBoxes, $("hackers_memory")];
+  const on = boxes.filter((b) => b.checked).length;
+  $("allow_special").checked = on === boxes.length;
+  $("allow_special").indeterminate = on > 0 && on < boxes.length;
+}
+// "input" no próprio checkbox roda antes do saveDraft do formulário (que recalcula a geral)
+$("allow_special").addEventListener("input", () => {
+  const on = $("allow_special").checked;
+  setSpecialKinds(on ? SPECIAL_KINDS : []);
+  $("hackers_memory").checked = on;
+});
+
+// sem caminho: oferece liberar evoluções com item/DNA/Mode Change e recalcula na hora
 function semCaminho(form, data = {}) {
   if (data.locked === "hackers_memory") {
     alertStatus(`<div class="sem-caminho"><p><b>${esc(t("hm_locked", { x: data.digimon }))}</b></p>`
       + `<button type="button" class="primary" id="liberar-hm">${t("hm_locked_btn")}</button></div>`);
     $("liberar-hm").onclick = () => {
       $("hackers_memory").checked = true;
-      saveDraft();
+      saveDraft();  // já atualiza a opção geral
       $("form").requestSubmit();
     };
     return;
   }
-  if (form.allow_special) { alertStatus(t("no_path")); return; }
+  if (SPECIAL_KINDS.every((k) => form.special_kinds.includes(k))) { alertStatus(t("no_path")); return; }
   alertStatus(`<div class="sem-caminho"><p><b>${t("no_path")}</b></p>`
     + `<p class="muted">${t("no_path_why")}</p>`
     + `<button type="button" class="primary" id="liberar-special">${t("no_path_btn")}</button></div>`);
   $("liberar-special").onclick = () => {
-    $("allow_special").checked = true;
+    setSpecialKinds(SPECIAL_KINDS);
     saveDraft();
     $("form").requestSubmit();
   };
@@ -111,7 +132,7 @@ function readForm() {
     count_target_leveling: $("count_target").checked,
     start: $("start").value.trim(),
     start_abi: +$("start_abi").value || 0,
-    allow_special: $("allow_special").checked,
+    special_kinds: specialKinds(),
     hackers_memory: $("hackers_memory").checked,
   };
 }
@@ -129,9 +150,11 @@ function writeForm(f) {
   $("count_target").checked = !!f.count_target_leveling;
   $("start").value = f.start ?? "";
   $("start_abi").value = f.start_abi ?? 0;
-  $("allow_special").checked = !!f.allow_special;
+  // builds salvas antes das opções por tipo só têm allow_special (tudo ou nada)
+  setSpecialKinds(f.special_kinds ?? (f.allow_special ? SPECIAL_KINDS : []));
   // progresso no jogo, não da build: só muda se quem chamou disse algo
   if (f.hackers_memory !== undefined) $("hackers_memory").checked = !!f.hackers_memory;
+  syncSpecial();
 }
 
 let last = null;  // {form, data} do último resultado mostrado
@@ -151,7 +174,7 @@ $("form").addEventListener("submit", async (e) => {
     start_abi: form.start_abi,
     step_cost: form.step_cost,
     exp_per_battle: battles ? form.exp_per_battle : 0,
-    allow_special: form.allow_special,
+    special_kinds: form.special_kinds,
     hackers_memory: form.hackers_memory,
     count_target_leveling: form.count_target_leveling,
   };
@@ -441,7 +464,7 @@ $("builds").addEventListener("click", (e) => {
 });
 
 // ---------- configurações avançadas, rascunho e links ----------
-const DEFAULTS = { cam_max: 0, mode: "battles", exp_per_battle: 45000, step_cost: 0, count_target_leveling: false, start: "", start_abi: 0, allow_special: false };
+const DEFAULTS = { cam_max: 0, mode: "battles", exp_per_battle: 45000, step_cost: 0, count_target_leveling: false, start: "", start_abi: 0, special_kinds: [] };
 const DRAFT = "dbo:draft";
 // "já completei o Hacker's Memory" vale para todas as visitas, não só para esta aba
 const HM = "dbo:hackers_memory";
@@ -457,7 +480,9 @@ function updateAdvanced() {
   if (f.count_target_leveling) parts.push(t("adv_count"));
   if (f.start) parts.push(t("adv_start", { x: f.start }));
   if (f.start_abi) parts.push(t("adv_abi", { x: f.start_abi }));
-  if (f.allow_special) parts.push(t("adv_special"));
+  if (f.special_kinds.length) {
+    parts.push(t("adv_special", { x: f.special_kinds.map((k) => t(`adv_sp_${k}`)).join("/") }));
+  }
   if (f.hackers_memory) parts.push(t("adv_hm"));
   $("adv-sum").textContent = parts.length ? parts.join(", ") : t("adv_sum");
   $("adv-sum").classList.toggle("on", parts.length > 0);
@@ -476,6 +501,7 @@ function saveDraft() {
     sessionStorage.setItem(DRAFT, JSON.stringify(readForm()));
     localStorage.setItem(HM, $("hackers_memory").checked ? "1" : "0");
   } catch { /* sem armazenamento */ }
+  syncSpecial();
   updateAdvanced();
   updateLinks();
 }
@@ -495,6 +521,7 @@ $("example").addEventListener("click", () => {
 renderChips();
 renderBuilds();
 try { $("hackers_memory").checked = localStorage.getItem(HM) === "1"; } catch { /* sem armazenamento */ }
+syncSpecial();
 try { const d = JSON.parse(sessionStorage.getItem(DRAFT)); if (d) writeForm(d); } catch { /* ignora */ }
 
 // vindo da árvore de evoluções: /otimizador?alvo=Lilithmon

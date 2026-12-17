@@ -80,3 +80,13 @@ def test_final_abi_is_not_capped_at_highest_requirement():
     assert res is not None
     assert res.steps[-1].abi_after > 150
     assert all(s.abi_after <= 200 for s in res.steps)
+
+
+def test_special_kinds_separados():
+    # Paildramon só sai por DNA (ou devolvendo do Imperialdramon DM, que pede Mode Change): só item não basta
+    alvo = D.by_name("Paildramon").id
+    assert optimize(R, Query(target=alvo, special_kinds=frozenset({"item"}))) is None
+    res = optimize(R, Query(target=alvo, special_kinds=frozenset({"dna"})))
+    assert res is not None and res.steps[-1].species == alvo
+    # a opção geral continua liberando tudo
+    assert optimize(R, Query(target=alvo, allow_special=True)) is not None

@@ -228,6 +228,7 @@ button.link[aria-current=true] { color: var(--ink); }
 .adv[open] > summary::before { transform: rotate(45deg); }
 .adv[open] > summary { margin-bottom: 12px; }
 .adv-sum { font-size: 13px; font-weight: 400; }
+.sub-opcoes { margin: 0 0 4px 9px; padding-left: 16px; border-left: 2px solid var(--line); }
 .adv-sum.on { color: var(--accent); }
 .adv h3 { font-size: 14px; margin: 18px 0 10px; padding-top: 14px; border-top: 1px solid var(--line); }
 .adv h3:first-of-type { margin-top: 0; padding-top: 0; border-top: 0; }
@@ -447,6 +448,9 @@ input[type=checkbox]::after { content: ""; position: absolute; top: 2px; left: 2
   background: var(--muted); transition: transform .15s, background-color .15s; }
 input[type=checkbox]:checked { background: var(--accent); border-color: var(--accent); }
 input[type=checkbox]:checked::after { transform: translateX(16px); background: #fff; }
+/* "meio marcado" (opção geral com só parte das de baixo): bolinha no meio, cor clara */
+input[type=checkbox]:indeterminate { background: color-mix(in srgb, var(--accent) 35%, var(--card)); border-color: var(--accent); }
+input[type=checkbox]:indeterminate::after { transform: translateX(8px); background: #fff; }
 input[type=checkbox]:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
 label.inline:has(input[type=checkbox]) { gap: 10px; cursor: pointer; padding: 4px 0; }
 @media (max-width: 640px) {
