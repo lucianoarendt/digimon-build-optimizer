@@ -167,6 +167,15 @@ function statsHtml(sp) {
     <p class="muted stats-note">${t("stats_note")}</p>`;
 }
 
+// veio do otimizador: link de volta para o caminho calculado (que fica guardado na aba)
+function backToPath() {
+  try {
+    const l = JSON.parse(sessionStorage.getItem(`dbo:last:${GAME}`));
+    if (!l?.form?.target) return "";
+    return `<a href="${I18N.routes.optimizer}">← ${esc(t("back_to_path", { x: l.form.target }))}</a>`;
+  } catch { return ""; }
+}
+
 function renderDetail(id) {
   const sp = tree.species[id];
   const req = reqText(sp, { special: false });  // o especial vai explicado no quadro logo abaixo
@@ -263,6 +272,8 @@ function fromHash() {
 }
 
 (async function init() {
+  const back = backToPath();
+  if (back) { $("tree-back").innerHTML = back; $("tree-back").hidden = false; }
   $("tree-status").textContent = t("tree_loading");
   try {
     const r = await fetch(`/api/${GAME}/evolutions`);

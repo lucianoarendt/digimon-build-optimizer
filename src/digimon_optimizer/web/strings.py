@@ -23,7 +23,7 @@ S: dict[str, tuple[str, str]] = {
     "nav.optimizer": ("Otimizador", "Optimizer"),
     "nav.skills": ("Skills", "Skills"),
     "nav.grind": ("Onde upar", '<span class="long">Where to grind</span><span class="short">Grinding</span>'),
-    "nav.tree": ('Árvore<span class="long"> de evoluções</span>',
+    "nav.tree": ('Árvore<span class="long">&nbsp;de evoluções</span>',
                  '<span class="long">Evolution tree</span><span class="short">Tree</span>'),
     "ph.lilithmon": ("ex.: Lilithmon", "e.g. Lilithmon"),
     # ---------- rodapé ----------
@@ -168,11 +168,12 @@ S: dict[str, tuple[str, str]] = {
     "opt.leg_target": ("alvo", "target"),
     "opt.leg_both": ("ida e volta", "round trip"),
     "opt.leg_note": (
-        'Colunas = estágio. Número na seta = quantas vezes a troca acontece (em ida e volta, quantas voltas). '
-        '"Nv" perto de um Digimon = nível a atingir nele antes de trocar; CAM aparece quando a troca exige.',
-        'Columns = stage. Number on an arrow = how many times the switch happens (for round trips, how many '
-        'loops). "Lv" next to a Digimon = level to reach on it before switching; CAM shows up when the switch '
-        'requires it.'),
+        'Colunas = estágio. Etiqueta na seta = nível a atingir antes de trocar (e o CAM, quando a troca exige); '
+        '×N = quantas vezes a troca acontece (em ida e volta, quantas voltas). Clique num Digimon para ver os '
+        'detalhes dele.',
+        'Columns = stage. Label on an arrow = level to reach before switching (and the CAM, when the switch '
+        'requires it); ×N = how many times the switch happens (for round trips, how many loops). Click a Digimon '
+        'to see its details.'),
     "opt.drag_hint": ("Arraste o grafo para o lado para ver o caminho todo.",
                       "Drag the graph sideways to see the whole path."),
     "opt.graph_label": ("Grafo do caminho", "Path graph"),
@@ -280,8 +281,14 @@ S: dict[str, tuple[str, str]] = {
     "js.step_loop_total": ("{exp} EXP no total, ABI fica {abi}.", "{exp} EXP in total, ABI ends at {abi}."),
     "js.step_after": ("ABI {abi}, nível máx. {max}", "ABI {abi}, max level {max}"),
     "js.step_train": ("Treino no DigiFarm antes de digievoluir: {x}", "DigiFarm training before Digivolving: {x}"),
-    "js.node_final_abi": ("ABI final {x}", "Final ABI {x}"),
-    "js.node_learns": ("Aprende: {x}", "Learns: {x}"),
+    "js.node_open": ("{x}: ver detalhes", "{x}: see details"),
+    "js.tag_start": ("Início", "Start"),
+    "js.tag_target": ("Alvo", "Target"),
+    "js.tag_target_abi": ("Alvo · ABI {x}", "Target · ABI {x}"),
+    "js.pop_on_path": ("No caminho", "On the path"),
+    "js.pop_tree": ("Ver na árvore de evoluções", "See in the evolution tree"),
+    "js.pop_close": ("Fechar", "Close"),
+    "js.back_to_path": ("Voltar ao caminho até {x}", "Back to the path to {x}"),
     "js.edge": ("{a} → {b}: {n}x, no nível {lv}", "{a} → {b}: {n}×, at level {lv}"),
     "js.name_skills_1": ("1 skill", "1 skill"),
     "js.name_skills_n": ("{n} skills", "{n} skills"),
