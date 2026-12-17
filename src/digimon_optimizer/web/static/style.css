@@ -138,6 +138,9 @@ svg .elabel.count text { fill: var(--accent-ink); }
 svg.focus .node:not(.hl) { opacity: .35; }
 svg.focus .edge:not(.hl), svg.focus .elabel:not(.hl) { opacity: .1; }
 svg.focus .edge.hl { stroke: var(--accent); stroke-width: 2.4; }
+/* destaque leve do mouse: o resto só esmaece um pouco */
+svg.focus.soft .node:not(.hl) { opacity: .7; }
+svg.focus.soft .edge:not(.hl), svg.focus.soft .elabel:not(.hl) { opacity: .45; }
 @media (prefers-color-scheme: dark) {
   svg .elabel .cam { fill: #fd853a; }
   svg .elabel rect { fill: #1d2330; }
@@ -157,7 +160,7 @@ svg.focus .edge.hl { stroke: var(--accent); stroke-width: 2.4; }
 .pop-x:hover { background: var(--bg); color: var(--ink); }
 .pop-body { overflow: auto; padding: 4px 14px 10px; }
 .pop-body h4 { margin: 12px 0 6px; font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
-.pop-steps { margin: 0; padding-left: 20px; }
+.pop-steps { margin: 0; padding-left: 28px; }
 .pop-steps li { margin-bottom: 6px; line-height: 1.55; }
 .pop-steps .learn { color: var(--start); font-weight: 600; }
 .pop-steps .train { color: var(--warn); }

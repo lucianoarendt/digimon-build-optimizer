@@ -570,11 +570,13 @@ function drawGraph(g) {
 }
 
 // destaca um conjunto de nós e setas e apaga o resto; null = tudo normal (ou volta ao nó aberto)
-function focusGraph(f) {
+// soft = destaque leve, do mouse passando; o forte fica para o Digimon clicado
+function focusGraph(f, soft = false) {
   if (!graph) return;
   const sel = !f && openNode ? { nodes: [openNode] } : f;
   const svg = graph.svg;
   svg.classList.toggle("focus", !!sel);
+  svg.classList.toggle("soft", !!f && soft);
   if (!sel) { svg.querySelectorAll(".hl").forEach((x) => x.classList.remove("hl")); return; }
   const nodes = new Set(sel.nodes || []), keys = new Set(sel.edges || []);
   // um nó sozinho: também as setas dele e os vizinhos
@@ -624,7 +626,9 @@ function reqHtml(sp) {
 function nodePopHtml(id) {
   const n = graph.g.nodes.find((x) => x.id === id);
   const sp = evoData?.species?.[id];
-  const steps = (last?.data.steps || []).filter((s) => (s.kind === "loop" ? s.steps : [s]).some((x) => x.species_id === id));
+  // com o número do passo igual ao do "Passo a passo"
+  const steps = (last?.data.steps || []).map((s, i) => [s, i + 1])
+    .filter(([s]) => (s.kind === "loop" ? s.steps : [s]).some((x) => x.species_id === id));
   const learned = new Set(n.learned || []), wanted = new Set(last?.form.skills || []);
   const facts = [STAGE_NAMES[n.stage] || n.stage];
   if (sp?.attribute) facts.push(cap1(sp.attribute));
@@ -632,7 +636,7 @@ function nodePopHtml(id) {
   const role = n.target ? `<span class="pop-role target">${n.final_abi != null ? t("tag_target_abi", { x: n.final_abi }) : t("tag_target")}</span>`
     : n.start ? `<span class="pop-role start">${t("tag_start")}</span>` : "";
   const tree = `${R.tree}#${encodeURIComponent(n.name)}`;
-  let body = `<h4>${t("pop_on_path")}</h4><ol class="pop-steps">${steps.map(stepHtml).join("")}</ol>`;
+  let body = `<h4>${t("pop_on_path")}</h4><ol class="pop-steps">${steps.map(([s, i]) => stepHtml(s).replace("<li", `<li value="${i}"`)).join("")}</ol>`;
   if (sp) {
     if (!n.start) body += `<h4>${t("to_evolve", { x: esc(n.name) })}</h4><p class="pop-req">${reqHtml(sp)}</p>`;
     if (sp.skills.length) {
@@ -707,14 +711,29 @@ $("graph").addEventListener("keydown", (e) => {
   const n = e.target.closest(".node");
   if (n && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openNodePop(n.dataset.id); }
 });
+// passar o mouse só destaca depois de parar um instante em cima (atravessar o grafo não apaga nada),
+// e sair do Digimon ou da seta volta tudo ao normal na hora
+let hoverT = 0, hoverKey = "";
+function hoverFocus(f) {
+  const key = f ? JSON.stringify(f) : "";
+  if (key === hoverKey) return;
+  hoverKey = key;
+  clearTimeout(hoverT);
+  if (!f) { focusGraph(null); return; }
+  // em cima do Digimon que está aberto, mantém o destaque forte dele
+  hoverT = setTimeout(() => focusGraph(f, !(openNode && !f.edges && f.nodes[0] === openNode)), 350);
+}
 $("graph").addEventListener("mouseover", (e) => {
   const n = e.target.closest(".node"), k = e.target.closest("[data-key]");
-  if (n) focusGraph({ nodes: [n.dataset.id] });
-  else if (k) focusGraph({ edges: [k.dataset.key], nodes: k.dataset.key.split("|") });
+  if (n) hoverFocus({ nodes: [n.dataset.id] });
+  else if (k) hoverFocus({ edges: [k.dataset.key], nodes: k.dataset.key.split("|") });
+  else hoverFocus(null);
 });
-$("graph").addEventListener("mouseleave", () => focusGraph(null));
-$("graph").addEventListener("focusin", (e) => { const n = e.target.closest(".node"); if (n) focusGraph({ nodes: [n.dataset.id] }); });
-$("graph").addEventListener("focusout", () => focusGraph(null));
+$("graph").addEventListener("mouseleave", () => hoverFocus(null));
+$("graph").addEventListener("focusin", (e) => { const n = e.target.closest(".node"); if (n && n.matches(":focus-visible")) focusGraph({ nodes: [n.dataset.id] }, true); });
+$("graph").addEventListener("focusout", () => hoverFocus(null));
+// clicar no fundo do grafo também limpa o destaque
+$("graph").addEventListener("click", (e) => { if (!e.target.closest(".node")) { hoverFocus(null); if (openNode) closeNodePop(); } });
 $("node-pop").addEventListener("click", (e) => {
   if (e.target.closest(".pop-x")) closeNodePop();
   // abrir a árvore: o caminho fica guardado na aba e volta quando o otimizador abrir de novo
@@ -730,9 +749,9 @@ window.addEventListener("resize", placeNodePop);
 // passar o mouse num passo destaca a troca dele no grafo
 $("steps").addEventListener("mouseover", (e) => {
   const li = e.target.closest("li[data-keys]");
-  if (li) focusGraph({ edges: li.dataset.keys.split(" ").filter(Boolean), nodes: li.dataset.nodes.split(" ") });
+  hoverFocus(li ? { edges: li.dataset.keys.split(" ").filter(Boolean), nodes: li.dataset.nodes.split(" ") } : null);
 });
-$("steps").addEventListener("mouseleave", () => focusGraph(null));
+$("steps").addEventListener("mouseleave", () => hoverFocus(null));
 
 // ---------- builds salvas (localStorage) ----------
 const STORE = `dbo:builds:${GAME}`;
