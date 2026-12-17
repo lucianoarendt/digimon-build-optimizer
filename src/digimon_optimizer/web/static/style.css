@@ -139,14 +139,15 @@ svg.focus .node:not(.hl) { opacity: .35; }
 svg.focus .edge:not(.hl), svg.focus .elabel:not(.hl) { opacity: .1; }
 svg.focus .edge.hl { stroke: var(--accent); stroke-width: 2.4; }
 /* destaque leve do mouse: o resto só esmaece um pouco */
-svg.focus.soft .node:not(.hl) { opacity: .7; }
-svg.focus.soft .edge:not(.hl), svg.focus.soft .elabel:not(.hl) { opacity: .45; }
+svg.focus.soft .node:not(.hl) { opacity: .45; }
+svg.focus.soft .edge:not(.hl), svg.focus.soft .elabel:not(.hl) { opacity: .18; }
 @media (prefers-color-scheme: dark) {
   svg .elabel .cam { fill: #fd853a; }
   svg .elabel rect { fill: #1d2330; }
 }
 /* detalhes do Digimon clicado no grafo */
-.node-pop { position: absolute; z-index: 6; width: 360px; max-height: min(520px, 80vh); display: flex; flex-direction: column;
+.graph-box.has-pop { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 12px; align-items: start; }
+.node-pop { position: sticky; top: 72px; z-index: 6; max-height: calc(100vh - 88px); display: flex; flex-direction: column;
   background: var(--card); border: 1px solid var(--line); border-radius: 14px;
   box-shadow: 0 12px 32px rgba(16, 24, 40, .18), 0 2px 6px rgba(16, 24, 40, .08); font-size: 13.5px; }
 .pop-head { display: flex; gap: 12px; align-items: center; padding: 14px 14px 10px; border-bottom: 1px solid var(--line); }
@@ -171,9 +172,10 @@ svg.focus.soft .edge:not(.hl), svg.focus.soft .elabel:not(.hl) { opacity: .45; }
 .pop-skills li.want { background: color-mix(in srgb, var(--accent) 10%, transparent); }
 .pop-skills li.got { background: color-mix(in srgb, var(--start) 14%, transparent); font-weight: 600; }
 .pop-skills li.got .sname::after { content: " ✓"; color: var(--start); }
-.pop-foot { flex-wrap: nowrap; padding: 10px 14px 14px; border-top: 1px solid var(--line); }
+.pop-foot { flex-wrap: wrap; padding: 10px 14px 14px; border-top: 1px solid var(--line); }
 @media (max-width: 640px) {
-  .node-pop { position: fixed; left: 0 !important; right: 0; top: auto !important; bottom: 0; width: auto; max-height: 72vh;
+  .graph-box.has-pop { display: block; }
+  .node-pop { position: fixed; left: 0; right: 0; top: auto; bottom: 0; width: auto; max-height: 52vh;
     border-radius: 16px 16px 0 0; border-bottom: 0; box-shadow: 0 -8px 30px rgba(16, 24, 40, .25); z-index: 30; }
   .pop-foot { flex-wrap: wrap; padding-bottom: max(14px, env(safe-area-inset-bottom)); }
 }

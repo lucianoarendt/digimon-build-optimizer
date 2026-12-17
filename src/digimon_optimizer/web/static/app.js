@@ -659,30 +659,30 @@ function nodePopHtml(id) {
     </div>`;
 }
 
-function placeNodePop() {
-  const pop = $("node-pop");
-  if (pop.hidden || !openNode) return;
-  if (sheet.matches) { pop.style.left = pop.style.top = ""; return; }
-  const box = $("graph-box").getBoundingClientRect();
-  const nb = graph.svg.querySelector(`.node[data-id="${CSS.escape(openNode)}"] .nbox`).getBoundingClientRect();
-  const pw = pop.offsetWidth, gap = 14;
-  let left = nb.right - box.left + gap;
-  if (left + pw > box.width - 4) left = nb.left - box.left - gap - pw;  // não cabe à direita: vai para a esquerda
-  left = Math.max(4, Math.min(left, box.width - pw - 4));
-  // de preferência alinhado ao nó; sobe se for passar do fim da tela
-  const top = Math.max(4, Math.min(nb.top - box.top - 8, innerHeight - 12 - pop.offsetHeight - box.top));
-  pop.style.left = `${left}px`;
-  pop.style.top = `${top}px`;
+// Os detalhes ficam ao lado do grafo (no celular, numa folha embaixo): nada cobre o grafo destacado.
+// Só garante que o Digimon clicado continue à vista dentro da caixa do grafo.
+function revealNode(id) {
+  const n = graph?.svg.querySelector(`.node[data-id="${CSS.escape(id)}"] .nbox`);
+  if (!n) return;
+  const wrap = $("graph-wrap"), w = wrap.getBoundingClientRect(), r = n.getBoundingClientRect();
+  if (r.left < w.left || r.right > w.right) wrap.scrollLeft += (r.left + r.width / 2) - (w.left + w.width / 2);
+  if (r.top < w.top || r.bottom > w.bottom) wrap.scrollTop += (r.top + r.height / 2) - (w.top + w.height / 2);
+  // no celular a folha ocupa a metade de baixo da tela: o Digimon tem que ficar na metade de cima
+  if (sheet.matches) {
+    const r2 = n.getBoundingClientRect();
+    if (r2.top < 70 || r2.bottom > innerHeight * 0.45) window.scrollBy({ top: r2.top - 90, behavior: "smooth" });
+  }
 }
 
 function openNodePop(id) {
   if (!graph) return;
   openNode = id;
   const pop = $("node-pop");
-  const fill = () => { if (openNode === id) { pop.innerHTML = nodePopHtml(id); placeNodePop(); } };
+  const fill = () => { if (openNode === id) pop.innerHTML = nodePopHtml(id); };
   fill();
   pop.hidden = false;
-  placeNodePop();
+  $("graph-box").classList.add("has-pop");
+  requestAnimationFrame(() => revealNode(id));
   graph.svg.querySelectorAll(".node").forEach((n) => n.classList.toggle("sel", n.dataset.id === id));
   focusGraph(null);
   if (!evoData) loadEvo().then(fill);
@@ -695,6 +695,7 @@ function closeNodePop() {
   const was = openNode;
   openNode = null;
   pop.hidden = true;
+  $("graph-box").classList.remove("has-pop");
   if (graph) {
     graph.svg.querySelectorAll(".node.sel").forEach((n) => n.classList.remove("sel"));
     focusGraph(null);
@@ -721,7 +722,7 @@ function hoverFocus(f) {
   clearTimeout(hoverT);
   if (!f) { focusGraph(null); return; }
   // em cima do Digimon que está aberto, mantém o destaque forte dele
-  hoverT = setTimeout(() => focusGraph(f, !(openNode && !f.edges && f.nodes[0] === openNode)), 350);
+  hoverT = setTimeout(() => focusGraph(f, !(openNode && !f.edges && f.nodes[0] === openNode)), 120);
 }
 $("graph").addEventListener("mouseover", (e) => {
   const n = e.target.closest(".node"), k = e.target.closest("[data-key]");
@@ -743,8 +744,6 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape" && openNode
 document.addEventListener("click", (e) => {
   if (openNode && !e.target.closest("#node-pop") && !e.target.closest("#graph .node")) closeNodePop();
 });
-$("graph-wrap").addEventListener("scroll", placeNodePop, { passive: true });
-window.addEventListener("resize", placeNodePop);
 
 // passar o mouse num passo destaca a troca dele no grafo
 $("steps").addEventListener("mouseover", (e) => {
