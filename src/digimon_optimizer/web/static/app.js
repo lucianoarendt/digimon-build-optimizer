@@ -293,6 +293,7 @@ function el(tag, attrs = {}, text) {
 const GR = { NW: 184, NH: 50, GAP: 120, VGAP: 30, PADX: 26, PADY: 58, IC: 36, SKL: 14 };
 const edgeKey = (a, b) => [a, b].sort().join("|");
 let graph = null;  // {g, pos, svg} do grafo desenhado: usado pelo destaque e pelos detalhes
+let pinned = null;  // passo clicado na lista: a troca dele fica destacada no mapa
 
 // posições: pilha por ordem de aparição e depois algumas passadas puxando cada nó para a altura média
 // dos vizinhos das outras colunas, sem deixar dois nós se encostarem
@@ -382,6 +383,7 @@ function layoutGraph(g) {
 }
 
 function drawGraph(g) {
+  unpinStep();
   const svg = $("graph");
   svg.innerHTML = "";
   closeNodePop();
@@ -573,7 +575,7 @@ function drawGraph(g) {
 // soft = destaque leve, do mouse passando; o forte fica para o Digimon clicado
 function focusGraph(f, soft = false) {
   if (!graph) return;
-  const sel = !f && openNode ? { nodes: [openNode] } : f;
+  const sel = f || (openNode ? { nodes: [openNode] } : pinned);
   const svg = graph.svg;
   svg.classList.toggle("focus", !!sel);
   svg.classList.toggle("soft", !!f && soft);
@@ -715,7 +717,12 @@ $("graph").addEventListener("keydown", (e) => {
 // passar o mouse só destaca depois de parar um instante em cima (atravessar o grafo não apaga nada),
 // e sair do Digimon ou da seta volta tudo ao normal na hora
 let hoverT = 0, hoverKey = "";
+// depois de clicar num passo a página rola até o mapa e algum Digimon pode parar embaixo do mouse:
+// esse "hover" sem o mouse ter se mexido não pode apagar o destaque do passo
+let waitMove = false;
+document.addEventListener("mousemove", (e) => { if (waitMove && (e.movementX || e.movementY)) waitMove = false; }, { passive: true });
 function hoverFocus(f) {
+  if (waitMove) return;
   const key = f ? JSON.stringify(f) : "";
   if (key === hoverKey) return;
   hoverKey = key;
@@ -734,23 +741,41 @@ $("graph").addEventListener("mouseleave", () => hoverFocus(null));
 $("graph").addEventListener("focusin", (e) => { const n = e.target.closest(".node"); if (n && n.matches(":focus-visible")) focusGraph({ nodes: [n.dataset.id] }, true); });
 $("graph").addEventListener("focusout", () => hoverFocus(null));
 // clicar no fundo do grafo também limpa o destaque
-$("graph").addEventListener("click", (e) => { if (!e.target.closest(".node")) { hoverFocus(null); if (openNode) closeNodePop(); } });
+$("graph").addEventListener("click", (e) => { if (!e.target.closest(".node")) { unpinStep(); hoverFocus(null); if (openNode) closeNodePop(); } });
 $("node-pop").addEventListener("click", (e) => {
   if (e.target.closest(".pop-x")) closeNodePop();
   // abrir a árvore: o caminho fica guardado na aba e volta quando o otimizador abrir de novo
   if (e.target.closest("[data-tree]")) saveLast();
 });
-document.addEventListener("keydown", (e) => { if (e.key === "Escape" && openNode) closeNodePop(); });
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  if (openNode) closeNodePop(); else if (pinned) { unpinStep(); focusGraph(null); }
+});
 document.addEventListener("click", (e) => {
   if (openNode && !e.target.closest("#node-pop") && !e.target.closest("#graph .node")) closeNodePop();
 });
 
 // passar o mouse num passo destaca a troca dele no grafo
-$("steps").addEventListener("mouseover", (e) => {
+// Clicar num passo leva até o mapa e deixa a troca dele destacada (fica até clicar no fundo do mapa,
+// apertar Esc ou clicar no mesmo passo de novo). Passar o mouse não fazia sentido: o mapa fica longe da lista.
+function unpinStep() {
+  pinned = null;
+  document.querySelectorAll("#steps li.pinned").forEach((x) => x.classList.remove("pinned"));
+}
+$("steps").addEventListener("click", (e) => {
   const li = e.target.closest("li[data-keys]");
-  hoverFocus(li ? { edges: li.dataset.keys.split(" ").filter(Boolean), nodes: li.dataset.nodes.split(" ") } : null);
+  if (!li || e.target.closest("a")) return;
+  const again = li.classList.contains("pinned");
+  unpinStep();
+  if (openNode) closeNodePop();
+  if (again) { focusGraph(null); return; }
+  pinned = { edges: li.dataset.keys.split(" ").filter(Boolean), nodes: li.dataset.nodes.split(" ") };
+  li.classList.add("pinned");
+  clearTimeout(hoverT); hoverKey = ""; waitMove = true;
+  focusGraph(null);
+  $("graph-box").scrollIntoView({ block: "start", behavior: "smooth" });
+  revealNode(pinned.nodes[0]);
 });
-$("steps").addEventListener("mouseleave", () => hoverFocus(null));
 
 // ---------- builds salvas (localStorage) ----------
 const STORE = `dbo:builds:${GAME}`;
