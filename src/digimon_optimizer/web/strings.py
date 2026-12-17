@@ -178,6 +178,8 @@ S: dict[str, tuple[str, str]] = {
                       "Drag the graph sideways to see the whole path."),
     "opt.graph_label": ("Grafo do caminho", "Path graph"),
     "opt.steps": ("Passo a passo", "Step by step"),
+    "opt.steps_hint": ("Clique num passo para vê-lo destacado no mapa do caminho.",
+                       "Click a step to see it highlighted on the path map."),
     # ---------- onde upar ----------
     "grind.h1": ("Onde upar", "Where to grind"),
     "grind.sub": (

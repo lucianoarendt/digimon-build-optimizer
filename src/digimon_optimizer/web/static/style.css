@@ -586,3 +586,7 @@ svg .nicon { pointer-events: none; }
 .combo-skill .combo-list li[role=option] { min-height: 38px; }
 .combo-skill .combo-list img { width: 22px; height: 22px; margin: 0 2px; border-radius: 0; background: none; object-fit: contain; }
 .tree-back { margin: 0 0 12px; }
+#steps li[data-keys] { cursor: pointer; border-radius: 6px; margin-left: -6px; padding-left: 6px; transition: background .15s; }
+#steps li[data-keys]:hover { background: color-mix(in srgb, var(--accent) 7%, transparent); }
+#steps li.pinned { background: color-mix(in srgb, var(--accent) 14%, transparent); box-shadow: inset 3px 0 0 var(--accent); }
+#graph-box { scroll-margin-top: 72px; }
