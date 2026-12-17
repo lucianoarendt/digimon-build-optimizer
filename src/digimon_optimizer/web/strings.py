@@ -168,12 +168,20 @@ S: dict[str, tuple[str, str]] = {
     "opt.leg_target": ("alvo", "target"),
     "opt.leg_both": ("ida e volta", "round trip"),
     "opt.leg_note": (
-        'Colunas = estágio. Etiqueta na seta = nível a atingir antes de trocar (e o CAM, quando a troca exige); '
+        'Cada Digimon aparece uma vez; colunas = estágio. Etiqueta na seta = nível a atingir antes de trocar (e o CAM, quando a troca exige); '
         '×N = quantas vezes a troca acontece (em ida e volta, quantas voltas). Clique num Digimon para ver os '
         'detalhes dele.',
-        'Columns = stage. Label on an arrow = level to reach before switching (and the CAM, when the switch '
+        'Each Digimon shows up once; columns = stage. Label on an arrow = level to reach before switching (and the CAM, when the switch '
         'requires it); ×N = how many times the switch happens (for round trips, how many loops). Click a Digimon '
         'to see its details.'),
+    "opt.view_label": ("Formato do caminho", "Path format"),
+    "opt.view_timeline": ("Linha do tempo", "Timeline"),
+    "opt.view_map": ("Mapa", "Map"),
+    "opt.leg_tl": (
+        "Leia de cima para baixo: cada linha é um passo, na coluna do estágio. Seta para a direita = digievoluir, "
+        "para a esquerda = devolver. ↻ N× = repita as duas linhas N vezes. Clique num Digimon para ver os detalhes.",
+        "Read top to bottom: each row is a step, in its stage column. Arrow to the right = Digivolve, to the left = "
+        "De-Digivolve. ↻ N× = repeat the two rows N times. Click a Digimon to see its details."),
     "opt.drag_hint": ("Arraste o grafo para o lado para ver o caminho todo.",
                       "Drag the graph sideways to see the whole path."),
     "opt.graph_label": ("Grafo do caminho", "Path graph"),
@@ -282,6 +290,8 @@ S: dict[str, tuple[str, str]] = {
     "js.step_after": ("ABI {abi}, nível máx. {max}", "ABI {abi}, max level {max}"),
     "js.step_train": ("Treino no DigiFarm antes de digievoluir: {x}", "DigiFarm training before Digivolving: {x}"),
     "js.node_open": ("{x}: ver detalhes", "{x}: see details"),
+    "js.tl_level": ("Nv {lv}", "Lv {lv}"),
+    "js.tl_level_exp": ("Nv {lv} · {exp} EXP", "Lv {lv} · {exp} EXP"),
     "js.tag_start": ("Início", "Start"),
     "js.tag_target": ("Alvo", "Target"),
     "js.tag_target_abi": ("Alvo · ABI {x}", "Target · ABI {x}"),

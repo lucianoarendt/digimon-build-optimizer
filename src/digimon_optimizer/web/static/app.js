@@ -225,7 +225,7 @@ function render(d) {
   $("jump").innerHTML = `<a href="${R.tree}#${alvo}">${esc(t("see_in_tree", { x: last.form.target }))}</a>`
     + `<a href="${R.skills}?digimon=${alvo}">${t("recommend_skills")}</a>`;
   $("steps").innerHTML = d.steps.map(stepHtml).join("");
-  drawGraph(d.graph);
+  drawPath(d);
   saveLast();
 }
 
@@ -356,15 +356,53 @@ function layoutGraph(g) {
   return { cols, pos, W, H };
 }
 
-function drawGraph(g) {
+const targetTag = (n) => (n.final_abi != null ? t("tag_target_abi", { x: n.final_abi }) : t("tag_target"));
+let clipN = 0;
+// cartão de um Digimon: ícone, nome e linhas embaixo ({skill} = skill aprendida, {text} = texto simples)
+function drawCard(defs, n, x, y, lines, tagTxt, extraCls = "") {
+  const { NW, NH, IC, SKL } = GR;
+  const h = NH + Math.max(0, lines.length - 1) * SKL;
+  const gEl = el("g", { class: `node${n.start && tagTxt ? " start" : ""}${n.target && tagTxt ? " target" : ""}${extraCls}`, "data-id": n.id,
+    tabindex: 0, role: "button", "aria-label": t("node_open", { x: n.name }) });
+  gEl.appendChild(el("rect", { x, y, width: NW, height: h, rx: 10, class: "nbox", fill: `var(--stage${n.stage_index})` }));
+  // ícone à esquerda, recortado com cantos arredondados
+  const pad = (NH - IC) / 2, clip = `clip-${++clipN}`;
+  const cp = el("clipPath", { id: clip });
+  cp.appendChild(el("rect", { x: x + pad, y: y + pad, width: IC, height: IC, rx: 7 }));
+  defs.appendChild(cp);
+  const im = el("image", { href: iconUrl(n.id), x: x + pad, y: y + pad, width: IC, height: IC, "clip-path": `url(#${clip})`, class: "nicon" });
+  im.addEventListener("error", () => im.remove());
+  gEl.appendChild(im);
+  const tx = x + pad + IC + 9, tw = NW - (pad + IC + 9) - 8;
+  const name = el("text", { x: tx, y: y + (lines.length ? 19 : NH / 2), "dominant-baseline": "central", class: "nname" }, n.name);
+  gEl.appendChild(name);
+  // uma linha por item: ícone do tipo e nome centralizados na mesma linha (cy), independente da fonte
+  const SI = 11;
+  lines.forEach((l, i) => {
+    const cy = y + 34 + i * SKL, u = l.skill ? skillIconUrl(l.skill) : "";
+    if (u) gEl.appendChild(el("image", { href: u, x: tx, y: cy - SI / 2, width: SI, height: SI, class: "skicon" }));
+    const off = u ? SI + 4 : 0;
+    const sk = el("text", { x: tx + off, y: cy, "dominant-baseline": "central", class: l.skill ? "skill" : "meta" },
+      l.skill ? (u ? "" : "+ ") + l.skill : l.text);
+    gEl.appendChild(sk);
+    fit(sk, tw - off);
+  });
+  fit(name, tw);
+  // etiqueta de início / alvo em cima da borda (o alvo mostra o ABI final)
+  if (tagTxt) {
+    const tag = el("g", { class: `ntag ${n.target ? "target" : "start"}` });
+    const tt = el("text", { x: x + 20, y, "dominant-baseline": "central" }, tagTxt);
+    tag.append(el("rect", { x: x + 12, y: y - 9, width: 10, height: 18, rx: 9 }), tt);
+    gEl.appendChild(tag);
+    requestAnimationFrame(() => { try { tag.firstChild.setAttribute("width", tt.getComputedTextLength() + 16); } catch { /* fora da tela */ } });
+  }
+  return gEl;
+}
+
+function svgStart(W, H) {
   const svg = $("graph");
   svg.innerHTML = "";
   closeNodePop();
-  const { NW, NH, PADX, IC, SKL } = GR;
-  const { cols, pos, W: W0, H } = layoutGraph(g);
-  let W = W0;  // cresce se um arco ou etiqueta passar da borda direita
-  graph = { g, pos, svg };
-
   const defs = el("defs");
   for (const [id, cls] of [["arr", "muted"], ["arr-both", "accent"]]) {
     const m = el("marker", { id, viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 6.5, markerHeight: 6.5, orient: "auto-start-reverse" });
@@ -372,6 +410,131 @@ function drawGraph(g) {
     defs.appendChild(m);
   }
   svg.appendChild(defs);
+  if (W) { svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("width", W); svg.setAttribute("height", H); }
+  return { svg, defs };
+}
+
+// pílula de texto (etiqueta numa seta)
+function pill(layer, cx, cy, parts, cls, key) {
+  const gl = el("g", { class: `elabel${cls ? " " + cls : ""}`, ...(key ? { "data-key": key } : {}) });
+  const rect = el("rect", { rx: 9, height: 18, y: cy - 9 });
+  const tx = el("text", { x: cx, y: cy, "dominant-baseline": "central", "text-anchor": "middle" });
+  for (const [s, c] of parts) tx.appendChild(c ? el("tspan", { class: c }, s) : document.createTextNode(s));
+  gl.append(rect, tx);
+  layer.appendChild(gl);
+  let w;
+  try { w = tx.getComputedTextLength(); } catch { w = 0; }
+  if (!w) w = tx.textContent.length * 6.3;
+  w += 14;
+  rect.setAttribute("x", cx - w / 2); rect.setAttribute("width", w);
+  return { x: cx - w / 2, y: cy - 9, w, h: 18 };
+}
+
+// ---------- linha do tempo ----------
+// Uma linha por passo, em ordem, na coluna do estágio: subir de coluna = digievoluir, voltar = devolver.
+// Nenhuma seta cruza outra; ciclos repetidos ganham um colchete "×N".
+const TL = { GAP: 64, VGAP: 20, PADX: 26, PADY: 52 };
+function drawTimeline(d) {
+  const g = d.graph, { NW } = GR;
+  const node = Object.fromEntries(g.nodes.map((n) => [n.id, n]));
+  const cols = [...new Set(g.nodes.map((n) => n.stage_index))].sort((a, b) => a - b);
+  const colOf = Object.fromEntries(cols.map((c, i) => [c, i]));
+  const colX = (c) => TL.PADX + c * (NW + TL.GAP);
+  // linhas: um passo = uma linha; um ciclo = duas linhas com colchete
+  const rows = [];
+  d.steps.forEach((s) => {
+    if (s.kind === "loop") s.steps.forEach((x, i) => rows.push({ ...x, loop: s.repeat, loopFirst: i === 0 }));
+    else rows.push(s);
+  });
+  for (const r of rows) {
+    const n = node[r.species_id];
+    r.c = colOf[n.stage_index];
+    r.x = colX(r.c);
+    r.lines = [{ text: r.exp > 0 ? t("tl_level_exp", { lv: r.level, exp: fmt(r.exp) }) : t("tl_level", { lv: r.level }) },
+      ...[...new Set(r.learned)].map((x) => ({ skill: x }))];
+    r.h = GR.NH + (r.lines.length - 1) * GR.SKL;
+  }
+  // em escada: o próximo cartão começa logo abaixo do meio do anterior (fica em outra coluna), mas nunca
+  // encosta num cartão anterior da mesma coluna, e a seta que entra numa coluna passa abaixo do que já está nela
+  const bottom = {};
+  let y = TL.PADY;
+  rows.forEach((r, i) => {
+    const nx = rows[i + 1];
+    let yy = Math.max(y, (bottom[r.c] ?? -1e9) + TL.VGAP);
+    if (nx && nx.c !== r.c) yy = Math.max(yy, (bottom[nx.c] ?? -1e9) + 14 - r.h / 2);
+    r.y = yy;
+    bottom[r.c] = yy + r.h;
+    y = nx && nx.c !== r.c ? yy + r.h / 2 + 26 : yy + r.h + TL.VGAP;
+  });
+  y = Math.max(...rows.map((r) => r.y + r.h)) + TL.VGAP;
+  const W = colX(cols.length - 1) + NW + TL.PADX + 70, H = y + 10;
+  const { svg, defs } = svgStart(W, H);
+  graph = { g, svg };
+  cols.forEach((c, i) => {
+    const x = colX(i);
+    svg.appendChild(el("rect", { x: x - 12, y: 8, width: NW + 24, height: H - 16, rx: 14, class: "col-band" }));
+    svg.appendChild(el("text", { x: x + NW / 2, y: 30, "text-anchor": "middle", class: "stage-label" }, STAGE_NAMES[g.stages[c]] || g.stages[c]));
+  });
+  const edgeLayer = el("g", { class: "edges" }), nodeLayer = el("g", { class: "nodes" }), labelLayer = el("g", { class: "labels" });
+  svg.append(edgeLayer, nodeLayer, labelLayer);
+  rows.forEach((r, i) => {
+    const n = node[r.species_id], nx = rows[i + 1];
+    const first = i === 0, lastRow = i === rows.length - 1;
+    nodeLayer.appendChild(drawCard(defs, n, r.x, r.y, r.lines, first ? t("tag_start") : lastRow ? targetTag(n) : "", " tl"));
+    if (!nx) return;
+    // seta: sai pela lateral na altura do meio do cartão e desce até o topo do próximo
+    const key = edgeKey(r.species_id, nx.species_id), cy = r.y + r.h / 2;
+    let dPath, lx;
+    if (nx.c === r.c) {
+      const x = r.x + NW / 2;
+      dPath = `M${x},${r.y + r.h + 1} V${nx.y - 1}`;
+      lx = x + 40;
+    } else {
+      const right = nx.c > r.c, x1 = right ? r.x + NW + 1 : r.x - 1, x2 = nx.x + NW / 2, rad = 16;
+      dPath = `M${x1},${cy} H${x2 + (right ? -rad : rad)} Q${x2},${cy} ${x2},${cy + rad} V${nx.y - 1}`;
+      lx = (x1 + x2) / 2;
+    }
+    const e = el("path", { d: dPath, class: `edge${r.action === "devolve" ? " down" : ""}`, "data-key": key, "marker-end": "url(#arr)" });
+    edgeLayer.appendChild(e);
+    edgeLayer.appendChild(el("path", { d: dPath, class: "edge-hit", "data-key": key }));
+    const parts = [];
+    if (r.cam_required > 0) parts.push([`CAM ${r.cam_required}`, "cam"]);
+    if (Object.keys(r.training || {}).length) parts.push([`${parts.length ? " · " : ""}DigiFarm`, "train"]);
+    if (parts.length) pill(labelLayer, lx, nx.c === r.c ? (r.y + r.h + nx.y) / 2 : cy, parts, "", key);
+  });
+  // colchete à direita das duas linhas de um ciclo, com "×N"
+  rows.forEach((r, i) => {
+    if (!r.loopFirst) return;
+    const b = rows[i + 1], x = Math.max(r.x, b.x) + NW + 14, y1 = r.y + 6, y2 = b.y + b.h - 6;
+    labelLayer.appendChild(el("path", { d: `M${x - 6},${y1} H${x} V${y2} H${x - 6}`, class: "loop-br" }));
+    pill(labelLayer, x + 26, (y1 + y2) / 2, [[`↻ ${r.loop}×`, ""]], "count");
+  });
+  focusGraph(null);
+}
+
+// mostra o caminho no formato escolhido (linha do tempo ou mapa)
+const VIEW = "dbo:path-view";
+function drawPath(d) {
+  let v = "timeline";
+  try { v = localStorage.getItem(VIEW) || v; } catch { /* sem armazenamento */ }
+  document.querySelectorAll("#path-view button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.view === v)));
+  $("leg-map").hidden = v !== "map";
+  $("leg-tl").hidden = v === "map";
+  if (v === "map") drawGraph(d.graph); else drawTimeline(d);
+}
+$("path-view").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-view]");
+  if (!b || !last) return;
+  try { localStorage.setItem(VIEW, b.dataset.view); } catch { /* sem armazenamento */ }
+  drawPath(last.data);
+});
+
+function drawGraph(g) {
+  const { NW, PADX } = GR;
+  const { cols, pos, W: W0, H } = layoutGraph(g);
+  let W = W0;  // cresce se um arco ou etiqueta passar da borda direita
+  const { svg, defs } = svgStart();
+  graph = { g, pos, svg };
 
   // faixa de fundo e título de cada coluna
   cols.forEach((c, i) => {
@@ -468,43 +631,8 @@ function drawGraph(g) {
 
   for (const n of g.nodes) {
     const p = pos[n.id];
-    const gEl = el("g", { class: `node${n.start ? " start" : ""}${n.target ? " target" : ""}`, "data-id": n.id,
-      tabindex: 0, role: "button", "aria-label": t("node_open", { x: n.name }) });
-    gEl.appendChild(el("rect", { x: p.x, y: p.y, width: NW, height: p.h, rx: 10, class: "nbox", fill: `var(--stage${n.stage_index})` }));
-    // ícone à esquerda, recortado com cantos arredondados
-    const pad = (NH - IC) / 2, clip = `clip-${n.id}`;
-    const cp = el("clipPath", { id: clip });
-    cp.appendChild(el("rect", { x: p.x + pad, y: p.y + pad, width: IC, height: IC, rx: 7 }));
-    defs.appendChild(cp);
-    const im = el("image", { href: iconUrl(n.id), x: p.x + pad, y: p.y + pad, width: IC, height: IC, "clip-path": `url(#${clip})`, class: "nicon" });
-    im.addEventListener("error", () => im.remove());
-    gEl.appendChild(im);
-    const tx = p.x + pad + IC + 9, tw = NW - (pad + IC + 9) - 8;
-    const name = el("text", { x: tx, y: p.y + (n.learned ? 21 : NH / 2), "dominant-baseline": "central", class: "nname" }, n.name);
-    gEl.appendChild(name);
-    if (n.learned) {
-      // uma linha por skill: ícone do tipo e nome centralizados na mesma linha (cy), independente da fonte
-      const SI = 11;
-      [...new Set(n.learned)].forEach((s, i) => {
-        const cy = p.y + 35 + i * SKL, u = skillIconUrl(s);
-        if (u) gEl.appendChild(el("image", { href: u, x: tx, y: cy - SI / 2, width: SI, height: SI, class: "skicon" }));
-        const off = u ? SI + 4 : 0;
-        const sk = el("text", { x: tx + off, y: cy, "dominant-baseline": "central", class: "skill" }, (u ? "" : "+ ") + s);
-        gEl.appendChild(sk);
-        fit(sk, tw - off);
-      });
-    }
-    fit(name, tw);
-    // etiqueta de início / alvo em cima da borda (o alvo mostra o ABI final)
-    if (n.start || n.target) {
-      const txt = n.target ? (n.final_abi != null ? t("tag_target_abi", { x: n.final_abi }) : t("tag_target")) : t("tag_start");
-      const tag = el("g", { class: `ntag ${n.target ? "target" : "start"}` });
-      const tt = el("text", { x: p.x + 20, y: p.y, "dominant-baseline": "central" }, txt);
-      tag.append(el("rect", { x: p.x + 12, y: p.y - 9, width: 10, height: 18, rx: 9 }), tt);
-      gEl.appendChild(tag);
-      requestAnimationFrame(() => { try { tag.firstChild.setAttribute("width", tt.getComputedTextLength() + 16); } catch { /* fora da tela */ } });
-    }
-    nodeLayer.appendChild(gEl);
+    nodeLayer.appendChild(drawCard(defs, n, p.x, p.y, [...new Set(n.learned || [])].map((x) => ({ skill: x })),
+      n.start ? t("tag_start") : n.target ? targetTag(n) : ""));
   }
 
   // etiquetas: primeira posição ao longo da seta que não cobre nada; se nenhuma serve, a que cobre menos
@@ -584,7 +712,7 @@ function describeEdge(e, g) {
 
 // ---------- detalhes de um Digimon do caminho ----------
 // A árvore inteira (requisitos, skills herdáveis, atributo) só é baixada no primeiro clique.
-let openNode = null, evoData = null, evoLoading = null;
+let openNode = null, openEl = null, evoData = null, evoLoading = null;
 const loadEvo = () => (evoLoading ||= fetch(`/api/${GAME}/evolutions`).then((r) => r.json()).then((d) => (evoData = d)).catch(() => null));
 const cap1 = (s) => (s ? s[0].toUpperCase() + s.slice(1) : "");
 
@@ -635,7 +763,7 @@ function placeNodePop() {
   if (pop.hidden || !openNode) return;
   if (sheet.matches) { pop.style.left = pop.style.top = ""; return; }
   const box = $("graph-box").getBoundingClientRect();
-  const nb = graph.svg.querySelector(`.node[data-id="${CSS.escape(openNode)}"] .nbox`).getBoundingClientRect();
+  const nb = (openEl?.isConnected ? openEl : graph.svg.querySelector(`.node[data-id="${CSS.escape(openNode)}"]`)).querySelector(".nbox").getBoundingClientRect();
   const pw = pop.offsetWidth, gap = 14;
   let left = nb.right - box.left + gap;
   if (left + pw > box.width - 4) left = nb.left - box.left - gap - pw;  // não cabe à direita: vai para a esquerda
@@ -646,15 +774,16 @@ function placeNodePop() {
   pop.style.top = `${top}px`;
 }
 
-function openNodePop(id) {
+function openNodePop(id, elem) {
   if (!graph) return;
   openNode = id;
+  openEl = elem;
   const pop = $("node-pop");
   const fill = () => { if (openNode === id) { pop.innerHTML = nodePopHtml(id); placeNodePop(); } };
   fill();
   pop.hidden = false;
   placeNodePop();
-  graph.svg.querySelectorAll(".node").forEach((n) => n.classList.toggle("sel", n.dataset.id === id));
+  graph.svg.querySelectorAll(".node").forEach((n) => n.classList.toggle("sel", n === elem));
   focusGraph(null);
   if (!evoData) loadEvo().then(fill);
   if (sheet.matches) pop.querySelector(".pop-x").focus({ preventScroll: true });
@@ -669,18 +798,19 @@ function closeNodePop() {
   if (graph) {
     graph.svg.querySelectorAll(".node.sel").forEach((n) => n.classList.remove("sel"));
     focusGraph(null);
-    if (was) graph.svg.querySelector(`.node[data-id="${CSS.escape(was)}"]`)?.focus({ preventScroll: true });
+    if (was && openEl?.isConnected) openEl.focus({ preventScroll: true });
   }
+  openEl = null;
 }
 
 const sheet = matchMedia("(max-width: 640px)");
 $("graph").addEventListener("click", (e) => {
   const n = e.target.closest(".node");
-  if (n) { if (openNode === n.dataset.id) closeNodePop(); else openNodePop(n.dataset.id); }
+  if (n) { if (openEl === n) closeNodePop(); else openNodePop(n.dataset.id, n); }
 });
 $("graph").addEventListener("keydown", (e) => {
   const n = e.target.closest(".node");
-  if (n && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openNodePop(n.dataset.id); }
+  if (n && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openNodePop(n.dataset.id, n); }
 });
 $("graph").addEventListener("mouseover", (e) => {
   const n = e.target.closest(".node"), k = e.target.closest("[data-key]");

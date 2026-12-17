@@ -142,6 +142,16 @@ svg.focus .edge.hl { stroke: var(--accent); stroke-width: 2.4; }
   svg .elabel .cam { fill: #fd853a; }
   svg .elabel rect { fill: #1d2330; }
 }
+.path-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
+.path-head h2 { margin: 0; }
+.seg { display: inline-flex; padding: 3px; gap: 2px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); }
+.seg button { margin: 0; padding: 4px 14px; border: 0; border-radius: 999px; background: none; color: var(--muted); font-size: 13px; font-weight: 600; }
+.seg button[aria-pressed=true] { background: var(--card); color: var(--ink); box-shadow: var(--shadow), 0 0 0 1px var(--line); }
+#leg-tl { font-size: 13px; }
+svg .meta { fill: var(--muted); font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; }
+svg .edge.down { stroke-dasharray: 5 4; }
+svg .loop-br { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
+svg .elabel .train { fill: var(--warn); }
 /* detalhes do Digimon clicado no grafo */
 .node-pop { position: absolute; z-index: 6; width: 360px; max-height: min(520px, 80vh); display: flex; flex-direction: column;
   background: var(--card); border: 1px solid var(--line); border-radius: 14px;
