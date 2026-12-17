@@ -76,6 +76,9 @@
     <h3>{{opt.special_h}}</h3>
     <!-- geral: marca/desmarca todas as de baixo; fica "meio marcada" quando só algumas estão -->
     <label class="inline"><input type="checkbox" id="allow_special"> {{js.allow_special}}</label>
+    <!-- os tipos ficam recolhidos; abre sozinho quando só alguns estão marcados -->
+    <details class="sub-tipos" id="special-types">
+    <summary>{{opt.sp_by_type}} <span class="muted" id="sp-count"></span></summary>
     <div class="sub-opcoes" role="group" aria-label="{{opt.special_h}}">
       <label class="inline"><input type="checkbox" class="special-kind" value="item"> {{opt.sp_item}}</label>
       <label class="inline"><input type="checkbox" class="special-kind" value="dna"> {{opt.sp_dna}}</label>
@@ -83,6 +86,7 @@
       <label class="inline"><input type="checkbox" id="hackers_memory"> {{js.hackers_memory}}</label>
       <small>{{opt.hackers_memory_hint}}</small>
     </div>
+    </details>
   </details>
 </form>
 
@@ -134,6 +138,6 @@
 {{@footer}}
 <script src="/static/vendor/gsap.min.js?v=3.15.1"></script>
 <script src="/static/chase.js?v=3"></script>
-<script src="/static/app.js?v=17"></script>
+<script src="/static/app.js?v=18"></script>
 </body>
 </html>
