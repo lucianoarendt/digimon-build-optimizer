@@ -121,22 +121,16 @@
       <div class="jump" id="jump"></div>
     </div>
     <div class="card">
-      <div class="path-head">
-        <h2 class="ti ti-blanc">{{opt.path}}</h2>
-        <div class="seg" id="path-view" role="group" aria-label="{{opt.view_label}}">
-          <button type="button" data-view="timeline" aria-pressed="true">{{opt.view_timeline}}</button>
-          <button type="button" data-view="map" aria-pressed="false">{{opt.view_map}}</button>
-        </div>
-      </div>
-      <p class="legend muted" id="leg-tl">{{opt.leg_tl}}</p>
-      <p class="legend" id="leg-map" hidden>
+      <h2 class="ti ti-blanc">{{opt.path}}</h2>
+      <p class="legend">
+        <span class="sw start"></span> {{opt.leg_start}}
+        <span class="sw target"></span> {{opt.leg_target}}
         <span class="arrow-key">⇄</span> {{opt.leg_both}}
         <span class="muted">{{opt.leg_note}}</span>
       </p>
       <p class="mobile-hint">{{opt.drag_hint}}</p>
       <div class="graph-box" id="graph-box">
-        <div class="flow" id="flow"></div>
-        <div class="graph-wrap" id="graph-wrap" hidden><svg id="graph" role="group" aria-label="{{opt.graph_label}}"></svg></div>
+        <div class="graph-wrap" id="graph-wrap"><svg id="graph" role="group" aria-label="{{opt.graph_label}}"></svg></div>
         <aside class="node-pop" id="node-pop" aria-live="polite" hidden></aside>
       </div>
     </div>
@@ -153,6 +147,6 @@
 {{@footer}}
 <script src="/static/vendor/gsap.min.js?v=3.15.1"></script>
 <script src="/static/chase.js?v=3"></script>
-<script src="/static/app.js?v=22"></script>
+<script src="/static/app.js?v=23"></script>
 </body>
 </html>
