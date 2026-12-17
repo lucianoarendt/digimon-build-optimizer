@@ -152,6 +152,37 @@ svg .meta { fill: var(--muted); font-size: 11px; font-weight: 600; font-variant-
 svg .edge.down { stroke-dasharray: 5 4; }
 svg .loop-br { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
 svg .elabel .train { fill: var(--warn); }
+/* sequência: o caminho como uma frase de cartões */
+.flow { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 6px; padding: 18px 14px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
+.fnode { position: relative; display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 6px 12px 6px 6px; min-height: 48px; max-width: 230px;
+  border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent); border-radius: 10px; color: var(--ink); text-align: left; font-weight: 400; transition: opacity .15s, border-color .15s, box-shadow .15s; }
+.fnode.s0 { background: var(--stage0); } .fnode.s1 { background: var(--stage1); } .fnode.s2 { background: var(--stage2); }
+.fnode.s3 { background: var(--stage3); } .fnode.s4 { background: var(--stage4); } .fnode.s5 { background: var(--stage5); } .fnode.s6 { background: var(--stage6); }
+.fnode:hover, .fnode:focus-visible, .fnode.sel { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.fnode.start { border: 2px solid var(--start); } .fnode.target { border: 2px solid var(--target); }
+.ficon { width: 34px; height: 34px; margin: 0; border-radius: 7px; flex: none; }
+.ftxt { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.ftxt b { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ftxt small { font-size: 11.5px; color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fskill { font-size: 11px; color: var(--muted); white-space: nowrap; }
+.fskill .sicon { width: 12px; height: 12px; vertical-align: -2px; margin-right: 3px; }
+.ftag { position: absolute; top: -9px; left: 10px; padding: 0 7px; border-radius: 999px; font-size: 10px; font-weight: 700; line-height: 16px; white-space: nowrap; }
+.fnode.start .ftag { background: var(--start); color: #fff; } .fnode.target .ftag { background: var(--target); color: #3b1d00; }
+.farrow { display: inline-flex; flex-direction: column; align-items: center; gap: 1px; min-width: 52px; color: var(--muted); transition: opacity .15s; }
+.farrow svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.farrow.up { color: var(--accent); }
+.farrow small { font-size: 10.5px; font-weight: 600; }
+.farrow .cam-badge { font-size: 10px; }
+.farrow .farm { font-size: 10px; font-weight: 600; color: var(--warn); }
+.fthen { color: var(--muted); font-size: 20px; padding: 0 2px; }
+.floop { display: inline-flex; flex-direction: column; gap: 6px; padding: 8px 10px 6px; border: 1.5px dashed color-mix(in srgb, var(--accent) 60%, transparent); border-radius: 14px;
+  background: color-mix(in srgb, var(--accent) 5%, transparent); }
+.floop-h { font-size: 12px; font-weight: 700; color: var(--accent); }
+.floop-in { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.floop-f { font-size: 11.5px; }
+.flow.focus .fnode:not(.hl) { opacity: .35; }
+.flow.focus .farrow:not(.hl) { opacity: .25; }
+@media (max-width: 640px) { .flow { padding: 16px 8px 10px; gap: 12px 4px; } .fnode { max-width: 100%; } .farrow { min-width: 44px; } }
 /* detalhes do Digimon clicado no grafo */
 .node-pop { position: absolute; z-index: 6; width: 360px; max-height: min(520px, 80vh); display: flex; flex-direction: column;
   background: var(--card); border: 1px solid var(--line); border-radius: 14px;

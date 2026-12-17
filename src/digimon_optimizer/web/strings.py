@@ -175,13 +175,14 @@ S: dict[str, tuple[str, str]] = {
         'requires it); ×N = how many times the switch happens (for round trips, how many loops). Click a Digimon '
         'to see its details.'),
     "opt.view_label": ("Formato do caminho", "Path format"),
-    "opt.view_timeline": ("Linha do tempo", "Timeline"),
+    "opt.view_timeline": ("Sequência", "Sequence"),
     "opt.view_map": ("Mapa", "Map"),
     "opt.leg_tl": (
-        "Leia de cima para baixo: cada linha é um passo, na coluna do estágio. Seta para a direita = digievoluir, "
-        "para a esquerda = devolver. ↻ N× = repita as duas linhas N vezes. Clique num Digimon para ver os detalhes.",
-        "Read top to bottom: each row is a step, in its stage column. Arrow to the right = Digivolve, to the left = "
-        "De-Digivolve. ↻ N× = repeat the two rows N times. Click a Digimon to see its details."),
+        "Leia como texto, da esquerda para a direita. Seta para cima = digievolui, para baixo = devolve. "
+        "Num bloco \"Repita\", faça a ida e volta de dentro dele o número de vezes indicado. "
+        "Clique num Digimon para ver os detalhes.",
+        "Read it like text, left to right. Arrow up = Digivolve, arrow down = De-Digivolve. In a \"Repeat\" "
+        "block, do the round trip inside it the number of times shown. Click a Digimon to see its details."),
     "opt.drag_hint": ("Arraste o grafo para o lado para ver o caminho todo.",
                       "Drag the graph sideways to see the whole path."),
     "opt.graph_label": ("Grafo do caminho", "Path graph"),
@@ -292,6 +293,10 @@ S: dict[str, tuple[str, str]] = {
     "js.node_open": ("{x}: ver detalhes", "{x}: see details"),
     "js.tl_level": ("Nv {lv}", "Lv {lv}"),
     "js.tl_level_exp": ("Nv {lv} · {exp} EXP", "Lv {lv} · {exp} EXP"),
+    "js.fl_evolve": ("digievolui", "Digivolve"),
+    "js.fl_devolve": ("devolve", "De-Digivolve"),
+    "js.fl_repeat": ("↻ Repita {n} vezes", "↻ Repeat {n} times"),
+    "js.fl_loop_total": ("{exp} EXP no total · ABI {abi} no fim", "{exp} EXP in total · ABI {abi} at the end"),
     "js.tag_start": ("Início", "Start"),
     "js.tag_target": ("Alvo", "Target"),
     "js.tag_target_abi": ("Alvo · ABI {x}", "Target · ABI {x}"),
