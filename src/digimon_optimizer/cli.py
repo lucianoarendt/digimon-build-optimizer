@@ -92,7 +92,10 @@ def main(argv=None) -> int:
                     help="late game: minimiza batalhas, cada uma dando essa EXP (ex.: 45000 em Kowloon Lv. 5)")
     ap.add_argument("--count-target-leveling", action="store_true",
                     help="conta a EXP de upar o alvo no final (padrão: não conta, ele vai ao máximo de qualquer jeito)")
-    ap.add_argument("--allow-special", action="store_true", help="aceita evoluções com item/quest/DNA")
+    ap.add_argument("--allow-special", action="store_true",
+                    help="aceita toda evolução especial (item, DNA, Mode Change)")
+    ap.add_argument("--special", action="append", default=[], choices=("item", "dna", "mode"),
+                    help="aceita só este tipo de evolução especial (pode repetir)")
     ap.add_argument("--hackers-memory", action="store_true",
                     help="já completei o Hacker's Memory: libera a linha Arcadiamon, os Espíritos e Hudiemon")
     ap.add_argument("--json", action="store_true")
@@ -115,6 +118,8 @@ def main(argv=None) -> int:
             start=tuple(d.by_name(s).id for s in a.start),
             start_abi=a.start_abi,
             allow_special=a.allow_special,
+            # já ter completado o HM libera as evoluções que só pedem isso (linha Arcadiamon, Hudiemon)
+            special_kinds=frozenset(a.special) | ({"hm"} if a.hackers_memory else frozenset()),
             step_cost=a.step_cost,
             weight=a.weight,
             exp_per_battle=a.exp_per_battle,

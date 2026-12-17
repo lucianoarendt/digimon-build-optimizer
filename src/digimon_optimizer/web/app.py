@@ -9,6 +9,7 @@ import time
 from contextlib import asynccontextmanager
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi import Query as Q
@@ -59,9 +60,11 @@ class OptimizeRequest(BaseModel):
     start_abi: int = Field(0, ge=0, le=200)
     step_cost: int = Field(1000, ge=0, le=1_000_000)
     exp_per_battle: int = Field(0, ge=0, le=10_000_000, description="0 = conta EXP; >0 = conta batalhas")
-    allow_special: bool = False
+    allow_special: bool = Field(False, description="aceita toda evolução especial (item, DNA, Mode Change)")
+    special_kinds: list[Literal["item", "dna", "mode"]] = Field(
+        default_factory=list, description="aceita só estes tipos de evolução especial")
     hackers_memory: bool = Field(False, description="já completou o Hacker's Memory: libera Arcadiamon, "
-                                 "os Espíritos Lendários e Hudiemon")
+                                 "os Espíritos Lendários e Hudiemon (e as evoluções que só pedem isso)")
     count_target_leveling: bool = Field(False, description="conta a EXP de upar o alvo no final")
 
 
@@ -254,7 +257,7 @@ def skills(game: str):
 
 @lru_cache(maxsize=256)
 def _cached(game: str, key: tuple):
-    (target, target_abi, skills, cam_max, start, start_abi, step_cost, exp_per_battle, allow_special,
+    (target, target_abi, skills, cam_max, start, start_abi, step_cost, exp_per_battle, special_kinds,
      count_target, hackers_memory) = key
     locks = () if hackers_memory else ("hackers_memory",)
     for name in (target, *start):
@@ -272,7 +275,7 @@ def _cached(game: str, key: tuple):
         start_abi=start_abi,
         step_cost=step_cost,
         exp_per_battle=exp_per_battle,
-        allow_special=allow_special,
+        special_kinds=special_kinds,
         free_target_leveling=not count_target,
     )
     t = time.time()
@@ -302,8 +305,12 @@ def optimize_endpoint(game: str, req: OptimizeRequest, lang: str = "pt"):
     lang = i18n.lang_of(lang)
     _rules(game, lang)
     # ordem das skills não importa: normaliza para aproveitar o cache
+    # tipos de evolução especial liberados; "hm" (linha Arcadiamon, Hudiemon) vem de já ter completado o HM
+    kinds: set[str] = {"item", "dna", "mode"} if req.allow_special else set(req.special_kinds)
+    if req.hackers_memory:
+        kinds.add("hm")
     key = (req.target, req.target_abi, tuple(sorted(set(req.skills))), req.cam_max, tuple(req.start),
-           req.start_abi, req.step_cost, req.exp_per_battle, req.allow_special, req.count_target_leveling,
+           req.start_abi, req.step_cost, req.exp_per_battle, frozenset(kinds), req.count_target_leveling,
            req.hackers_memory)
     try:
         res = _cached(game, key)

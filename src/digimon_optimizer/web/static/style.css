@@ -228,6 +228,20 @@ button.link[aria-current=true] { color: var(--ink); }
 .adv[open] > summary::before { transform: rotate(45deg); }
 .adv[open] > summary { margin-bottom: 12px; }
 .adv-sum { font-size: 13px; font-weight: 400; }
+.sp-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.sp-head label.inline { margin-bottom: 0; }
+.sp-toggle { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px;
+  background: var(--card); color: var(--ink); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.sp-toggle:hover { border-color: var(--accent); }
+.sp-toggle::after { content: ""; width: 6px; height: 6px; border: solid var(--muted); border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); transition: transform .15s; }
+.sp-toggle[aria-expanded=true]::after { transform: translateY(1px) rotate(-135deg); }
+.sp-count { padding: 0 6px; border-radius: 999px; background: var(--bg); color: var(--muted); font-size: 12px; }
+.sp-count.on { background: var(--accent); color: var(--accent-ink); }
+.sp-types { margin-top: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+.sp-types label.inline:has(input[type=checkbox]) { margin: 0; padding: 12px 14px; align-items: flex-start; gap: 12px; }
+.sp-types label.inline + label.inline { border-top: 1px solid var(--line); }
+.sp-types label.inline span { display: flex; flex-direction: column; gap: 2px; font-weight: 600; }
+.sp-types label.inline small { font-weight: 400; margin: 0; line-height: 1.4; }
 .adv-sum.on { color: var(--accent); }
 .adv h3 { font-size: 14px; margin: 18px 0 10px; padding-top: 14px; border-top: 1px solid var(--line); }
 .adv h3:first-of-type { margin-top: 0; padding-top: 0; border-top: 0; }
@@ -267,7 +281,7 @@ button.link[aria-current=true] { color: var(--ink); }
   .steps-home > li:nth-child(even) .step-text { order: 0; }
   .home h2 { margin-top: 40px; }
 }
-@media (prefers-reduced-motion: reduce) { .adv > summary::before { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .adv > summary::before, .sp-toggle::after { transition: none; } }
 @media (prefers-color-scheme: dark) { .hero-art { border: 0; box-shadow: none; } }
 /* atalhos para as ferramentas de ajuda (skills e onde upar) */
 .assist { display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin: 0 0 16px; border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line)); border-radius: 10px; background: color-mix(in srgb, var(--accent) 7%, var(--card)); color: var(--ink); text-decoration: none; }
@@ -447,6 +461,9 @@ input[type=checkbox]::after { content: ""; position: absolute; top: 2px; left: 2
   background: var(--muted); transition: transform .15s, background-color .15s; }
 input[type=checkbox]:checked { background: var(--accent); border-color: var(--accent); }
 input[type=checkbox]:checked::after { transform: translateX(16px); background: #fff; }
+/* "meio marcado" (opção geral com só parte das de baixo): bolinha no meio, cor clara */
+input[type=checkbox]:indeterminate { background: color-mix(in srgb, var(--accent) 35%, var(--card)); border-color: var(--accent); }
+input[type=checkbox]:indeterminate::after { transform: translateX(8px); background: #fff; }
 input[type=checkbox]:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
 label.inline:has(input[type=checkbox]) { gap: 10px; cursor: pointer; padding: 4px 0; }
 @media (max-width: 640px) {

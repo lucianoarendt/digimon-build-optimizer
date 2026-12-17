@@ -72,9 +72,27 @@
     <label>{{opt.start_abi}}
       <input id="start_abi" type="number" min="0" max="200" value="0">
     </label>
-    <label class="inline"><input type="checkbox" id="allow_special"> {{js.allow_special}}</label>
-    <label class="inline"><input type="checkbox" id="hackers_memory"> {{js.hackers_memory}}</label>
-    <small>{{opt.hackers_memory_hint}}</small>
+
+    <h3>{{opt.special_h}}</h3>
+    <!-- geral: marca/desmarca todos os tipos; fica "meio marcada" quando só alguns estão -->
+    <div class="sp-head">
+      <label class="inline"><input type="checkbox" id="allow_special"> {{opt.sp_all}}</label>
+      <button type="button" class="sp-toggle" id="sp-toggle" aria-expanded="false" aria-controls="sp-types">
+        {{opt.sp_by_type}} <span class="sp-count" id="sp-count"></span>
+      </button>
+    </div>
+    <small>{{opt.sp_hint}}</small>
+    <!-- tipos recolhidos; abre sozinho quando só alguns estão marcados -->
+    <div class="sp-types" id="sp-types" role="group" aria-label="{{opt.special_h}}" hidden>
+      <label class="inline"><input type="checkbox" class="special-kind" value="item">
+        <span>{{opt.sp_item}}<small>{{opt.sp_item_hint}}</small></span></label>
+      <label class="inline"><input type="checkbox" class="special-kind" value="dna">
+        <span>{{opt.sp_dna}}<small>{{opt.sp_dna_hint}}</small></span></label>
+      <label class="inline"><input type="checkbox" class="special-kind" value="mode">
+        <span>{{opt.sp_mode}}<small>{{opt.sp_mode_hint}}</small></span></label>
+      <label class="inline"><input type="checkbox" id="hackers_memory">
+        <span>{{js.hackers_memory}}<small>{{opt.hackers_memory_hint}}</small></span></label>
+    </div>
   </details>
 </form>
 
@@ -126,6 +144,6 @@
 {{@footer}}
 <script src="/static/vendor/gsap.min.js?v=3.15.1"></script>
 <script src="/static/chase.js?v=3"></script>
-<script src="/static/app.js?v=16"></script>
+<script src="/static/app.js?v=19"></script>
 </body>
 </html>

@@ -23,7 +23,10 @@ class Query:
     cam_max: int = 100  # CAM máximo aceito nas digievoluções
     start: tuple[str, ...] = ()  # ids das espécies iniciais (vazio = todos os Baby)
     start_abi: int = 0
-    allow_special: bool = False  # aceita evoluções com item/quest/DNA
+    allow_special: bool = False  # aceita toda evolução especial (item, DNA, Mode Change, Hacker's Memory)
+    # aceita só as evoluções especiais destes tipos (os "kind" de GameData.special: item, dna, mode, hm).
+    # Uma espécie com mais de um tipo precisa de todos liberados.
+    special_kinds: frozenset[str] = frozenset()
     # custo extra, em EXP, para cada digievolução/devolução. Evita caminhos com centenas de trocas
     # que economizam pouca EXP (ex.: farm de ABI Baby <-> In-Training). 0 = só EXP.
     step_cost: int = 0
@@ -334,6 +337,13 @@ class Search:
         st = self.r.stats_at(sp, lvl)
         return lvl, {s: req[s] - st[s] for s in STATS if req.get(s, 0) > st[s]}
 
+    def _special_ok(self, sid: str) -> bool:
+        """A evolução especial para `sid` está liberada pela consulta?"""
+        if self.q.allow_special:
+            return True
+        kinds = {k["kind"] for k in self.r.data.special.get(sid, ())}
+        return bool(kinds) and kinds <= self.q.special_kinds
+
     def _evolution_level_cached(self, sp: Species, tgt: Species):
         # só depende do jogo: guarda entre as buscas (o servidor web repete isso a cada pedido)
         cache = game_cache(self.r, "evolution_level")
@@ -366,7 +376,7 @@ class Search:
         if getattr(self, "_prepared", False):
             return
         self._prepared = True
-        d, q = self.d, self.q
+        d = self.d
         self.exp = {sid: d.exp_curves[sp.exp_curve] for sid, sp in d.species.items()}
         self.mask_at = {}
         for sid, sp in d.species.items():
@@ -383,7 +393,7 @@ class Search:
                 tgt = d.species[t]
                 if tgt.cam_required > self.cam_limit:
                     continue
-                if tgt.special_requirement and not q.allow_special:
+                if tgt.special_requirement and not self._special_ok(t):
                     continue
                 ev = self._evolution_level_cached(sp, tgt)
                 if ev is None:

@@ -195,6 +195,16 @@ def test_hackers_memory_option():
     r = client.post("/api/cyber_sleuth_ce/optimize", json={"target": "Arcadiamon Mega", "hackers_memory": True,
                                                             "allow_special": True}).json()
     assert r["found"]
+    # completar o HM já libera evoluir para a linha Arcadiamon, sem precisar das outras especiais
+    r = client.post("/api/cyber_sleuth_ce/optimize", json={"target": "Arcadiamon Mega", "hackers_memory": True}).json()
+    assert r["found"]
+
+
+def test_special_kinds_por_tipo():
+    url = "/api/cyber_sleuth_ce/optimize"
+    assert not client.post(url, json={"target": "Omnimon", "special_kinds": ["item"]}).json()["found"]
+    assert client.post(url, json={"target": "Omnimon", "special_kinds": ["dna"]}).json()["found"]
+    assert client.post(url, json={"target": "Omnimon", "special_kinds": ["quest"]}).status_code == 422
 
 
 def test_tree_explains_special_requirements():

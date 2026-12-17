@@ -130,11 +130,25 @@ S: dict[str, tuple[str, str]] = {
         "Desligado: o alvo vai ao nível máximo de qualquer jeito, então as skills que ele aprende saem de graça.",
         "Off: the target goes to max level anyway, so the skills it learns come for free."),
     "opt.start_h": ("Começo", "Start"),
+    "opt.special_h": ("Evoluções especiais", "Special Digivolutions"),
+    "opt.sp_by_type": ("Por tipo", "By type"),
+    "opt.sp_all": ("Aceitar todas", "Allow all"),
+    "opt.sp_hint": ("Evoluções que pedem mais que os números: item, DNA, Mode Change ou o Hacker's Memory.",
+                    "Digivolutions that need more than the numbers: an item, DNA, Mode Change or Hacker's Memory."),
+    "opt.sp_item": ("Item", "Item"),
+    "opt.sp_item_hint": ("Espíritos Lendários: Agunimon, Lobomon e evoluções.",
+                         "Legendary Spirits: Agunimon, Lobomon and their Digivolutions."),
+    "opt.sp_dna": ("DNA", "DNA"),
+    "opt.sp_dna_hint": ("Juntar dois Digimon com CAM 100%, ex.: Omnimon, Paildramon.",
+                        "Merge two Digimon at 100% CAM, e.g. Omnimon, Paildramon."),
+    "opt.sp_mode": ("Mode Change", "Mode Change"),
+    "opt.sp_mode_hint": ("Trocar de forma, ex.: Imperialdramon DM ↔ FM, Leopardmon ↔ LM.",
+                         "Switch forms, e.g. Imperialdramon DM ↔ FM, Leopardmon ↔ LM."),
     "opt.hackers_memory_hint": (
-        "Desmarcado, o caminho nunca passa pela linha Arcadiamon, pelos Espíritos Lendários (Agunimon, Lobomon "
-        "e evoluções, Susanomon) nem por Hudiemon: no Cyber Sleuth eles só aparecem depois do Hacker's Memory.",
-        "Unchecked, the path never goes through the Arcadiamon line, the Legendary Spirits (Agunimon, Lobomon and "
-        "their Digivolutions, Susanomon) or Hudiemon: in Cyber Sleuth they only show up after Hacker's Memory."),
+        "Libera a linha Arcadiamon, os Espíritos Lendários e Hudiemon, que no Cyber Sleuth só aparecem depois "
+        "do Hacker's Memory. Os Espíritos ainda pedem Item.",
+        "Unlocks the Arcadiamon line, the Legendary Spirits and Hudiemon, which in Cyber Sleuth only show up "
+        "after Hacker's Memory. The Spirits still need Item."),
     "opt.start": ("Digimon inicial", "Starting Digimon"),
     "opt.start_ph": ("vazio = Baby mais próximo", "empty = closest Baby"),
     "opt.start_abi": ("ABI atual", "Current ABI"),
@@ -233,8 +247,6 @@ S: dict[str, tuple[str, str]] = {
     "js.suggest": ("Sugerir skills", "Suggest skills"),
     "js.suggest_for": ("Sugerir skills para {x}", "Suggest skills for {x}"),
     "js.adv_sum": ("CAM, batalhas, Digimon inicial", "CAM, battles, starting Digimon"),
-    "js.allow_special": ("Aceitar evoluções com item, quest ou DNA",
-                         "Allow Digivolutions that need an item, quest or DNA"),
     "js.hackers_memory": ("Já completei o Hacker's Memory", "I've finished Hacker's Memory"),
     "js.hm_locked": ("{x} só fica disponível depois de completar o Hacker's Memory.",
                      "{x} is only available after finishing Hacker's Memory."),
@@ -242,12 +254,12 @@ S: dict[str, tuple[str, str]] = {
     "js.adv_hm": ("Hacker's Memory completo", "Hacker's Memory finished"),
     "js.no_path": ("Nenhum caminho encontrado com essas regras.", "No path found with these rules."),
     "js.no_path_why": (
-        "Isso costuma acontecer quando o alvo, ou alguém no caminho até ele, só digievolui com um item, uma quest "
-        "ou DNA (juntar dois Digimon). Liberar essas evoluções provavelmente resolve.",
-        "This usually happens when the target, or something on the way to it, only Digivolves with an item, a "
-        "quest or DNA (merging two Digimon). Allowing those Digivolutions will probably fix it."),
-    "js.no_path_btn": ("Aceitar evoluções com item, quest ou DNA e recalcular",
-                       "Allow item, quest or DNA Digivolutions and recalculate"),
+        "Isso costuma acontecer quando o alvo, ou alguém no caminho até ele, só digievolui com um item, DNA "
+        "(juntar dois Digimon) ou Mode Change. Liberar essas evoluções provavelmente resolve.",
+        "This usually happens when the target, or something on the way to it, only Digivolves with an item, DNA "
+        "(merging two Digimon) or Mode Change. Allowing those Digivolutions will probably fix it."),
+    "js.no_path_btn": ("Aceitar evoluções com item, DNA ou Mode Change e recalcular",
+                       "Allow item, DNA or Mode Change Digivolutions and recalculate"),
     "js.st_battles": ("batalhas", "battles"),
     "js.st_exp": ("EXP total", "total EXP"),
     "js.st_switches": ("trocas de espécie", "species switches"),
@@ -288,7 +300,11 @@ S: dict[str, tuple[str, str]] = {
     "js.adv_count": ("conta o alvo", "counts the target"),
     "js.adv_start": ("começa em {x}", "starts at {x}"),
     "js.adv_abi": ("ABI atual {x}", "current ABI {x}"),
-    "js.adv_special": ("item/quest/DNA", "item/quest/DNA"),
+    "js.adv_special": ("evoluções especiais: {x}", "special Digivolutions: {x}"),
+    "js.sp_count": ("{n}/{t}", "{n}/{t}"),
+    "js.adv_sp_item": ("item", "item"),
+    "js.adv_sp_dna": ("DNA", "DNA"),
+    "js.adv_sp_mode": ("Mode Change", "Mode Change"),
     "js.epb_from": ('Média de {x}. <a href="{url}">Trocar o lugar</a>', 'Average for {x}. <a href="{url}">Change spot</a>'),
     # onde upar
     "js.chapter_n": ("Capítulo {n}", "Chapter {n}"),
@@ -387,8 +403,8 @@ S: dict[str, tuple[str, str]] = {
     "js.use_target": ("Usar como alvo no otimizador", "Use as the optimizer target"),
     "js.to_evolve": ("Para digievoluir para {x}", "To Digivolve into {x}"),
     "js.no_reqs": ("Sem requisitos.", "No requirements."),
-    "js.needs_special": ("Precisa de item, quest ou DNA, além dos números.",
-                         "Also needs an item, a quest or DNA, besides the numbers."),
+    "js.needs_special": ("Precisa de item, DNA, Mode Change ou do Hacker's Memory, além dos números.",
+                         "Also needs an item, DNA, Mode Change or Hacker's Memory, besides the numbers."),
     "js.sp_title": ("★ Evolução especial", "★ Special Digivolution"),
     "js.sp_hm": ("Só depois de completar o Hacker's Memory.", "Only after finishing Hacker's Memory."),
     "js.sp_hm_line": ("Só existe depois do Hacker's Memory: a linha dele começa num Digimon de lá.",
