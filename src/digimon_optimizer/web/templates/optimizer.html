@@ -129,7 +129,10 @@
         <span class="muted">{{opt.leg_note}}</span>
       </p>
       <p class="mobile-hint">{{opt.drag_hint}}</p>
-      <div class="graph-wrap"><svg id="graph" role="img" aria-label="{{opt.graph_label}}"></svg></div>
+      <div class="graph-box" id="graph-box">
+        <div class="graph-wrap" id="graph-wrap"><svg id="graph" role="group" aria-label="{{opt.graph_label}}"></svg></div>
+        <aside class="node-pop" id="node-pop" aria-live="polite" hidden></aside>
+      </div>
     </div>
     <div class="card">
       <h2 class="ti ti-ciel">{{opt.steps}}</h2>
@@ -144,6 +147,6 @@
 {{@footer}}
 <script src="/static/vendor/gsap.min.js?v=3.15.1"></script>
 <script src="/static/chase.js?v=3"></script>
-<script src="/static/app.js?v=19"></script>
+<script src="/static/app.js?v=20"></script>
 </body>
 </html>

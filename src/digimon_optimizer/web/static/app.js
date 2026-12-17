@@ -226,6 +226,22 @@ function render(d) {
     + `<a href="${R.skills}?digimon=${alvo}">${t("recommend_skills")}</a>`;
   $("steps").innerHTML = d.steps.map(stepHtml).join("");
   drawGraph(d.graph);
+  saveLast();
+}
+
+// O último caminho fica na aba: ir à árvore (ou às skills) e voltar não obriga a calcular de novo.
+const LAST = `dbo:last:${GAME}`;
+function saveLast() {
+  try { if (last) sessionStorage.setItem(LAST, JSON.stringify(last)); } catch { /* sem armazenamento */ }
+}
+function restoreLast() {
+  try {
+    const l = JSON.parse(sessionStorage.getItem(LAST));
+    if (!l?.data?.graph) return;
+    last = l;
+    render(l.data);
+    $("save-name").value = defaultName(l.form, l.data);
+  } catch { /* ignora */ }
 }
 
 function stepText(s) {
@@ -242,7 +258,7 @@ function stepText(s) {
 function stepHtml(s) {
   if (s.kind === "loop") {
     const [a, b] = s.steps;
-    return `<li class="loop">${t("step_repeat", { n: s.repeat })}${stepText(a)}; ${stepText(b)}. `
+    return `<li class="loop"${stepKeys(s)}>${t("step_repeat", { n: s.repeat })}${stepText(a)}; ${stepText(b)}. `
       + `<span class="muted">${t("step_loop_total", { exp: fmt(s.exp), abi: s.abi_after })}</span></li>`;
   }
   let h = stepText(s);
@@ -251,10 +267,21 @@ function stepHtml(s) {
   }
   const tr = Object.entries(s.training || {});
   if (tr.length) h += `<br><span class="train">${t("step_train", { x: tr.map(([k, v]) => `${STAT[k]} +${v}`).join(", ") })}</span>`;
-  return `<li>${h}</li>`;
+  return `<li${stepKeys(s)}>${h}</li>`;
+}
+
+// setas e nós de um passo, para destacá-los no grafo quando o mouse passa no passo
+function stepKeys(s) {
+  const all = s.kind === "loop" ? s.steps : [s];
+  const nodes = new Set(all.flatMap((x) => [x.species_id, x.to_id]).filter(Boolean));
+  const keys = new Set(all.filter((x) => x.to_id).map((x) => edgeKey(x.species_id, x.to_id)));
+  return ` data-keys="${esc([...keys].join(" "))}" data-nodes="${esc([...nodes].join(" "))}"`;
 }
 
 // ---------- grafo ----------
+// Colunas = estágio. A posição vertical de cada Digimon segue a média dos vizinhos (menos setas cruzando),
+// as setas saem e chegam pelas laterais, e as etiquetas (nível, CAM, ×N) são colocadas onde não cobrem
+// nenhum Digimon nem outra etiqueta.
 const NS = "http://www.w3.org/2000/svg";
 function el(tag, attrs = {}, text) {
   const e = document.createElementNS(NS, tag);
@@ -263,116 +290,203 @@ function el(tag, attrs = {}, text) {
   return e;
 }
 
+const GR = { NW: 184, NH: 50, GAP: 120, VGAP: 30, PADX: 26, PADY: 58, IC: 36, SKL: 14 };
+const edgeKey = (a, b) => [a, b].sort().join("|");
+let graph = null;  // {g, pos, svg} do grafo desenhado: usado pelo destaque e pelos detalhes
+
+// posições: pilha por ordem de aparição e depois algumas passadas puxando cada nó para a altura média
+// dos vizinhos das outras colunas, sem deixar dois nós se encostarem
+function layoutGraph(g) {
+  const { NW, NH, GAP, VGAP, PADX, PADY, SKL } = GR;
+  const cols = [...new Set(g.nodes.map((n) => n.stage_index))].sort((a, b) => a - b);
+  const colOf = Object.fromEntries(cols.map((c, i) => [c, i]));
+  const nskills = (n) => new Set(n.learned || []).size;
+  const pos = {};
+  const byCol = cols.map(() => []);
+  for (const n of g.nodes) {
+    const c = colOf[n.stage_index];
+    pos[n.id] = { c, x: PADX + c * (NW + GAP), h: NH + Math.max(0, nskills(n) - 1) * SKL, y: 0 };
+    byCol[c].push(n.id);
+  }
+  const nbr = Object.fromEntries(g.nodes.map((n) => [n.id, []]));
+  for (const e of g.edges) { nbr[e.a].push(e.b); nbr[e.b].push(e.a); }
+  // empilha a coluna na ordem dada, o mais perto possível das alturas desejadas
+  // (regressão isotônica: blocos que se empurram são movidos juntos até a média deles)
+  const pack = (ids, want) => {
+    const off = [];
+    let acc = 0;
+    for (const id of ids) { off.push(acc); acc += pos[id].h + VGAP; }
+    const blocks = [];
+    ids.forEach((id, i) => {
+      blocks.push({ sum: want[i] - off[i], n: 1 });
+      while (blocks.length > 1) {
+        const b = blocks[blocks.length - 1], a = blocks[blocks.length - 2];
+        if (a.sum / a.n <= b.sum / b.n) break;
+        a.sum += b.sum; a.n += b.n; blocks.pop();
+      }
+    });
+    let i = 0;
+    for (const b of blocks) for (let k = 0; k < b.n; k++, i++) pos[ids[i]].y = Math.max(PADY, b.sum / b.n) + off[i];
+    // o PADY pode ter empurrado o primeiro bloco: refaz o espaçamento mínimo de cima para baixo
+    for (let j = 1; j < ids.length; j++) {
+      const p = pos[ids[j - 1]];
+      pos[ids[j]].y = Math.max(pos[ids[j]].y, p.y + p.h + VGAP);
+    }
+  };
+  byCol.forEach((ids) => pack(ids, ids.map(() => PADY)));
+  const cy = (id) => pos[id].y + pos[id].h / 2;
+  for (let it = 0; it < 10; it++) {
+    const order = it % 2 ? [...byCol.keys()].reverse() : [...byCol.keys()];
+    for (const c of order) {
+      const want = {};
+      for (const id of byCol[c]) {
+        const o = nbr[id].filter((x) => pos[x].c !== c);
+        want[id] = (o.length ? o.reduce((s, x) => s + cy(x), 0) / o.length : cy(id)) - pos[id].h / 2;
+      }
+      // reordena pela altura desejada (empate: mantém a ordem atual)
+      const ids = byCol[c].map((id, i) => [id, i]).sort((p, q) => want[p[0]] - want[q[0]] || p[1] - q[1]).map((p) => p[0]);
+      byCol[c] = ids;
+      pack(ids, ids.map((id) => want[id]));
+    }
+  }
+  const top = Math.min(...Object.values(pos).map((p) => p.y));
+  for (const p of Object.values(pos)) p.y += PADY - top;
+  const W = PADX * 2 + (cols.length - 1) * (NW + GAP) + NW + 40;  // +40: arcos de troca na mesma coluna
+  const H = Math.max(...Object.values(pos).map((p) => p.y + p.h)) + 28;
+  return { cols, pos, W, H };
+}
+
 function drawGraph(g) {
   const svg = $("graph");
   svg.innerHTML = "";
-  const NW = 176, NH = 46, COLW = 260, ROWH = 80, PADX = 24, PADY = 44, IC = 34;
-  const cols = [...new Set(g.nodes.map((n) => n.stage_index))].sort((a, b) => a - b);
-  const colOf = Object.fromEntries(cols.map((c, i) => [c, i]));
-  // cada skill aprendida ganha uma linha no nó: nós com 2+ skills ficam mais altos
-  const SKL = 13, nskills = (n) => new Set(n.learned || []).size;
-  const nodeH = (n) => (nskills(n) > 1 ? NH - SKL + nskills(n) * SKL : NH);
-  const colY = {};
-  const pos = {};
-  for (const n of g.nodes) {
-    const c = colOf[n.stage_index];
-    const y = colY[c] ?? PADY, h = nodeH(n);
-    pos[n.id] = { x: PADX + c * COLW, y, c, h };
-    colY[c] = y + h + (ROWH - NH);
-  }
-  const W = PADX * 2 + (cols.length - 1) * COLW + NW;
-  const H = Math.max(...Object.values(colY)) + 10;
-  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-  svg.setAttribute("width", W);
-  svg.setAttribute("height", H);
+  closeNodePop();
+  const { NW, NH, PADX, IC, SKL } = GR;
+  const { cols, pos, W: W0, H } = layoutGraph(g);
+  let W = W0;  // cresce se um arco ou etiqueta passar da borda direita
+  graph = { g, pos, svg };
 
   const defs = el("defs");
   for (const [id, cls] of [["arr", "muted"], ["arr-both", "accent"]]) {
-    const m = el("marker", { id, viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: "auto-start-reverse" });
-    m.appendChild(el("path", { d: "M0,0 L10,5 L0,10 z", fill: `var(--${cls})` }));
+    const m = el("marker", { id, viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 6.5, markerHeight: 6.5, orient: "auto-start-reverse" });
+    m.appendChild(el("path", { d: "M0,1 L10,5 L0,9 z", fill: `var(--${cls})` }));
     defs.appendChild(m);
   }
   svg.appendChild(defs);
 
+  // faixa de fundo e título de cada coluna
   cols.forEach((c, i) => {
-    svg.appendChild(el("text", { x: PADX + i * COLW + NW / 2, y: 22, "text-anchor": "middle", class: "stage-label" },
+    const x = PADX + i * (NW + GR.GAP);
+    svg.appendChild(el("rect", { x: x - 12, y: 8, width: NW + 24, height: H - 16, rx: 14, class: "col-band" }));
+    svg.appendChild(el("text", { x: x + NW / 2, y: 30, "text-anchor": "middle", class: "stage-label" },
       STAGE_NAMES[g.stages[c]] || g.stages[c]));
   });
 
-  // ponto na borda do retângulo, na direção de (dx, dy)
-  const border = (p, dx, dy) => {
-    const cx = p.x + NW / 2, cy = p.y + p.h / 2;
-    const sx = dx === 0 ? Infinity : (NW / 2) / Math.abs(dx);
-    const sy = dy === 0 ? Infinity : (p.h / 2) / Math.abs(dy);
-    const s = Math.min(sx, sy);
-    return [cx + dx * s, cy + dy * s];
-  };
-
-  const labels = [];
+  // portas: cada seta ganha sua própria altura na lateral do nó, ordenadas pela altura do outro lado
+  const sides = {};
+  const port = (id, side, other, key) => ((sides[`${id}:${side}`] ||= []).push({ other, key }));
+  const geo = {};
   for (const e of g.edges) {
-    const a = pos[e.a], b = pos[e.b];
+    const a = pos[e.a], b = pos[e.b], key = edgeKey(e.a, e.b);
+    if (a.c === b.c) {
+      port(e.a, "r", e.b, key); port(e.b, "r", e.a, key);
+    } else {
+      const [l, r] = a.c < b.c ? [e.a, e.b] : [e.b, e.a];
+      port(l, "r", r, key); port(r, "l", l, key);
+    }
+  }
+  const portY = {};
+  for (const [k, list] of Object.entries(sides)) {
+    const id = k.split(":")[0], p = pos[id];
+    list.sort((u, v) => (pos[u.other].y + pos[u.other].h / 2) - (pos[v.other].y + pos[v.other].h / 2));
+    const step = list.length > 1 ? Math.min(12, (p.h - 18) / (list.length - 1)) : 0;
+    list.forEach((u, i) => { portY[`${k}:${u.key}`] = p.y + p.h / 2 + (i - (list.length - 1) / 2) * step; });
+  }
+
+  // caixas já ocupadas (nós e etiquetas): as etiquetas fogem delas
+  const boxes = g.nodes.map((n) => {
+    const p = pos[n.id], tag = n.start || n.target ? 11 : 0;
+    return { x: p.x - 9, y: p.y - 3 - tag, w: NW + 18, h: p.h + 6 + tag };  // folga lateral: pontas das setas
+  });
+  const overlap = (r) => boxes.reduce((s, b) => s + Math.max(0, Math.min(r.x + r.w, b.x + b.w) - Math.max(r.x, b.x))
+    * Math.max(0, Math.min(r.y + r.h, b.y + b.h) - Math.max(r.y, b.y)), 0);
+
+  const edgeLayer = el("g", { class: "edges" }), nodeLayer = el("g", { class: "nodes" }), labelLayer = el("g", { class: "labels" });
+  svg.append(edgeLayer, nodeLayer, labelLayer);
+  const labels = [];  // [{key, parts, cls, ts, at}] colocadas depois, quando os nós já ocupam o espaço
+
+  for (const e of g.edges) {
+    const a = pos[e.a], b = pos[e.b], key = edgeKey(e.a, e.b);
     const both = e.a_to_b > 0 && e.b_to_a > 0;
-    const ax = a.x + NW / 2, ay = a.y + a.h / 2, bx = b.x + NW / 2, by = b.y + b.h / 2;
-    const len = Math.hypot(bx - ax, by - ay) || 1;
-    const [dx, dy] = [(bx - ax) / len, (by - ay) / len];
-    const [x1, y1] = border(a, dx, dy);
-    const [x2, y2] = border(b, -dx, -dy);
-    // curva leve para não esconder arestas que passam por trás de outros nós
-    const bend = a.c === b.c ? 60 : 18;
-    const mx = (x1 + x2) / 2 - dy * bend, my = (y1 + y2) / 2 + dx * bend;
-    const attrs = { d: `M${x1},${y1} Q${mx},${my} ${x2},${y2}`, class: both ? "edge both" : "edge" };
+    let P;
+    if (a.c === b.c) {
+      // mesma coluna (Mode Change, por exemplo): arco pela direita
+      const x = a.x + NW + 1, y1 = portY[`${e.a}:r:${key}`], y2 = portY[`${e.b}:r:${key}`];
+      const R = Math.min(70, 30 + Math.abs(y2 - y1) * 0.12);
+      P = [[x, y1], [x + R, y1], [x + R, y2], [x, y2]];
+      W = Math.max(W, x + R + 16);
+    } else {
+      const ab = a.c < b.c;
+      const x1 = ab ? a.x + NW + 1 : a.x - 1, x2 = ab ? b.x - 1 : b.x + NW + 1;
+      const y1 = portY[`${e.a}:${ab ? "r" : "l"}:${key}`], y2 = portY[`${e.b}:${ab ? "l" : "r"}:${key}`];
+      const k = Math.max(36, Math.abs(x2 - x1) * 0.5) * (ab ? 1 : -1);
+      P = [[x1, y1], [x1 + k, y1], [x2 - k, y2], [x2, y2]];
+    }
+    const at = (t) => [0, 1].map((d) => (1 - t) ** 3 * P[0][d] + 3 * (1 - t) ** 2 * t * P[1][d] + 3 * (1 - t) * t * t * P[2][d] + t ** 3 * P[3][d]);
+    const attrs = { d: `M${P[0]} C${P[1]} ${P[2]} ${P[3]}`, class: both ? "edge both" : "edge", "data-key": key };
     const marker = both ? "url(#arr-both)" : "url(#arr)";
     if (e.a_to_b) attrs["marker-end"] = marker;
     if (e.b_to_a) attrs["marker-start"] = marker;
     const path = el("path", attrs);
-    const title = el("title", {}, describeEdge(e, g));
-    path.appendChild(title);
-    svg.appendChild(path);
+    path.appendChild(el("title", {}, describeEdge(e, g)));
+    edgeLayer.appendChild(path);
+    // área de toque/hover mais larga que a linha
+    edgeLayer.appendChild(el("path", { d: attrs.d, class: "edge-hit", "data-key": key }));
+
     // ida e volta: conta as voltas completas; só ida: conta as vezes
     const times = Math.max(e.a_to_b, e.b_to_a);
-    const at = (t) => [(1 - t) ** 2 * x1 + 2 * (1 - t) * t * mx + t * t * x2, (1 - t) ** 2 * y1 + 2 * (1 - t) * t * my + t * t * y2];
-    if (times > 1) {
-      const [lx, ly] = at(0.5);
-      svg.appendChild(el("text", { x: lx, y: ly - 6, "text-anchor": "middle", class: "count" }, `×${times}`));
-    }
-    // nível a atingir antes de trocar, perto do Digimon de onde sai
-    const lvl = (ls, cam, frac) => {
-      if (!ls.length) return;
-      const [lx, ly] = at(frac);
+    const lvParts = (ls, cam) => {
       const lo = Math.min(...ls), hi = Math.max(...ls);
-      const tx = el("text", { x: lx, y: ly + 12, "text-anchor": "middle", class: "lvl" }, lo === hi ? `${t("lv")} ${lo}` : `${t("lv")} ${lo}–${hi}`);
-      if (cam > 0) {
-        const c = el("tspan", { class: "cam" }, ` · CAM ${cam}`);
-        tx.appendChild(c);
-      }
-      labels.push(tx);  // desenhados depois dos nós, por cima
+      const p = [[lo === hi ? `${t("lv")} ${lo}` : `${t("lv")} ${lo}–${hi}`, ""]];
+      if (cam > 0) p.push([` · CAM ${cam}`, "cam"]);
+      return p;
     };
-    lvl(e.levels_a_to_b, e.cam_a_to_b, 0.3);
-    lvl(e.levels_b_to_a, e.cam_b_to_a, 0.7);
+    // seta dentro da etiqueta quando há ida e volta: diz a qual sentido o nível se refere
+    const dirGlyph = (from, to) => (pos[from].c === pos[to].c ? (pos[to].y > pos[from].y ? "↓" : "↑") : (pos[to].c > pos[from].c ? "→" : "←"));
+    const near = (s) => [s, s - 0.08, s + 0.08, s - 0.15, s + 0.15, s - 0.22, s + 0.22];
+    if (both) {
+      labels.push({ key, at, ts: near(0.27), parts: [...lvParts(e.levels_a_to_b, e.cam_a_to_b), [` ${dirGlyph(e.a, e.b)}`, "dir"]] });
+      labels.push({ key, at, ts: near(0.73), parts: [...lvParts(e.levels_b_to_a, e.cam_b_to_a), [` ${dirGlyph(e.b, e.a)}`, "dir"]] });
+      if (times > 1) labels.push({ key, at, ts: [0.5, 0.42, 0.58, 0.35, 0.65], parts: [[`×${times}`, ""]], cls: "count" });
+    } else {
+      const [ls, cam] = e.a_to_b ? [e.levels_a_to_b, e.cam_a_to_b] : [e.levels_b_to_a, e.cam_b_to_a];
+      const parts = lvParts(ls, cam);
+      if (times > 1) parts.unshift([`×${times}  `, "times"]);
+      // perto do Digimon de onde a seta sai
+      labels.push({ key, at, ts: near(e.a_to_b ? 0.42 : 0.58), parts });
+    }
   }
 
   for (const n of g.nodes) {
     const p = pos[n.id];
-    const gEl = el("g", { class: `node${n.start ? " start" : ""}${n.target ? " target" : ""}` });
-    gEl.appendChild(el("rect", { x: p.x, y: p.y, width: NW, height: p.h, rx: 8, fill: `var(--stage${n.stage_index})` }));
+    const gEl = el("g", { class: `node${n.start ? " start" : ""}${n.target ? " target" : ""}`, "data-id": n.id,
+      tabindex: 0, role: "button", "aria-label": t("node_open", { x: n.name }) });
+    gEl.appendChild(el("rect", { x: p.x, y: p.y, width: NW, height: p.h, rx: 10, class: "nbox", fill: `var(--stage${n.stage_index})` }));
     // ícone à esquerda, recortado com cantos arredondados
     const pad = (NH - IC) / 2, clip = `clip-${n.id}`;
     const cp = el("clipPath", { id: clip });
-    cp.appendChild(el("rect", { x: p.x + pad, y: p.y + pad, width: IC, height: IC, rx: 6 }));
+    cp.appendChild(el("rect", { x: p.x + pad, y: p.y + pad, width: IC, height: IC, rx: 7 }));
     defs.appendChild(cp);
-    {
-      const im = el("image", { href: iconUrl(n.id), x: p.x + pad, y: p.y + pad, width: IC, height: IC, "clip-path": `url(#${clip})`, class: "nicon" });
-      im.addEventListener("error", () => im.remove());
-      gEl.appendChild(im);
-    }
-    const tx = p.x + pad + IC + 8, tw = NW - (pad + IC + 8) - 6;
-    const name = el("text", { x: tx, y: p.y + (n.learned ? 20 : 28), "font-weight": 600 }, n.name);
+    const im = el("image", { href: iconUrl(n.id), x: p.x + pad, y: p.y + pad, width: IC, height: IC, "clip-path": `url(#${clip})`, class: "nicon" });
+    im.addEventListener("error", () => im.remove());
+    gEl.appendChild(im);
+    const tx = p.x + pad + IC + 9, tw = NW - (pad + IC + 9) - 8;
+    const name = el("text", { x: tx, y: p.y + (n.learned ? 21 : NH / 2), "dominant-baseline": "central", class: "nname" }, n.name);
     gEl.appendChild(name);
     if (n.learned) {
       // uma linha por skill: ícone do tipo e nome centralizados na mesma linha (cy), independente da fonte
       const SI = 11;
       [...new Set(n.learned)].forEach((s, i) => {
-        const cy = p.y + 31 + i * SKL, u = skillIconUrl(s);
+        const cy = p.y + 35 + i * SKL, u = skillIconUrl(s);
         if (u) gEl.appendChild(el("image", { href: u, x: tx, y: cy - SI / 2, width: SI, height: SI, class: "skicon" }));
         const off = u ? SI + 4 : 0;
         const sk = el("text", { x: tx + off, y: cy, "dominant-baseline": "central", class: "skill" }, (u ? "" : "+ ") + s);
@@ -381,13 +495,72 @@ function drawGraph(g) {
       });
     }
     fit(name, tw);
-    if (n.final_abi != null) {
-      svg.appendChild(el("text", { x: p.x + NW / 2, y: p.y + p.h + 14, "text-anchor": "middle", class: "lvl" }, t("node_final_abi", { x: n.final_abi })));
+    // etiqueta de início / alvo em cima da borda (o alvo mostra o ABI final)
+    if (n.start || n.target) {
+      const txt = n.target ? (n.final_abi != null ? t("tag_target_abi", { x: n.final_abi }) : t("tag_target")) : t("tag_start");
+      const tag = el("g", { class: `ntag ${n.target ? "target" : "start"}` });
+      const tt = el("text", { x: p.x + 20, y: p.y, "dominant-baseline": "central" }, txt);
+      tag.append(el("rect", { x: p.x + 12, y: p.y - 9, width: 10, height: 18, rx: 9 }), tt);
+      gEl.appendChild(tag);
+      requestAnimationFrame(() => { try { tag.firstChild.setAttribute("width", tt.getComputedTextLength() + 16); } catch { /* fora da tela */ } });
     }
-    gEl.appendChild(el("title", {}, n.name + (n.learned ? "\n" + t("node_learns", { x: [...new Set(n.learned)].join(", ") }) : "")));
-    svg.appendChild(gEl);
+    nodeLayer.appendChild(gEl);
   }
-  labels.forEach((t) => svg.appendChild(t));
+
+  // etiquetas: primeira posição ao longo da seta que não cobre nada; se nenhuma serve, a que cobre menos
+  for (const L of labels) {
+    const gl = el("g", { class: `elabel${L.cls ? " " + L.cls : ""}`, "data-key": L.key });
+    const rect = el("rect", { rx: 9, height: 18 });
+    const tx = el("text", { "dominant-baseline": "central", "text-anchor": "middle" });
+    for (const [s, c] of L.parts) tx.appendChild(c ? el("tspan", { class: c }, s) : document.createTextNode(s));
+    gl.append(rect, tx);
+    labelLayer.appendChild(gl);
+    let w;
+    try { w = tx.getComputedTextLength(); } catch { w = 0; }
+    if (!w) w = tx.textContent.length * 6.3;
+    w += 14;
+    let best = null;
+    for (const s of L.ts) {
+      if (s <= 0.04 || s >= 0.96) continue;
+      const [cx, cy] = L.at(s);
+      for (const dy of [0, -12, 12]) {
+        const r = { x: cx - w / 2, y: cy + dy - 9, w, h: 18 };
+        const o = overlap({ x: r.x - 2, y: r.y - 2, w: r.w + 4, h: r.h + 4 });
+        if (!best || o < best.o) best = { r, cx, cy: cy + dy, o };
+        if (o === 0) break;
+      }
+      if (best.o === 0) break;
+    }
+    const { r, cx, cy } = best;
+    rect.setAttribute("x", r.x); rect.setAttribute("y", r.y); rect.setAttribute("width", w);
+    tx.setAttribute("x", cx); tx.setAttribute("y", cy);
+    boxes.push(r);
+    W = Math.max(W, r.x + r.w + 10);
+  }
+  svg.querySelectorAll(".col-band").forEach((b) => b.setAttribute("height", H - 16));
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.setAttribute("width", W);
+  svg.setAttribute("height", H);
+  focusGraph(null);
+}
+
+// destaca um conjunto de nós e setas e apaga o resto; null = tudo normal (ou volta ao nó aberto)
+function focusGraph(f) {
+  if (!graph) return;
+  const sel = !f && openNode ? { nodes: [openNode] } : f;
+  const svg = graph.svg;
+  svg.classList.toggle("focus", !!sel);
+  if (!sel) { svg.querySelectorAll(".hl").forEach((x) => x.classList.remove("hl")); return; }
+  const nodes = new Set(sel.nodes || []), keys = new Set(sel.edges || []);
+  // um nó sozinho: também as setas dele e os vizinhos
+  if (!sel.edges) {
+    for (const e of graph.g.edges) {
+      if (nodes.has(e.a) || nodes.has(e.b)) keys.add(edgeKey(e.a, e.b));
+    }
+    for (const k of keys) k.split("|").forEach((id) => nodes.add(id));
+  }
+  svg.querySelectorAll(".node").forEach((n) => n.classList.toggle("hl", nodes.has(n.dataset.id)));
+  svg.querySelectorAll("[data-key]").forEach((x) => x.classList.toggle("hl", keys.has(x.dataset.key)));
 }
 
 // encurta o texto com "…" até caber na largura (o nó tem tamanho fixo)
@@ -408,6 +581,133 @@ function describeEdge(e, g) {
   if (e.b_to_a) parts.push(`${t("edge", { a: name(e.b), b: name(e.a), n: e.b_to_a, lv: lv(e.levels_b_to_a) })}${e.cam_b_to_a ? `, CAM ${e.cam_b_to_a}` : ""}`);
   return parts.join("\n");
 }
+
+// ---------- detalhes de um Digimon do caminho ----------
+// A árvore inteira (requisitos, skills herdáveis, atributo) só é baixada no primeiro clique.
+let openNode = null, evoData = null, evoLoading = null;
+const loadEvo = () => (evoLoading ||= fetch(`/api/${GAME}/evolutions`).then((r) => r.json()).then((d) => (evoData = d)).catch(() => null));
+const cap1 = (s) => (s ? s[0].toUpperCase() + s.slice(1) : "");
+
+function reqHtml(sp) {
+  const r = sp.requirements || {};
+  const names = { level: t("lv"), abi: "ABI", cam: "CAM", hp: "HP", sp: "SP", atk: "ATK", def: "DEF", int: "INT", spd: "SPD" };
+  const parts = Object.keys(names).filter((k) => r[k]).map((k) => (k === "cam" ? `<span class="cam-badge">CAM ${r[k]}</span>` : `${names[k]} ${r[k]}`));
+  if (sp.special) parts.push(`<span class="badge">${t("req_special")}</span>`);
+  return parts.length ? parts.join(" · ") : `<span class="muted">${t("no_reqs")}</span>`;
+}
+
+function nodePopHtml(id) {
+  const n = graph.g.nodes.find((x) => x.id === id);
+  const sp = evoData?.species?.[id];
+  const steps = (last?.data.steps || []).filter((s) => (s.kind === "loop" ? s.steps : [s]).some((x) => x.species_id === id));
+  const learned = new Set(n.learned || []), wanted = new Set(last?.form.skills || []);
+  const facts = [STAGE_NAMES[n.stage] || n.stage];
+  if (sp?.attribute) facts.push(cap1(sp.attribute));
+  if (sp?.type) facts.push(cap1(sp.type));
+  const role = n.target ? `<span class="pop-role target">${n.final_abi != null ? t("tag_target_abi", { x: n.final_abi }) : t("tag_target")}</span>`
+    : n.start ? `<span class="pop-role start">${t("tag_start")}</span>` : "";
+  const tree = `${R.tree}#${encodeURIComponent(n.name)}`;
+  let body = `<h4>${t("pop_on_path")}</h4><ol class="pop-steps">${steps.map(stepHtml).join("")}</ol>`;
+  if (sp) {
+    if (!n.start) body += `<h4>${t("to_evolve", { x: esc(n.name) })}</h4><p class="pop-req">${reqHtml(sp)}</p>`;
+    if (sp.skills.length) {
+      body += `<h4>${t("skills_h", { n: sp.skills.length })}</h4><ul class="pop-skills">${sp.skills.map(([s, lv]) =>
+        `<li class="${learned.has(s) ? "got" : wanted.has(s) ? "want" : ""}"><span class="sname">${skillIcon(s)}${esc(s)}</span>`
+        + `<span class="muted">${t("lv")} ${lv}</span></li>`).join("")}</ul>`;
+    }
+  } else {
+    body += `<p class="muted"><span class="spinner"></span>${t("tree_loading")}</p>`;
+  }
+  return `<div class="pop-head">
+      ${icon(id, "dicon pop-ic")}
+      <div class="pop-title"><b>${esc(n.name)}</b><span class="muted">${facts.map(esc).join(" · ")}</span>${role}</div>
+      <button type="button" class="pop-x" aria-label="${esc(t("pop_close"))}">×</button>
+    </div>
+    <div class="pop-body">${body}</div>
+    <div class="pop-foot jump">
+      <a class="pick" href="${tree}" data-tree>${t("pop_tree")}</a>
+      <a href="${R.skills}?digimon=${encodeURIComponent(n.name)}">${t("recommend_skills")}</a>
+    </div>`;
+}
+
+function placeNodePop() {
+  const pop = $("node-pop");
+  if (pop.hidden || !openNode) return;
+  if (sheet.matches) { pop.style.left = pop.style.top = ""; return; }
+  const box = $("graph-box").getBoundingClientRect();
+  const nb = graph.svg.querySelector(`.node[data-id="${CSS.escape(openNode)}"] .nbox`).getBoundingClientRect();
+  const pw = pop.offsetWidth, gap = 14;
+  let left = nb.right - box.left + gap;
+  if (left + pw > box.width - 4) left = nb.left - box.left - gap - pw;  // não cabe à direita: vai para a esquerda
+  left = Math.max(4, Math.min(left, box.width - pw - 4));
+  // de preferência alinhado ao nó; sobe se for passar do fim da tela
+  const top = Math.max(4, Math.min(nb.top - box.top - 8, innerHeight - 12 - pop.offsetHeight - box.top));
+  pop.style.left = `${left}px`;
+  pop.style.top = `${top}px`;
+}
+
+function openNodePop(id) {
+  if (!graph) return;
+  openNode = id;
+  const pop = $("node-pop");
+  const fill = () => { if (openNode === id) { pop.innerHTML = nodePopHtml(id); placeNodePop(); } };
+  fill();
+  pop.hidden = false;
+  placeNodePop();
+  graph.svg.querySelectorAll(".node").forEach((n) => n.classList.toggle("sel", n.dataset.id === id));
+  focusGraph(null);
+  if (!evoData) loadEvo().then(fill);
+  if (sheet.matches) pop.querySelector(".pop-x").focus({ preventScroll: true });
+}
+
+function closeNodePop() {
+  const pop = $("node-pop");
+  if (!pop) return;
+  const was = openNode;
+  openNode = null;
+  pop.hidden = true;
+  if (graph) {
+    graph.svg.querySelectorAll(".node.sel").forEach((n) => n.classList.remove("sel"));
+    focusGraph(null);
+    if (was) graph.svg.querySelector(`.node[data-id="${CSS.escape(was)}"]`)?.focus({ preventScroll: true });
+  }
+}
+
+const sheet = matchMedia("(max-width: 640px)");
+$("graph").addEventListener("click", (e) => {
+  const n = e.target.closest(".node");
+  if (n) { if (openNode === n.dataset.id) closeNodePop(); else openNodePop(n.dataset.id); }
+});
+$("graph").addEventListener("keydown", (e) => {
+  const n = e.target.closest(".node");
+  if (n && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openNodePop(n.dataset.id); }
+});
+$("graph").addEventListener("mouseover", (e) => {
+  const n = e.target.closest(".node"), k = e.target.closest("[data-key]");
+  if (n) focusGraph({ nodes: [n.dataset.id] });
+  else if (k) focusGraph({ edges: [k.dataset.key], nodes: k.dataset.key.split("|") });
+});
+$("graph").addEventListener("mouseleave", () => focusGraph(null));
+$("graph").addEventListener("focusin", (e) => { const n = e.target.closest(".node"); if (n) focusGraph({ nodes: [n.dataset.id] }); });
+$("graph").addEventListener("focusout", () => focusGraph(null));
+$("node-pop").addEventListener("click", (e) => {
+  if (e.target.closest(".pop-x")) closeNodePop();
+  // abrir a árvore: o caminho fica guardado na aba e volta quando o otimizador abrir de novo
+  if (e.target.closest("[data-tree]")) saveLast();
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && openNode) closeNodePop(); });
+document.addEventListener("click", (e) => {
+  if (openNode && !e.target.closest("#node-pop") && !e.target.closest("#graph .node")) closeNodePop();
+});
+$("graph-wrap").addEventListener("scroll", placeNodePop, { passive: true });
+window.addEventListener("resize", placeNodePop);
+
+// passar o mouse num passo destaca a troca dele no grafo
+$("steps").addEventListener("mouseover", (e) => {
+  const li = e.target.closest("li[data-keys]");
+  if (li) focusGraph({ edges: li.dataset.keys.split(" ").filter(Boolean), nodes: li.dataset.nodes.split(" ") });
+});
+$("steps").addEventListener("mouseleave", () => focusGraph(null));
 
 // ---------- builds salvas (localStorage) ----------
 const STORE = `dbo:builds:${GAME}`;
@@ -557,6 +857,8 @@ if (epb > 0) {
     setTimeout(() => $("exp_per_battle").classList.remove("flash"), 2400);
   });
 }
+// sem parâmetros (voltando da árvore, por exemplo): mostra de novo o último caminho calculado nesta aba
+if (!alvo && !qsk && !(epb > 0)) restoreLast();
 if (params.toString()) history.replaceState(null, "", location.pathname);
 saveDraft();
 loadLists().then(() => { updateLinks(); renderBuilds(); });

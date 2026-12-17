@@ -106,17 +106,75 @@ button:disabled { opacity: .6; cursor: wait; }
 .warn { color: var(--warn); width: 100%; margin: 0; }
 .sem-caminho p { margin: 0 0 8px; }
 .sem-caminho button.primary { margin-top: 4px; font-size: 16px; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent); }
-.graph-wrap { overflow: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+/* ---------- grafo do caminho ---------- */
+.graph-box { position: relative; }
+.graph-wrap { overflow: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
+#graph { display: block; }
 svg text { fill: var(--ink); font: 12px system-ui, sans-serif; }
-svg .node rect { stroke: var(--line); stroke-width: 1; }
-svg .node.start rect { stroke: var(--start); stroke-width: 3; }
-svg .node.target rect { stroke: var(--target); stroke-width: 3; }
-svg .edge { stroke: var(--muted); stroke-width: 1.6; fill: none; }
-svg .edge.both { stroke: var(--accent); stroke-width: 2.2; }
-svg .count { fill: var(--accent); font-weight: 700; }
-svg .lvl { fill: var(--muted); font-size: 11px; font-weight: 600; paint-order: stroke; stroke: var(--card); stroke-width: 4px; stroke-linejoin: round; }
-svg .stage-label { fill: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
+svg .col-band { fill: color-mix(in srgb, var(--card) 55%, transparent); stroke: color-mix(in srgb, var(--line) 45%, transparent); }
+svg .stage-label { fill: var(--muted); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; }
+svg .node { cursor: pointer; outline: none; transition: opacity .15s; }
+svg .node .nbox { stroke: color-mix(in srgb, var(--ink) 14%, transparent); stroke-width: 1; transition: stroke .15s; }
+svg .node:hover .nbox, svg .node:focus-visible .nbox, svg .node.sel .nbox { stroke: var(--accent); stroke-width: 2; }
+svg .node.start .nbox { stroke: var(--start); stroke-width: 2.5; }
+svg .node.target .nbox { stroke: var(--target); stroke-width: 2.5; }
+svg .node.sel .nbox { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 55%, transparent)); }
+svg .nname { font-size: 12.5px; font-weight: 600; }
 svg .skill { fill: var(--muted); font-size: 10.5px; }
+svg .ntag rect { stroke: none; }
+svg .ntag.start rect { fill: var(--start); } svg .ntag.target rect { fill: var(--target); }
+svg .ntag text { fill: #fff; font-size: 10px; font-weight: 700; letter-spacing: .03em; }
+svg .ntag.target text { fill: #3b1d00; }
+svg .edge { stroke: color-mix(in srgb, var(--muted) 75%, transparent); stroke-width: 1.6; fill: none; transition: opacity .15s, stroke .15s; }
+svg .edge.both { stroke: var(--accent); stroke-width: 2; }
+svg .edge-hit { stroke: transparent; stroke-width: 12; fill: none; }
+svg .elabel { transition: opacity .15s; }
+svg .elabel rect { fill: var(--card); stroke: var(--line); stroke-width: 1; }
+svg .elabel text { fill: var(--muted); font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; }
+svg .elabel .cam { fill: #c4320a; }
+svg .elabel .dir, svg .elabel .times { fill: var(--accent); }
+svg .elabel.count rect { fill: var(--accent); stroke: none; }
+svg .elabel.count text { fill: var(--accent-ink); }
+svg.focus .node:not(.hl) { opacity: .35; }
+svg.focus .edge:not(.hl), svg.focus .elabel:not(.hl) { opacity: .1; }
+svg.focus .edge.hl { stroke: var(--accent); stroke-width: 2.4; }
+@media (prefers-color-scheme: dark) {
+  svg .elabel .cam { fill: #fd853a; }
+  svg .elabel rect { fill: #1d2330; }
+}
+/* detalhes do Digimon clicado no grafo */
+.node-pop { position: absolute; z-index: 6; width: 360px; max-height: min(520px, 80vh); display: flex; flex-direction: column;
+  background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+  box-shadow: 0 12px 32px rgba(16, 24, 40, .18), 0 2px 6px rgba(16, 24, 40, .08); font-size: 13.5px; }
+.pop-head { display: flex; gap: 12px; align-items: center; padding: 14px 14px 10px; border-bottom: 1px solid var(--line); }
+.pop-ic { width: 52px; height: 52px; border-radius: 10px; margin: 0; flex: none; }
+.pop-title { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; align-items: flex-start; }
+.pop-title b { font-size: 16px; }
+.pop-title .muted { font-size: 12.5px; }
+.pop-role { font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 999px; margin-top: 2px; }
+.pop-role.start { background: var(--start); color: #fff; } .pop-role.target { background: var(--target); color: #3b1d00; }
+.pop-x { align-self: flex-start; margin: -4px -4px 0 0; padding: 0; width: 30px; height: 30px; border: 0; border-radius: 8px; background: none; color: var(--muted); font-size: 20px; line-height: 1; }
+.pop-x:hover { background: var(--bg); color: var(--ink); }
+.pop-body { overflow: auto; padding: 4px 14px 10px; }
+.pop-body h4 { margin: 12px 0 6px; font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.pop-steps { margin: 0; padding-left: 20px; }
+.pop-steps li { margin-bottom: 6px; line-height: 1.55; }
+.pop-steps .learn { color: var(--start); font-weight: 600; }
+.pop-steps .train { color: var(--warn); }
+.pop-steps .loop { background: var(--bg); border-radius: 6px; padding: 4px 6px; }
+.pop-req { margin: 0; }
+.pop-skills { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.pop-skills li { display: flex; justify-content: space-between; gap: 10px; padding: 3px 6px; border-radius: 6px; }
+.pop-skills li.want { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.pop-skills li.got { background: color-mix(in srgb, var(--start) 14%, transparent); font-weight: 600; }
+.pop-skills li.got .sname::after { content: " ✓"; color: var(--start); }
+.pop-foot { flex-wrap: nowrap; padding: 10px 14px 14px; border-top: 1px solid var(--line); }
+@media (max-width: 640px) {
+  .node-pop { position: fixed; left: 0 !important; right: 0; top: auto !important; bottom: 0; width: auto; max-height: 72vh;
+    border-radius: 16px 16px 0 0; border-bottom: 0; box-shadow: 0 -8px 30px rgba(16, 24, 40, .25); z-index: 30; }
+  .pop-foot { flex-wrap: wrap; padding-bottom: max(14px, env(safe-area-inset-bottom)); }
+}
+@media (prefers-reduced-motion: reduce) { svg .node, svg .edge, svg .elabel, svg .node .nbox { transition: none; } }
 .legend { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; font-size: 13px; margin: 0 0 10px; }
 .sw { display: inline-block; width: 14px; height: 14px; border-radius: 4px; border: 3px solid; vertical-align: -2px; }
 .sw.start { border-color: var(--start); } .sw.target { border-color: var(--target); }
@@ -128,7 +186,6 @@ svg .skill { fill: var(--muted); font-size: 10.5px; }
 #steps .loop { background: var(--bg); border-radius: 6px; padding: 6px 8px; }
 .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: spin 1s linear infinite; vertical-align: -2px; margin-right: 8px; }
 @keyframes spin { to { transform: rotate(360deg); } }
-svg .lvl .cam { fill: #c4320a; }
 .cam-badge { display: inline-block; padding: 0 6px; border-radius: 999px; background: #fef0c7; color: #93370d; font-size: 0.85em; font-weight: 600; }
 .save { margin-top: 14px; }
 .save input { margin-top: 4px; }
@@ -523,3 +580,4 @@ svg .nicon { pointer-events: none; }
 .combo-skill .combo-pic { width: 22px; height: 22px; margin-top: -11px; left: 9px; border-radius: 0; background: none; object-fit: contain; }
 .combo-skill .combo-list li[role=option] { min-height: 38px; }
 .combo-skill .combo-list img { width: 22px; height: 22px; margin: 0 2px; border-radius: 0; background: none; object-fit: contain; }
+.tree-back { margin: 0 0 12px; }
