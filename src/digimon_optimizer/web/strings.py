@@ -131,22 +131,24 @@ S: dict[str, tuple[str, str]] = {
         "Off: the target goes to max level anyway, so the skills it learns come for free."),
     "opt.start_h": ("Começo", "Start"),
     "opt.special_h": ("Evoluções especiais", "Special Digivolutions"),
-    "opt.sp_by_type": ("Escolher por tipo", "Choose by type"),
-    "opt.sp_item": ("Item (Espíritos Lendários: Agunimon, Lobomon e evoluções)",
-                    "Item (Legendary Spirits: Agunimon, Lobomon and their Digivolutions)"),
-    "opt.sp_dna": ("DNA (juntar dois Digimon com CAM 100%, ex.: Omnimon, Paildramon)",
-                   "DNA (merge two Digimon at 100% CAM, e.g. Omnimon, Paildramon)"),
-    "opt.sp_mode": ("Mode Change (ex.: Imperialdramon DM ↔ FM, Leopardmon ↔ LM)",
-                    "Mode Change (e.g. Imperialdramon DM ↔ FM, Leopardmon ↔ LM)"),
+    "opt.sp_by_type": ("Por tipo", "By type"),
+    "opt.sp_all": ("Aceitar todas", "Allow all"),
+    "opt.sp_hint": ("Evoluções que pedem mais que os números: item, DNA, Mode Change ou o Hacker's Memory.",
+                    "Digivolutions that need more than the numbers: an item, DNA, Mode Change or Hacker's Memory."),
+    "opt.sp_item": ("Item", "Item"),
+    "opt.sp_item_hint": ("Espíritos Lendários: Agunimon, Lobomon e evoluções.",
+                         "Legendary Spirits: Agunimon, Lobomon and their Digivolutions."),
+    "opt.sp_dna": ("DNA", "DNA"),
+    "opt.sp_dna_hint": ("Juntar dois Digimon com CAM 100%, ex.: Omnimon, Paildramon.",
+                        "Merge two Digimon at 100% CAM, e.g. Omnimon, Paildramon."),
+    "opt.sp_mode": ("Mode Change", "Mode Change"),
+    "opt.sp_mode_hint": ("Trocar de forma, ex.: Imperialdramon DM ↔ FM, Leopardmon ↔ LM.",
+                         "Switch forms, e.g. Imperialdramon DM ↔ FM, Leopardmon ↔ LM."),
     "opt.hackers_memory_hint": (
-        "Desmarcado, o caminho nunca passa pela linha Arcadiamon, pelos Espíritos Lendários (Agunimon, Lobomon "
-        "e evoluções, Susanomon) nem por Hudiemon: no Cyber Sleuth eles só aparecem depois do Hacker's Memory. "
-        "Marcado, libera esses Digimons e as evoluções para a linha Arcadiamon e Hudiemon; os Espíritos ainda "
-        "pedem Item e Susanomon, DNA.",
-        "Unchecked, the path never goes through the Arcadiamon line, the Legendary Spirits (Agunimon, Lobomon and "
-        "their Digivolutions, Susanomon) or Hudiemon: in Cyber Sleuth they only show up after Hacker's Memory. "
-        "Checked, it unlocks them and the Digivolutions into the Arcadiamon line and Hudiemon; the Spirits still "
-        "need Item and Susanomon, DNA."),
+        "Libera a linha Arcadiamon, os Espíritos Lendários e Hudiemon, que no Cyber Sleuth só aparecem depois "
+        "do Hacker's Memory. Os Espíritos ainda pedem Item.",
+        "Unlocks the Arcadiamon line, the Legendary Spirits and Hudiemon, which in Cyber Sleuth only show up "
+        "after Hacker's Memory. The Spirits still need Item."),
     "opt.start": ("Digimon inicial", "Starting Digimon"),
     "opt.start_ph": ("vazio = Baby mais próximo", "empty = closest Baby"),
     "opt.start_abi": ("ABI atual", "Current ABI"),
@@ -245,8 +247,6 @@ S: dict[str, tuple[str, str]] = {
     "js.suggest": ("Sugerir skills", "Suggest skills"),
     "js.suggest_for": ("Sugerir skills para {x}", "Suggest skills for {x}"),
     "js.adv_sum": ("CAM, batalhas, Digimon inicial", "CAM, battles, starting Digimon"),
-    "js.allow_special": ("Aceitar todas as evoluções com item, DNA, Mode Change ou Hacker's Memory",
-                         "Allow all Digivolutions that need an item, DNA, Mode Change or Hacker's Memory"),
     "js.hackers_memory": ("Já completei o Hacker's Memory", "I've finished Hacker's Memory"),
     "js.hm_locked": ("{x} só fica disponível depois de completar o Hacker's Memory.",
                      "{x} is only available after finishing Hacker's Memory."),
@@ -301,7 +301,7 @@ S: dict[str, tuple[str, str]] = {
     "js.adv_start": ("começa em {x}", "starts at {x}"),
     "js.adv_abi": ("ABI atual {x}", "current ABI {x}"),
     "js.adv_special": ("evoluções especiais: {x}", "special Digivolutions: {x}"),
-    "js.sp_count": ("({n} de {t} marcadas)", "({n} of {t} checked)"),
+    "js.sp_count": ("{n}/{t}", "{n}/{t}"),
     "js.adv_sp_item": ("item", "item"),
     "js.adv_sp_dna": ("DNA", "DNA"),
     "js.adv_sp_mode": ("Mode Change", "Mode Change"),

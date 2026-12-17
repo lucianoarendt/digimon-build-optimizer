@@ -83,8 +83,14 @@ function syncSpecial() {
   $("allow_special").checked = on === boxes.length;
   $("allow_special").indeterminate = on > 0 && on < boxes.length;
   $("sp-count").textContent = t("sp_count", { n: on, t: boxes.length });
+  $("sp-count").classList.toggle("on", on > 0);
 }
 // "input" no próprio checkbox roda antes do saveDraft do formulário (que recalcula a geral)
+function showTypes(open) {
+  $("sp-types").hidden = !open;
+  $("sp-toggle").setAttribute("aria-expanded", open);
+}
+$("sp-toggle").addEventListener("click", () => showTypes($("sp-types").hidden));
 $("allow_special").addEventListener("input", () => {
   const on = $("allow_special").checked;
   setSpecialKinds(on ? SPECIAL_KINDS : []);
@@ -525,7 +531,7 @@ try { $("hackers_memory").checked = localStorage.getItem(HM) === "1"; } catch { 
 syncSpecial();
 try { const d = JSON.parse(sessionStorage.getItem(DRAFT)); if (d) writeForm(d); } catch { /* ignora */ }
 // marcado só em parte: mostra os tipos para ficar claro o que está valendo
-if ($("allow_special").indeterminate) $("special-types").open = true;
+if ($("allow_special").indeterminate) showTypes(true);
 
 // vindo da árvore de evoluções: /otimizador?alvo=Lilithmon
 // vindo da recomendação de skills: /otimizador?alvo=Lilithmon&skills=Spirit Drain|Acceleration Boost
