@@ -66,8 +66,7 @@
   const naArvore = !!document.getElementById("tree-cols");
   if (!naArvore) gravar(SEQ, null, sessionStorage); // outra página no meio quebra a sequência
 
-  document.addEventListener("arvore:detalhes", (e) => {
-    const id = String(e.detail);
+  function visitou(id) {
     if (id === HACKMON && ligado()) { gravar(SEQ, null, sessionStorage); desligar(t("tema_off")); return; }
     if (!IRMAS.includes(id)) { gravar(SEQ, null, sessionStorage); return; }
     const s = seq();
@@ -81,7 +80,13 @@
     } else if (s.length >= 2 && !ligado()) {
       aviso(t("tema_progress", { n: s.length }));
     }
-  });
+  }
+  document.addEventListener("arvore:detalhes", (e) => visitou(String(e.detail)));
+  // a árvore pode ter mostrado o primeiro Digimon antes deste script carregar
+  if (naArvore) {
+    const primeiro = () => { const c = document.querySelector(".tnode.center"); if (c) visitou(c.dataset.id); };
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", primeiro); else primeiro();
+  }
 
   if (ligado()) {
     if (document.body) mostrarBotao();
