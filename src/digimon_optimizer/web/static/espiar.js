@@ -1,8 +1,8 @@
 // Easter egg da árvore: clicar várias vezes seguidas na miniatura dos detalhes de uma Sistermon
-// (Blanc, Ciel ou as Awake) ou do Huckmon (BaoHuckmon) faz o Digimon espiar de um canto da tela.
+// (Blanc, Ciel ou as Awake) ou do Hackmon (o Huckmon da animação da home) faz o Digimon espiar de um canto da tela.
 // Usa os desenhos de static/icons/*-espiando.svg, no mesmo traço de *-lado.svg.
 (() => {
-  const QUEM = { 781: "blanc", 782: "blanc", 783: "ciel", 784: "ciel", 115: "huckmon" };
+  const QUEM = { 781: "blanc", 782: "blanc", 783: "ciel", 784: "ciel", 687: "huckmon" };
   const CLIQUES = 5, JANELA = 700; // 5 cliques, no máximo 0,7 s entre um e outro
   const svgs = {};
   let alvo = "", n = 0, ultimo = 0, ativo = false;
