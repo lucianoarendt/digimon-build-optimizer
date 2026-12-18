@@ -242,6 +242,8 @@ S: dict[str, tuple[str, str]] = {
     "tree.leg_special": ("item, DNA, Mode Change ou HM", "item, DNA, Mode Change or HM"),
     "tree.det_hide": ("Esconder os detalhes", "Hide the details"),
     "tree.det_label": ("Detalhes", "Details"),
+    "tree.det_hide_short": ("Esconder", "Hide"),
+    "tree.det_show": ("Mostrar os detalhes", "Show the details"),
     "tree.recenter": ("Centralizar no selecionado", "Center on the selected one"),
     "tree.hint": ("Arraste para andar, use dois dedos para aproximar e toque num Digimon para ir até ele. "
                   "Os detalhes ficam logo abaixo da árvore.",
@@ -442,8 +444,6 @@ S: dict[str, tuple[str, str]] = {
     "js.to_h": ("Vai para ({n})", "Goes to ({n})"),
     "js.skills_h": ("Skills herdáveis ({n})", "Inheritable skills ({n})"),
     "js.needs_abi": (" (precisa de ABI)", " (needs ABI)"),
-    "js.det_hide": ("Esconder os detalhes", "Hide the details"),
-    "js.det_show": ("Mostrar os detalhes", "Show the details"),
     "js.tree_loading": ("Carregando a árvore…", "Loading the tree…"),
     "js.tree_load_err": ("Erro ao carregar: {x}", "Error loading: {x}"),
     # tipo da skill (ícone ao lado do nome; aparece ao passar o mouse)

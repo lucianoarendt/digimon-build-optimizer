@@ -385,7 +385,7 @@ $("tz-center").addEventListener("click", () => centerSelected(true));
 // em tela cheia os detalhes saem de baixo da árvore e viram um painel à direita (embaixo, no celular)
 function setFullscreen(on) {
   const box = $("tree-box"), det = $("tree-detail");
-  if (on) box.append(det); else box.after(det);
+  if (on) $("det-pane").append(det); else box.after(det);
   box.classList.toggle("fs", on);
   document.documentElement.classList.toggle("graph-fs", on);
   $("tz-fs").setAttribute("aria-pressed", String(on));
@@ -396,11 +396,11 @@ function setFullscreen(on) {
 const DET_KEY = "dbo:tree:details-min";
 function setDetailsMin(min) {
   $("tree-box").classList.toggle("det-min", min);
-  $("tz-det").setAttribute("aria-expanded", String(!min));
-  $("tz-det").title = $("tz-det").ariaLabel = t(min ? "det_show" : "det_hide");
   try { localStorage.setItem(DET_KEY, min ? "1" : ""); } catch { /* sem localStorage */ }
+  requestAnimationFrame(() => centerSelected(true));
 }
-$("tz-det").addEventListener("click", () => { setDetailsMin(!$("tree-box").classList.contains("det-min")); requestAnimationFrame(() => centerSelected(true)); });
+$("det-hide").addEventListener("click", () => { setDetailsMin(true); $("det-show").focus({ preventScroll: true }); });
+$("det-show").addEventListener("click", () => { setDetailsMin(false); $("det-hide").focus({ preventScroll: true }); });
 try { if (localStorage.getItem(DET_KEY)) setDetailsMin(true); } catch { /* sem localStorage */ }
 $("tz-fs").addEventListener("click", () => setFullscreen(!$("tree-box").classList.contains("fs")));
 document.addEventListener("keydown", (e) => {
