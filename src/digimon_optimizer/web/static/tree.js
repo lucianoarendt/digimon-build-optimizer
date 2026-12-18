@@ -351,7 +351,7 @@ document.addEventListener("click", (e) => {
   if (!b || !tree || !(b.classList.contains("tnode") || b.classList.contains("link"))) return;
   if (b.dataset.id === current && b.classList.contains("tnode")) {
     // clicar no selecionado leva aos detalhes, que ficam embaixo da árvore
-    $("tree-detail").scrollIntoView({ behavior: "smooth", block: "start" });
+    if (!$("tree-box").classList.contains("fs")) $("tree-detail").scrollIntoView({ behavior: "smooth", block: "start" });
     return;
   }
   show(b.dataset.id);
@@ -382,8 +382,11 @@ $("tz-pct").addEventListener("click", () => { setZoom(1); centerSelected(true); 
 $("tz-fit").addEventListener("click", fitZoom);
 $("tz-center").addEventListener("click", () => centerSelected(true));
 
+// em tela cheia os detalhes saem de baixo da árvore e viram um painel à direita (embaixo, no celular)
 function setFullscreen(on) {
-  $("tree-box").classList.toggle("fs", on);
+  const box = $("tree-box"), det = $("tree-detail");
+  if (on) box.append(det); else box.after(det);
+  box.classList.toggle("fs", on);
   document.documentElement.classList.toggle("graph-fs", on);
   $("tz-fs").setAttribute("aria-pressed", String(on));
   $("tz-fs").title = $("tz-fs").ariaLabel = t(on ? "fs_exit" : "fs_enter");
