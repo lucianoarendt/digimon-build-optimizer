@@ -445,6 +445,7 @@ S: dict[str, tuple[str, str]] = {
     "js.skills_h": ("Skills herdáveis ({n})", "Inheritable skills ({n})"),
     "js.needs_abi": (" (precisa de ABI)", " (needs ABI)"),
     "js.support_h": ("Support Skill", "Support Skill"),
+    "js.passive": ("Passiva", "Passive"),
     "js.signature_h": ("Special Moves", "Special Moves"),
     "js.signature_note": ("Skills próprias da espécie: não são herdadas ao digievoluir.",
                           "The species' own skills: not inherited when digivolving."),

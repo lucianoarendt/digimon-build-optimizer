@@ -173,14 +173,16 @@ function statsHtml(sp) {
 function ownHtml(sp) {
   const sig = sp.signature || [];
   if (!sp.support && !sig.length) return "";
-  const kind = (k) => k ? `<img class="sicon" src="/static/img/skill/${k}.webp" alt="" title="${esc(t(`kind_${k}`))}" width="18" height="18" decoding="async">` : "";
-  const item = (name, desc, extra = "") => `<li><div class="own-name">${name}${extra}</div><p>${esc(desc)}</p></li>`;
+  const card = (kind, img, name, tag, desc) => `<li class="own-card" data-kind="${kind}">
+      <span class="own-ic">${img}</span>
+      <div class="own-body"><div class="own-name"><b>${esc(name)}</b><span class="own-tag">${tag}</span></div>
+      <p>${esc(desc)}</p></div></li>`;
+  const kimg = (k) => `<img src="/static/img/skill/${k}.webp" alt="" title="${esc(t(`kind_${k}`))}" width="20" height="20" decoding="async">`;
   return `<div class="own-skills">
     ${sp.support ? `<h3>${t("support_h")}</h3>
-      <ul class="own-list">${item(`<b>${esc(sp.support.name)}</b>`, sp.support.desc)}</ul>` : ""}
+      <ul class="own-list">${card("support", "✦", sp.support.name, t("passive"), sp.support.desc)}</ul>` : ""}
     ${sig.length ? `<h3>${t("signature_h")}</h3>
-      <ul class="own-list">${sig.map((m) => item(`<span class="sname">${kind(m.kind)}<b>${esc(m.name)}</b></span>`, m.desc,
-        ` <span class="muted">${m.sp} SP</span>`)).join("")}</ul>
+      <ul class="own-list">${sig.map((m) => card(m.kind, kimg(m.kind), m.name, `${m.sp} SP`, m.desc)).join("")}</ul>
       <p class="muted stats-note">${t("signature_note")}</p>` : ""}
   </div>`;
 }
