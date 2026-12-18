@@ -274,6 +274,13 @@ S: dict[str, tuple[str, str]] = {
 
     # ---------- JavaScript ----------
     "js.lv": ("Nv", "Lv"),
+    "js.tema_on": ("Tema das Sistermon ativado! ♥", "Sistermon theme unlocked! ♥"),
+    "js.tema_on_hint": ("Você visitou a Blanc, a Ciel e as duas Awake. Para desligar, use o botão ♥ no canto.",
+                        "You visited Blanc, Ciel and both Awake forms. To turn it off, use the ♥ button in the corner."),
+    "js.tema_off": ("A Blanc e a Ciel saíram correndo atrás do Hackmon!", "Blanc and Ciel ran off after Hackmon!"),
+    "js.tema_off_btn": ("Tema das Sistermon (clique para desligar)", "Sistermon theme (click to turn off)"),
+    "js.tema_off_confirm": ("Desligar?", "Turn off?"),
+    "js.tema_progress": ("♥ Sistermon {n}/4", "♥ Sistermon {n}/4"),
     "js.chase": ("Ciel e Blanc correndo atrás do Huckmon", "Ciel and Blanc chasing Huckmon"),
     "js.digimon_not_found": ("Digimon não encontrado: {x}", "Digimon not found: {x}"),
     "js.skill_not_found": ("Skill não encontrada: {x}", "Skill not found: {x}"),

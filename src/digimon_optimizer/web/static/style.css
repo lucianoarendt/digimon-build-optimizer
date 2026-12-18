@@ -809,3 +809,89 @@ html.graph-fs, html.graph-fs body { overflow: hidden; }
 .espiao-frente .feliz { transition: opacity .12s; }
 .espiao-coracao { position: fixed; z-index: 61; color: #ff7fa6; font: 700 20px/1 system-ui, sans-serif; text-shadow: 0 1px 2px rgba(0, 0, 0, .25); pointer-events: none; }
 @media (max-width: 640px) { .espiao-frente { width: 100px; } }
+
+/* ---------- Tema das Sistermon (tema-sistermon.js): azul da Ciel e rosa da Blanc ---------- */
+html.tema-sistermon {
+  --bg: #fdf2f7; --card: #fffbfd; --ink: #2a1f2e; --muted: #7d6a7c; --line: #efc9da;
+  --accent: #d6458a; --accent-2: #1fa8a0; --accent-ink: #fff;
+  --shadow: 0 1px 3px rgba(214, 69, 138, .08), 0 2px 8px rgba(31, 168, 160, .06);
+  --stage0: #dff6f5; --stage1: #fde3ef; --stage2: #d6f0f4; --stage3: #f9dcea; --stage4: #d3ecf3; --stage5: #f7d3e5; --stage6: #ccebef;
+}
+@media (prefers-color-scheme: dark) {
+  html.tema-sistermon {
+    --bg: #161220; --card: #1f1a2c; --ink: #f4eaf2; --muted: #b6a4ba; --line: #4b3654;
+    --accent: #ff86bd; --accent-2: #6fd0d0; --accent-ink: #2a1426;
+    --stage0: #0f3436; --stage1: #3d1a2f; --stage2: #123139; --stage3: #45193a; --stage4: #142d3d; --stage5: #4a1b36; --stage6: #10353c;
+  }
+}
+html.tema-sistermon .topbar { border-image: linear-gradient(90deg, #f7a8c9, #6fd0d0) 1; }
+html.tema-sistermon .logo { width: 46px; background: url(/static/icons/blanc.svg) left center / 30px no-repeat, url(/static/icons/icon.svg) right center / 30px no-repeat; }
+/* setas da árvore e do grafo: azul-turquesa, e rosa nas destacadas */
+html.tema-sistermon .tedge { stroke: color-mix(in srgb, var(--accent-2) 55%, transparent); }
+html.tema-sistermon .tedge.hot, html.tema-sistermon .tree-canvas.focus .tedge.hl { stroke: var(--accent); }
+html.tema-sistermon svg .edge { stroke: color-mix(in srgb, var(--accent-2) 70%, transparent); }
+html.tema-sistermon svg .edge.both, html.tema-sistermon svg.focus .edge.hl { stroke: var(--accent); }
+html.tema-sistermon .card { border-color: color-mix(in srgb, var(--accent) 22%, var(--line)); }
+
+/* --- tema das Sistermon: mais "Sistermon" (corações da Blanc, brilhos da Ciel, bordas rosa→turquesa) --- */
+html.tema-sistermon {
+  --sis-rosa: #ee7fb1; --sis-azul: #4cc3bd; --sis-grad: linear-gradient(135deg, var(--sis-rosa), var(--sis-azul));
+  --sis-padrao: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22180%22 height=%22180%22 viewBox=%220 0 180 180%22%3E%3Cg opacity=%22.2%22%3E%3Cpath d=%22M30 44c-6-5-12-9-12-15a6 6 0 0 1 12-2 6 6 0 0 1 12 2c0 6-6 10-12 15z%22 fill=%22%23f08cba%22/%3E%3Cpath d=%22M128 22l3 8 8 3-8 3-3 8-3-8-8-3 8-3z%22 fill=%22%234cc3bd%22/%3E%3Cpath d=%22M112 128c-5-4-10-7-10-12a5 5 0 0 1 10-2 5 5 0 0 1 10 2c0 5-5 8-10 12z%22 fill=%22%234cc3bd%22/%3E%3Cpath d=%22M44 132l2.4 6 6 2.4-6 2.4-2.4 6-2.4-6-6-2.4 6-2.4z%22 fill=%22%23f08cba%22/%3E%3Ccircle cx=%22160%22 cy=%2292%22 r=%222.4%22 fill=%22%23f08cba%22/%3E%3Ccircle cx=%2284%22 cy=%2280%22 r=%221.8%22 fill=%22%234cc3bd%22/%3E%3C/g%3E%3C/svg%3E");
+  --accent: #db5596;
+}
+@media (prefers-color-scheme: dark) {
+  html.tema-sistermon { --sis-rosa: #ff8fc1; --sis-azul: #6fd0d0; --sis-padrao: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22180%22 height=%22180%22 viewBox=%220 0 180 180%22%3E%3Cg opacity=%22.14%22%3E%3Cpath d=%22M30 44c-6-5-12-9-12-15a6 6 0 0 1 12-2 6 6 0 0 1 12 2c0 6-6 10-12 15z%22 fill=%22%23ff8fc1%22/%3E%3Cpath d=%22M128 22l3 8 8 3-8 3-3 8-3-8-8-3 8-3z%22 fill=%22%236fd0d0%22/%3E%3Cpath d=%22M112 128c-5-4-10-7-10-12a5 5 0 0 1 10-2 5 5 0 0 1 10 2c0 5-5 8-10 12z%22 fill=%22%236fd0d0%22/%3E%3Cpath d=%22M44 132l2.4 6 6 2.4-6 2.4-2.4 6-2.4-6-6-2.4 6-2.4z%22 fill=%22%23ff8fc1%22/%3E%3Ccircle cx=%22160%22 cy=%2292%22 r=%222.4%22 fill=%22%23ff8fc1%22/%3E%3Ccircle cx=%2284%22 cy=%2280%22 r=%221.8%22 fill=%22%236fd0d0%22/%3E%3C/g%3E%3C/svg%3E"); --accent: #ff8fc1; }
+}
+html.tema-sistermon body {
+  background:
+    var(--sis-padrao),
+    radial-gradient(1100px 700px at -10% -10%, color-mix(in srgb, var(--sis-rosa) 30%, transparent), transparent 60%),
+    radial-gradient(1000px 700px at 110% 110%, color-mix(in srgb, var(--sis-azul) 28%, transparent), transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
+}
+html.tema-sistermon ::selection { background: color-mix(in srgb, var(--sis-rosa) 45%, transparent); }
+html.tema-sistermon { scrollbar-color: color-mix(in srgb, var(--sis-rosa) 60%, transparent) transparent; accent-color: var(--accent); }
+/* cartões com borda em degradê rosa → turquesa e cantos mais redondos */
+html.tema-sistermon .card, html.tema-sistermon .tool {
+  border: 1.5px solid transparent; border-radius: 18px;
+  background: linear-gradient(var(--card), var(--card)) padding-box,
+    linear-gradient(135deg, color-mix(in srgb, var(--sis-rosa) 55%, var(--line)), color-mix(in srgb, var(--sis-azul) 55%, var(--line))) border-box;
+}
+html.tema-sistermon h1::after { content: " ✦"; color: var(--sis-azul); font-size: .7em; vertical-align: .25em; }
+html.tema-sistermon .card > h2:first-child::before { content: "♥ "; color: var(--sis-rosa); }
+/* botões em pílula com degradê */
+html.tema-sistermon button.primary, html.tema-sistermon .btn.primary {
+  background: var(--sis-grad); border: 0; border-radius: 999px; color: #fff; text-shadow: 0 1px 1px rgba(0, 0, 0, .15);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--sis-rosa) 35%, transparent);
+}
+html.tema-sistermon .btn, html.tema-sistermon button:not(.link):not(.tnode):not(.tema-botao) { border-radius: 999px; }
+html.tema-sistermon .btn:hover { border-color: var(--sis-rosa); }
+html.tema-sistermon input:focus-visible, html.tema-sistermon select:focus-visible { outline: 2px solid var(--sis-rosa); outline-offset: 1px; }
+/* barra de cima: degradê suave e sublinhado em degradê */
+html.tema-sistermon .topbar { background: linear-gradient(90deg, color-mix(in srgb, var(--sis-rosa) 14%, var(--card)), color-mix(in srgb, var(--sis-azul) 14%, var(--card))); }
+html.tema-sistermon .nav a[aria-current=page], html.tema-sistermon .brand[aria-current=page] { border-image: var(--sis-grad) 1; }
+/* árvore: o selecionado com aura rosa/turquesa; os outros nós com cantos redondos */
+html.tema-sistermon .tnode { border-radius: 14px; }
+html.tema-sistermon .tnode.center { border-color: transparent; background: linear-gradient(var(--card), var(--card)) padding-box, var(--sis-grad) border-box;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--sis-rosa) 20%, transparent), 0 6px 20px color-mix(in srgb, var(--sis-azul) 30%, transparent); }
+html.tema-sistermon .dicon { border-radius: 10px; }
+
+.tema-botao { position: fixed; z-index: 30; left: 14px; bottom: 14px; display: flex; align-items: center; gap: 6px; padding: 5px 12px 5px 6px; border-radius: 999px; border: 1.5px solid var(--line); background: linear-gradient(90deg, color-mix(in srgb, #f7a8c9 30%, var(--card)), color-mix(in srgb, #6fd0d0 30%, var(--card))); color: var(--accent); font: 700 14px/1 system-ui, sans-serif; cursor: pointer; box-shadow: var(--shadow); transition: transform .15s; }
+.tema-botao:hover { transform: translateY(-2px); }
+.tema-botao.armado { color: var(--ink); border-color: var(--accent); }
+.tema-botao-ic { width: 40px; height: 24px; background: url(/static/icons/blanc.svg) left center / 24px no-repeat, url(/static/icons/icon.svg) right center / 24px no-repeat; }
+@media (max-width: 640px) { .tema-botao { bottom: calc(82px + env(safe-area-inset-bottom)); left: 10px; } }
+
+.tema-aviso { position: fixed; z-index: 70; left: 50%; top: 72px; display: flex; align-items: center; gap: 12px; max-width: min(460px, calc(100vw - 24px)); padding: 12px 16px; border-radius: 16px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); box-shadow: 0 8px 28px rgba(0, 0, 0, .18); opacity: 0; transform: translate(-50%, -12px) scale(.96); transition: opacity .25s, transform .3s cubic-bezier(.2, 1.4, .4, 1); pointer-events: none; }
+.tema-aviso.on { opacity: 1; transform: translate(-50%, 0) scale(1); }
+.tema-aviso-ic { flex: none; width: 52px; height: 30px; background: url(/static/icons/blanc.svg) left center / 30px no-repeat, url(/static/icons/icon.svg) right center / 30px no-repeat; }
+.tema-aviso-txt { display: flex; flex-direction: column; gap: 2px; font-size: 14px; }
+.tema-aviso-txt b { color: var(--accent); }
+.tema-aviso-txt span:empty { display: none; }
+@media (prefers-reduced-motion: reduce) { .tema-aviso, .tema-botao { transition: none; } }
+/* espiadinhas do tema das Sistermon: menores que as do easter egg */
+.espiao.pequeno { width: 84px; }
+.espiao-frente.pequeno { width: 88px; }
+.espiao.pequeno .espiao-balao { font-size: 13px; line-height: 17px; min-width: 20px; padding: 0 5px; top: 6px; right: -6px; }
+@media (max-width: 640px) { .espiao.pequeno { width: 64px; } .espiao-frente.pequeno { width: 68px; } }

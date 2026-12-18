@@ -1,4 +1,4 @@
-// Easter egg da árvore: clicar várias vezes seguidas na miniatura dos detalhes de uma Sistermon
+// Easter egg (carregado em todas as páginas; o gatilho de cliques só existe na árvore): clicar várias vezes seguidas na miniatura dos detalhes de uma Sistermon
 // (Blanc, Ciel ou as Awake) ou do Hackmon (o Huckmon da animação da home) faz o Digimon espiar de um canto da tela.
 // Duas animações que se alternam: de lado (static/icons/*-espiando.svg, traço de *-lado.svg) e
 // de frente, inclinada no canto de baixo (static/icons/*-frente.svg, traço de blanc.svg/icon.svg).
@@ -27,13 +27,13 @@
     }
   });
 
-  async function espiar(nome) {
+  async function espiar(nome, pequeno = false) {
     ativo = true;
     let svg;
     try { svg = await carregar(`${nome}-espiando`); } catch { ativo = false; return; }
     const lado = Math.random() < 0.5 ? "esq" : "dir";
     const el = document.createElement("div");
-    el.className = `espiao ${lado} ${nome}`;
+    el.className = `espiao ${lado} ${nome}${pequeno ? " pequeno" : ""}`;
     el.setAttribute("aria-hidden", "true");
     el.style.bottom = `${10 + Math.random() * 30}vh`;
     el.innerHTML = `<div class="espiao-fig">${svg}<span class="espiao-balao"></span></div>`;
@@ -110,14 +110,14 @@
 
   // De frente: sobe do canto de baixo girando (como quem se inclina para olhar), balança a cabeça,
   // pisca, fecha os olhinhos de felicidade e solta corações.
-  async function espiarFrente(nome) {
+  async function espiarFrente(nome, pequeno = false) {
     ativo = true;
     let svg;
     try { svg = await carregar(`${nome}-frente`); } catch { ativo = false; return; }
     const lado = Math.random() < 0.5 ? "esq" : "dir";
     const s = lado === "esq" ? 1 : -1;
     const el = document.createElement("div");
-    el.className = `espiao-frente ${lado} ${nome}`;
+    el.className = `espiao-frente ${lado} ${nome}${pequeno ? " pequeno" : ""}`;
     el.setAttribute("aria-hidden", "true");
     el.innerHTML = `<div class="espiao-fig">${svg}</div>`;
     document.body.appendChild(el);
@@ -211,4 +211,13 @@
     // 5) volta para o canto
     sair(false);
   }
+
+  // usado pelo tema das Sistermon (tema-sistermon.js): uma espiadinha menor de vez em quando
+  window.Espiar = {
+    ocupado: () => ativo,
+    aleatorio(nome, pequeno = true) {
+      if (ativo) return;
+      (Math.random() < 0.5 ? espiar : espiarFrente)(nome, pequeno);
+    },
+  };
 })();

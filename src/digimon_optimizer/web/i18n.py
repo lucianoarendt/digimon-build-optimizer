@@ -29,7 +29,7 @@ LANGS = ("pt", "en")
 HTML_LANG = {"pt": "pt-BR", "en": "en"}
 LOCALE = {"pt": "pt-BR", "en": "en-US"}
 OG_LOCALE = {"pt": "pt_BR", "en": "en_US"}
-CSS_VERSION = 59
+CSS_VERSION = 64
 
 DEFAULT_LANG = "en"  # inglês na raiz; português em /pt/...
 # página -> endereço em cada idioma
@@ -211,7 +211,10 @@ def _head(page: str, lang: str) -> str:
 <link rel="icon" href="/static/icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
 <link rel="manifest" href="/static/manifest.webmanifest">
+<script>try {{ if (localStorage.getItem("tema-sistermon") === "1") document.documentElement.classList.add("tema-sistermon"); }} catch (e) {{}}</script>
 <link rel="stylesheet" href="/static/style.css?v={CSS_VERSION}">
+<script src="/static/espiar.js?v={CSS_VERSION}" defer></script>
+<script src="/static/tema-sistermon.js?v={CSS_VERSION}" defer></script>
 <script src="/static/combo.js?v={CSS_VERSION}" defer></script>
 <script>
 window.I18N = {i18n_json};
