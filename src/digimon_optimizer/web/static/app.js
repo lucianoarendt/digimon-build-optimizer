@@ -830,6 +830,23 @@ function setFullscreen(on) {
   $("zoom-fs").title = $("zoom-fs").ariaLabel = t(on ? "fs_exit" : "fs_enter");
   requestAnimationFrame(fitZoom);
 }
+// "meio sticky": quando a rolagem da página para com o card do caminho perto do topo, ele encaixa lá.
+// Só perto (SNAP px): longe disso a página rola livre. (scroll-snap do CSS puxava de longe demais.)
+const SNAP = 90;
+let snapT = 0, snapping = false;
+function snapPathCard() {
+  if (snapping || $("graph-box").classList.contains("fs") || !graph?.W) return;
+  const card = $("path-card");
+  if (!card.offsetParent) return;
+  const d = card.getBoundingClientRect().top - parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop || 0);
+  if (Math.abs(d) < 2 || Math.abs(d) > SNAP) return;
+  snapping = true;
+  window.scrollBy({ top: d, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  setTimeout(() => { snapping = false; }, 400);
+}
+if ("onscrollend" in window) window.addEventListener("scrollend", snapPathCard);
+else window.addEventListener("scroll", () => { clearTimeout(snapT); snapT = setTimeout(snapPathCard, 150); }, { passive: true });
+
 $("zoom-fs").addEventListener("click", () => setFullscreen(!$("graph-box").classList.contains("fs")));
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && !openNode && $("graph-box").classList.contains("fs")) setFullscreen(false);
