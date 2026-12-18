@@ -251,6 +251,27 @@ S: dict[str, tuple[str, str]] = {
                   "Drag to move, use two fingers to zoom and tap a Digimon to go to it. "
                   "The details are right below the tree."),
 
+    # ---------- erros de validação da API (campo fora do limite, número quebrado...) ----------
+    # {f} = nome do campo como aparece no site; {x} = limite; {v} = valor recebido
+    "err.missing": ('Preencha "{f}".', 'Fill in "{f}".'),
+    "err.int": ('"{f}" precisa ser um número inteiro.', '"{f}" must be a whole number.'),
+    "err.min": ('"{f}" precisa ser no mínimo {x}.', '"{f}" must be at least {x}.'),
+    "err.max": ('"{f}" pode ser no máximo {x}.', '"{f}" can be at most {x}.'),
+    "err.max_items": ('"{f}" aceita no máximo {x} itens.', '"{f}" takes at most {x} items.'),
+    "err.max_chars": ('"{f}" aceita no máximo {x} caracteres.', '"{f}" takes at most {x} characters.'),
+    "err.empty": ('"{f}" não pode ficar vazio.', '"{f}" can\'t be empty.'),
+    "err.choice": ('"{f}" não aceita o valor {v}.', '"{f}" doesn\'t accept the value {v}.'),
+    "err.bool": ('"{f}" precisa ser verdadeiro ou falso.', '"{f}" must be true or false.'),
+    "err.invalid": ('"{f}" tem um valor inválido.', '"{f}" has an invalid value.'),
+    "err.json": ("O pedido não é um JSON válido.", "The request isn't valid JSON."),
+    "err.body": ("O pedido veio vazio ou num formato inválido.", "The request is empty or in an invalid format."),
+    # campos que não têm rótulo próprio no site
+    "err.f.special": ("Evoluções especiais", "Special Digivolutions"),
+    "err.f.digimon": ("Digimon", "Digimon"),
+    "err.f.presets": ("Presets", "Presets"),
+    "err.f.preset_name": ("Nome do preset", "Preset name"),
+    "err.f.top": ("Quantidade de lugares", "Number of spots"),
+
     # ---------- JavaScript ----------
     "js.lv": ("Nv", "Lv"),
     "js.chase": ("Ciel e Blanc correndo atrás do Huckmon", "Ciel and Blanc chasing Huckmon"),
@@ -259,6 +280,9 @@ S: dict[str, tuple[str, str]] = {
     "js.remove": ("Remover {x}", "Remove {x}"),
     "js.error": ("Erro: {x}", "Error: {x}"),
     "js.conn_error": ("Erro de conexão: {x}", "Connection error: {x}"),
+    "js.target_missing": ('Preencha "Digimon alvo".', 'Fill in "Target Digimon".'),
+    "js.epb_min": ('No modo batalhas, "EXP por batalha" precisa ser pelo menos 1.',
+                   'In battles mode, "EXP per battle" must be at least 1.'),
     "js.calculating": ("Calculando…", "Calculating…"),
     "js.calculating_long": ("Calculando… buscas grandes levam até uns 20 segundos.",
                             "Calculating… big searches can take up to about 20 seconds."),

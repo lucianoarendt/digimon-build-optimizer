@@ -12,7 +12,7 @@
 
 <main>
 <div class="left">
-<form id="form" autocomplete="off">
+<form id="form" autocomplete="off" novalidate>
   <section class="card">
     <h2 class="ti ti-ciel">{{opt.want}}</h2>
     <label>{{opt.target}}
@@ -51,7 +51,7 @@
       </div>
     </fieldset>
     <label id="battle-wrap">{{opt.epb}}
-      <input id="exp_per_battle" type="number" min="1" value="45000">
+      <input id="exp_per_battle" type="number" min="1" max="1000000000" value="45000">
       <small id="epb-src">{{opt.epb_hint}}</small>
     </label>
     <a class="assist" href="{{@url:grind}}">
@@ -59,7 +59,7 @@
       <span><b>{{opt.grind_t}}</b><small>{{opt.grind_hint}}</small></span>
     </a>
     <label>{{opt.step_cost}}
-      <input id="step_cost" type="number" min="0" value="0">
+      <input id="step_cost" type="number" min="0" max="1000000" value="0">
       <small>{{opt.step_cost_hint}}</small>
     </label>
     <label class="inline"><input type="checkbox" id="count_target"> {{opt.count_target}}</label>
@@ -159,6 +159,6 @@
 {{@footer}}
 <script src="/static/vendor/gsap.min.js?v=3.15.1"></script>
 <script src="/static/chase.js?v=3"></script>
-<script src="/static/app.js?v=34"></script>
+<script src="/static/app.js?v=35"></script>
 </body>
 </html>

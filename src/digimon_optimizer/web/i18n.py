@@ -92,6 +92,78 @@ def lang_of(value: str | None, default: str = "pt") -> str:
     return value if value in LANGS else default
 
 
+# ---------- erros de validação (422 do FastAPI) em texto legível ----------
+# campo da API -> chave do rótulo que o site mostra para ele
+_FIELD_LABELS = {
+    "target": "opt.target", "target_abi": "opt.abi", "skills": "opt.skills", "cam_max": "opt.cam",
+    "start": "opt.start", "start_abi": "opt.start_abi", "step_cost": "opt.step_cost", "exp_per_battle": "opt.epb",
+    "allow_special": "err.f.special", "special_kinds": "err.f.special", "hackers_memory": "js.hackers_memory",
+    "count_target_leveling": "opt.count_target",
+    "chapter": "grind.chapter", "platinum_numemon": "grind.pn", "tactician_usbs": "grind.usb", "top": "err.f.top",
+    "digimon": "err.f.digimon", "preset": "skills.preset", "side": "skills.side", "presets": "err.f.presets",
+    "name": "err.f.preset_name",
+}
+_INT_ERRORS = {"int_parsing", "int_type", "int_from_float", "float_parsing", "float_type", "finite_number"}
+
+
+def _num(x: object, lang: str) -> str:
+    if not isinstance(x, int) or isinstance(x, bool):
+        return str(x)
+    s = f"{x:,}"
+    return s.replace(",", ".") if lang == "pt" else s
+
+
+def error_field(err: dict) -> str | None:
+    """Nome do campo de um erro do pydantic: o último nome no loc (ignora "body", "query" e índices)."""
+    names = [x for x in err.get("loc", ()) if isinstance(x, str) and x not in ("body", "query", "path")]
+    return names[-1] if names else None
+
+
+def validation_error(err: dict, lang: str) -> str:
+    """Um erro do pydantic (tipo, loc, ctx) virando frase no idioma do site."""
+    kind, ctx = err.get("type", ""), err.get("ctx") or {}
+    if kind == "json_invalid":
+        return t("err.json", lang)
+    field = error_field(err)
+    if field is None:
+        return t("err.body", lang)
+    label = re.sub(r"<[^>]+>", "", t(_FIELD_LABELS[field], lang)) if field in _FIELD_LABELS else field
+    p = {"f": label}
+    if kind == "missing":
+        key = "err.missing"
+    elif kind in _INT_ERRORS:
+        key = "err.int"
+    elif kind in ("greater_than_equal", "greater_than"):
+        lim = ctx.get("ge", ctx.get("gt"))
+        key, p["x"] = "err.min", _num(lim + 1 if kind == "greater_than" and isinstance(lim, int) else lim, lang)
+    elif kind in ("less_than_equal", "less_than"):
+        lim = ctx.get("le", ctx.get("lt"))
+        key, p["x"] = "err.max", _num(lim - 1 if kind == "less_than" and isinstance(lim, int) else lim, lang)
+    elif kind == "too_long":
+        key, p["x"] = "err.max_items", _num(ctx.get("max_length"), lang)
+    elif kind == "string_too_long":
+        key, p["x"] = "err.max_chars", _num(ctx.get("max_length"), lang)
+    elif kind in ("too_short", "string_too_short"):
+        key = "err.empty"
+    elif kind in ("literal_error", "enum"):
+        key, p["v"] = "err.choice", json.dumps(err.get("input"), ensure_ascii=False)[:40]
+    elif kind in ("bool_parsing", "bool_type"):
+        key = "err.bool"
+    else:
+        key = "err.invalid"
+    return t(key, lang).format(**p)
+
+
+def validation_message(errors: list[dict], lang: str) -> str:
+    """Todos os erros de um pedido numa frase só, sem repetir."""
+    out: list[str] = []
+    for e in errors:
+        m = validation_error(e, lang)
+        if m not in out:
+            out.append(m)
+    return " ".join(out)
+
+
 # ---------- páginas ----------
 def _url(page: str, lang: str) -> str:
     return ROUTES[page][lang]

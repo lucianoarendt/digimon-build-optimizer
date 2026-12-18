@@ -13,7 +13,9 @@ from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi import Query as Q
-from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
+from fastapi.encoders import jsonable_encoder
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -51,6 +53,17 @@ app = FastAPI(title="Digimon Build Optimizer", version="0.1.0", lifespan=_lifesp
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
 
+@app.exception_handler(RequestValidationError)
+async def _validation_error(request: Request, exc: RequestValidationError):
+    """Campo inválido (fora do limite, número quebrado...): 422 com "detail" em texto no idioma do site, em vez
+    da lista do pydantic, que o navegador mostrava como [object Object]. A lista segue em "errors"."""
+    lang = i18n.lang_of(request.query_params.get("lang") or request.cookies.get("lang"))
+    errors = list(exc.errors())
+    field = next((f for e in errors if (f := i18n.error_field(e))), None)
+    return JSONResponse(status_code=422, content=jsonable_encoder(
+        {"detail": i18n.validation_message(errors, lang), "field": field, "errors": errors}))
+
+
 class OptimizeRequest(BaseModel):
     target: str = Field(description="Digimon alvo, ex.: Lilithmon")
     target_abi: int = Field(0, ge=0, le=200)
@@ -59,7 +72,7 @@ class OptimizeRequest(BaseModel):
     start: list[str] = Field(default_factory=list, description="vazio = Baby mais próximo")
     start_abi: int = Field(0, ge=0, le=200)
     step_cost: int = Field(1000, ge=0, le=1_000_000)
-    exp_per_battle: int = Field(0, ge=0, le=10_000_000, description="0 = conta EXP; >0 = conta batalhas")
+    exp_per_battle: int = Field(0, ge=0, le=1_000_000_000, description="0 = conta EXP; >0 = conta batalhas")
     allow_special: bool = Field(False, description="aceita toda evolução especial (item, DNA, Mode Change)")
     special_kinds: list[Literal["item", "dna", "mode"]] = Field(
         default_factory=list, description="aceita só estes tipos de evolução especial")
@@ -314,6 +327,13 @@ def _cached(game: str, key: tuple):
     }
 
 
+@lru_cache(maxsize=8)
+def _max_level_exp(game: str) -> int:
+    """Maior EXP para upar uma espécie do nível 1 até o máximo do jogo."""
+    rules = load_rules(game)
+    return max(max(c[:rules.level_cap]) for c in rules.data.exp_curves.values())
+
+
 @app.post("/api/{game}/optimize")
 def optimize_endpoint(game: str, req: OptimizeRequest, lang: str = "pt"):
     lang = i18n.lang_of(lang)
@@ -323,8 +343,10 @@ def optimize_endpoint(game: str, req: OptimizeRequest, lang: str = "pt"):
     kinds: set[str] = {"item", "dna", "mode"} if req.allow_special else set(req.special_kinds)
     if req.hackers_memory:
         kinds.add("hm")
+    # acima da maior EXP de uma subida, toda subida já é 1 batalha: limitar não muda o resultado e aproveita o cache
+    epb = min(req.exp_per_battle, _max_level_exp(game))
     key = (req.target, req.target_abi, tuple(sorted(set(req.skills))), req.cam_max, tuple(req.start),
-           req.start_abi, req.step_cost, req.exp_per_battle, frozenset(kinds), req.count_target_leveling,
+           req.start_abi, req.step_cost, epb, frozenset(kinds), req.count_target_leveling,
            req.hackers_memory)
     try:
         res = _cached(game, key)
