@@ -3882,14 +3882,14 @@
    "desc_pt": "Ataque de Neutro extremamente forte que ignora DEF, em um inimigo."
   },
   "1333": {
-   "name": "Mickey Bullet",
+   "name": "Silent Bullet",
    "kind": "dark",
    "sp": 10,
    "desc": "2-4 physical attacks, 15 Dark damage to all foes.",
    "desc_pt": "2 a 4 ataques físicos, 15 de dano de Trevas em todos os inimigos."
   },
   "1334": {
-   "name": "Bless Fire",
+   "name": "Fury Fire",
    "kind": "light",
    "sp": 10,
    "desc": "Two physical attacks, 40 Light damage to one foe. Tends to critical more often.",
@@ -3924,14 +3924,14 @@
    "desc_pt": "Anula o dano recebido por todos os aliados até o próximo turno e impede status anormais."
   },
   "1339": {
-   "name": "Mickey Bullet (Awake)",
+   "name": "Silent Bullet (Awake)",
    "kind": "dark",
    "sp": 20,
    "desc": "2-4 physical attacks, 30 Dark damage to all foes.",
    "desc_pt": "2 a 4 ataques físicos, 30 de dano de Trevas em todos os inimigos."
   },
   "1340": {
-   "name": "Bless Fire (Awake)",
+   "name": "Fury Fire (Awake)",
    "kind": "light",
    "sp": 20,
    "desc": "2 physical attacks, 60 Light damage to one foe. Tends to critical more often.",
@@ -19170,7 +19170,7 @@
    }
   },
   "783": {
-   "name": "Sistermon Noir",
+   "name": "Sistermon Ciel",
    "stage": "champion",
    "max_level": 25,
    "exp_curve": "2",
@@ -19215,7 +19215,7 @@
    }
   },
   "784": {
-   "name": "Sistermon N (Awake.)",
+   "name": "Sistermon C (Awake.)",
    "stage": "champion",
    "max_level": 10,
    "exp_curve": "4",

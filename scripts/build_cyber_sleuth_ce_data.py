@@ -37,6 +37,12 @@ STAGES = {
 COND_KEYS = {"LVL": "level", "HP": "hp", "SP": "sp", "ATK": "atk", "DEF": "def",
              "INT": "int", "SPD": "spd", "ABI": "abi", "CAM": "cam"}
 
+# A fonte usa os nomes japoneses onde a versão ocidental (PC/Switch) trocou a Digimon:
+# Sistermon Noir virou Sistermon Ciel (mesmo id, recolorida de azul), com outros nomes de ataque.
+NOMES_OCIDENTAIS = {"783": "Sistermon Ciel", "784": "Sistermon C (Awake.)"}
+ATAQUES_OCIDENTAIS = {"1333": "Silent Bullet", "1334": "Fury Fire",
+                      "1339": "Silent Bullet (Awake)", "1340": "Fury Fire (Awake)"}
+
 # coluna Icon da battle_command -> tipo mostrado no site (static/img/skill/<tipo>.*)
 SKILL_ICONS = {"1": "neutral", "2": "fire", "3": "water", "4": "plant", "5": "electric", "6": "earth",
                "7": "wind", "8": "light", "9": "dark", "10": "heal", "11": "support"}
@@ -79,7 +85,7 @@ def signature_moves(pf: dict, commands: Path, used: set[str]) -> dict[str, dict]
         kind = SKILL_ICONS[r["Icon"]]
         if kind == "support":
             kind = "debuff" if desc.startswith(("Decreases", "Reduces")) else "buff"
-        out[m] = {"name": names[r["skillTextId"]], "kind": kind, "sp": int(r["SP Cost"]),
+        out[m] = {"name": ATAQUES_OCIDENTAIS.get(m, names[r["skillTextId"]]), "kind": kind, "sp": int(r["SP Cost"]),
                   "desc": " ".join(frases(desc)), "desc_pt": pt}
     if faltam:
         raise SystemExit("frases sem tradução em traducoes_cyber_sleuth.py:\n" + "\n".join(sorted(faltam)))
@@ -89,7 +95,7 @@ def signature_moves(pf: dict, commands: Path, used: set[str]) -> dict[str, dict]
 def build(pathfinder: Path, stats: Path, commands: Path) -> dict:
     pf = json.loads(pathfinder.read_text(encoding="utf-8"))
     st = json.loads(stats.read_text(encoding="utf-8"))
-    names = pf["digimonNames"]["English"]
+    names = {**pf["digimonNames"]["English"], **NOMES_OCIDENTAIS}
     move_names = pf["moveNames"]["English"]
     vb = {s["id"]: s for s in st["species"]}
 
