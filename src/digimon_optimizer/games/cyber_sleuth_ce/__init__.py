@@ -95,6 +95,10 @@ def load() -> GameData:
         skill_kinds=raw.get("skill_kinds", {}),
         locks={"hackers_memory": tuple(by_name[n] for n in HACKERS_MEMORY)},
         special=_special(species),
+        support_skills=raw.get("support_skills", {}),
+        signature_moves=raw.get("signature_moves", {}),
+        own_skills={sid: {"support": s.get("support_skill"), "signature": list(s.get("signature_moves", {}))}
+                    for sid, s in raw["species"].items()},
     )
 
 

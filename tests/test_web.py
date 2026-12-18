@@ -54,6 +54,12 @@ def test_evolution_tree():
         for t in s["to"]:
             assert sid in sp[t]["from"], (s["name"], sp[t]["name"])
     assert client.get("/api/outro_jogo/evolutions").status_code == 404
+    # Support Skill e skills próprias, com a descrição no idioma pedido
+    assert lil["support"]["name"] == "Lust" and lil["support"]["desc"].startswith("Reduces")
+    assert [m["name"] for m in lil["signature"]] == ["Phantom Pain"] and lil["signature"][0]["kind"] == "dark"
+    pt = client.get("/api/cyber_sleuth_ce/evolutions?lang=pt").json()["species"]
+    lil_pt = next(s for s in pt.values() if s["name"] == "Lilithmon")
+    assert lil_pt["support"]["desc"].startswith("Reduz") and lil_pt["signature"][0]["desc"].startswith("Ataque")
 
 
 def test_recommend_skills():

@@ -169,6 +169,24 @@ function statsHtml(sp) {
     <p class="muted stats-note">${t("stats_note")}</p>`;
 }
 
+// Support Skill e skills próprias (Special Moves) da espécie, ao lado dos stats
+function ownHtml(sp) {
+  const sig = sp.signature || [];
+  if (!sp.support && !sig.length) return "";
+  const card = (kind, img, name, tag, desc) => `<li class="own-card" data-kind="${kind}">
+      <span class="own-ic">${img}</span>
+      <div class="own-body"><div class="own-name"><b>${esc(name)}</b><span class="own-tag">${tag}</span></div>
+      <p>${esc(desc)}</p></div></li>`;
+  const kimg = (k) => `<img src="/static/img/skill/${k}.webp" alt="" title="${esc(t(`kind_${k}`))}" width="20" height="20" decoding="async">`;
+  return `<div class="own-skills">
+    ${sp.support ? `<h3>${t("support_h")}</h3>
+      <ul class="own-list">${card("support", "✦", sp.support.name, t("passive"), sp.support.desc)}</ul>` : ""}
+    ${sig.length ? `<h3>${t("signature_h")}</h3>
+      <ul class="own-list">${sig.map((m) => card(m.kind, kimg(m.kind), m.name, `${m.sp} SP`, m.desc)).join("")}</ul>
+      <p class="muted stats-note">${t("signature_note")}</p>` : ""}
+  </div>`;
+}
+
 // veio do otimizador: link de volta para o caminho calculado (que fica guardado na aba)
 function backToPath() {
   try {
@@ -198,7 +216,7 @@ function renderDetail(id) {
       </span>
     </div>
     <dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
-    ${statsHtml(sp)}
+    <div class="detail-top"><div>${statsHtml(sp)}</div>${ownHtml(sp)}</div>
     <h3>${t("to_evolve", { x: esc(sp.name) })}</h3>
     ${req || !specialHtml(sp) ? `<p>${req || `<span class="muted">${t("no_reqs")}</span>`}</p>` : ""}
     ${specialHtml(sp)}
@@ -481,7 +499,7 @@ function fromHash() {
   if (back) { $("tree-back").innerHTML = back; $("tree-back").hidden = false; }
   $("tree-status").textContent = t("tree_loading");
   try {
-    const r = await fetch(`/api/${GAME}/evolutions`);
+    const r = await fetch(`/api/${GAME}/evolutions?lang=${I18N.lang}`);
     if (!r.ok) throw new Error(r.statusText);
     tree = await r.json();
   } catch (err) {

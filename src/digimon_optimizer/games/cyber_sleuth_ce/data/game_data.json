@@ -1089,6 +1089,3149 @@
   "3137": "buff",
   "3138": "heal"
  },
+ "support_skills": {
+  "1": {
+   "name": "Dragon's Wrath",
+   "desc": "Increases ATK by 15%.",
+   "desc_pt": "Aumenta o ATK em 15%."
+  },
+  "2": {
+   "name": "Ironclad Defense",
+   "desc": "Increases DEF by 15%.",
+   "desc_pt": "Aumenta o DEF em 15%."
+  },
+  "3": {
+   "name": "Adroit Wisdom",
+   "desc": "Increases INT by 15%.",
+   "desc_pt": "Aumenta o INT em 15%."
+  },
+  "4": {
+   "name": "Feral Pulse",
+   "desc": "Increases SPD by 15%.",
+   "desc_pt": "Aumenta o SPD em 15%."
+  },
+  "5": {
+   "name": "Bull's-Eye",
+   "desc": "Increases ACU by 15%.",
+   "desc_pt": "Aumenta o ACU em 15%."
+  },
+  "6": {
+   "name": "Feint",
+   "desc": "Increases EVA by 7%.",
+   "desc_pt": "Aumenta o EVA em 7%."
+  },
+  "7": {
+   "name": "Haymaker",
+   "desc": "Increases CRT by 15%.",
+   "desc_pt": "Aumenta o CRT em 15%."
+  },
+  "8": {
+   "name": "Primal Trooper",
+   "desc": "Increases damage from Neutral skills by 15%.",
+   "desc_pt": "Aumenta em 15% o dano de skills Neutro."
+  },
+  "9": {
+   "name": "Dragon's Roar",
+   "desc": "Increases damage from Fire skills by 15%.",
+   "desc_pt": "Aumenta em 15% o dano de skills Fogo."
+  },
+  "10": {
+   "name": "Deep Savers",
+   "desc": "Increases damage from Water skills by 15%.",
+   "desc_pt": "Aumenta em 15% o dano de skills Água."
+  },
+  "11": {
+   "name": "Nature Spirits",
+   "desc": "Increases damage from Plant skills by 15%.",
+   "desc_pt": "Aumenta em 15% o dano de skills Planta."
+  },
+  "12": {
+   "name": "Metal Empire",
+   "desc": "Increases damage from Electric skills by 15%.",
+   "desc_pt": "Aumenta em 15% o dano de skills Elétrico."
+  },
+  "13": {
+   "name": "Animal Colosseum",
+   "desc": "Increases damage from Earth skills by 15%.",
+   "desc_pt": "Aumenta em 15% o dano de skills Terra."
+  },
+  "14": {
+   "name": "Wind Guardians",
+   "desc": "Increases damage from Wind skills by 15%.",
+   "desc_pt": "Aumenta em 15% o dano de skills Vento."
+  },
+  "15": {
+   "name": "Justice Genome",
+   "desc": "Increases damage from Light skills by 15%.",
+   "desc_pt": "Aumenta em 15% o dano de skills Luz."
+  },
+  "16": {
+   "name": "Nightmare Soldiers",
+   "desc": "Increases damage from Dark skills by 15%.",
+   "desc_pt": "Aumenta em 15% o dano de skills Trevas."
+  },
+  "17": {
+   "name": "Flower Guard",
+   "desc": "Prevents poison.",
+   "desc_pt": "Impede envenenamento."
+  },
+  "18": {
+   "name": "Supreme Focus",
+   "desc": "Prevents confusion.",
+   "desc_pt": "Impede confusão."
+  },
+  "19": {
+   "name": "Numbing Waves",
+   "desc": "Prevents paralysis.",
+   "desc_pt": "Impede paralisia."
+  },
+  "20": {
+   "name": "Full Functionality",
+   "desc": "Prevents sleep.",
+   "desc_pt": "Impede sono."
+  },
+  "21": {
+   "name": "Immobility",
+   "desc": "Prevents stunning.",
+   "desc_pt": "Impede atordoamento."
+  },
+  "22": {
+   "name": "High Resolution",
+   "desc": "Prevents dotting.",
+   "desc_pt": "Impede Dot."
+  },
+  "23": {
+   "name": "Phoenix Feathers",
+   "desc": "Prevents instant death.",
+   "desc_pt": "Impede morte instantânea."
+  },
+  "24": {
+   "name": "Poison Thorns",
+   "desc": "10% chance of poisoning target when attacking.",
+   "desc_pt": "10% de chance de envenenar o alvo ao atacar."
+  },
+  "25": {
+   "name": "Strange Dance",
+   "desc": "10% chance of confusing target when attacking.",
+   "desc_pt": "10% de chance de confundir o alvo ao atacar."
+  },
+  "26": {
+   "name": "Royal Commando",
+   "desc": "10% chance of paralyzing target when attacking.",
+   "desc_pt": "10% de chance de paralisar o alvo ao atacar."
+  },
+  "27": {
+   "name": "Deep Sea Slumber",
+   "desc": "10% chance of putting target to sleep when attacking.",
+   "desc_pt": "10% de chance de fazer o alvo dormir ao atacar."
+  },
+  "28": {
+   "name": "Menace",
+   "desc": "10% chance of stunning target when attacking.",
+   "desc_pt": "10% de chance de atordoar o alvo ao atacar."
+  },
+  "29": {
+   "name": "Trickster",
+   "desc": "10% chance of dotting target when attacking.",
+   "desc_pt": "10% de chance de aplicar Dot no alvo ao atacar."
+  },
+  "30": {
+   "name": "Destroyer",
+   "desc": "10% chance of instantly killing target when attacking.",
+   "desc_pt": "10% de chance de matar o alvo instantaneamente ao atacar."
+  },
+  "31": {
+   "name": "Justice Union",
+   "desc": "Increases probability of combos occurring and continuing by 10%.",
+   "desc_pt": "Aumenta em 10% a chance de combos acontecerem e continuarem."
+  },
+  "32": {
+   "name": "To Fight Another Day",
+   "desc": "Makes it easier to escape from battle.",
+   "desc_pt": "Facilita fugir da batalha."
+  },
+  "33": {
+   "name": "Platinum Bonus",
+   "desc": "Increases EXP earned in battle.",
+   "desc_pt": "Aumenta a EXP ganha nas batalhas."
+  },
+  "34": {
+   "name": "Millionaire",
+   "desc": "Increases YEN earned in battle.",
+   "desc_pt": "Aumenta o YEN ganho nas batalhas."
+  },
+  "35": {
+   "name": "Scavenge",
+   "desc": "Increases foe drop rate for items.",
+   "desc_pt": "Aumenta a chance de inimigos deixarem itens."
+  },
+  "36": {
+   "name": "Analyze",
+   "desc": "Increases scan values by 10%.",
+   "desc_pt": "Aumenta o scan em 10%."
+  },
+  "37": {
+   "name": "Fairy Protection",
+   "desc": "Increases given stat boost effects by 5%.",
+   "desc_pt": "Aumenta em 5% os efeitos de aumento de stats recebidos."
+  },
+  "38": {
+   "name": "Mysterious Scale",
+   "desc": "Decreases received stat reduction effects by 5%.",
+   "desc_pt": "Diminui em 5% os efeitos de redução de stats recebidos."
+  },
+  "39": {
+   "name": "Meditation",
+   "desc": "Restores 6% of Max HP every turn.",
+   "desc_pt": "Recupera 6% do HP máximo a cada turno."
+  },
+  "40": {
+   "name": "Ocean Love",
+   "desc": "Restores 5% of Max SP every turn.",
+   "desc_pt": "Recupera 5% do SP máximo a cada turno."
+  },
+  "41": {
+   "name": "Holy Ring",
+   "desc": "Increases HP recovery effects by 20%.",
+   "desc_pt": "Aumenta em 20% os efeitos de recuperação de HP."
+  },
+  "42": {
+   "name": "Backwater Camp",
+   "desc": "Increases damage given by 20%, but also increases damage received by 20%.",
+   "desc_pt": "Aumenta em 20% o dano causado, mas também aumenta em 20% o dano recebido."
+  },
+  "43": {
+   "name": "Fight or Flight",
+   "desc": "Increases ATK by 20% when HP drops below 50%.",
+   "desc_pt": "Aumenta o ATK em 20% quando o HP fica abaixo de 50%."
+  },
+  "44": {
+   "name": "Muscle Monkey Suit",
+   "desc": "Reduces physical damage received by 15%.",
+   "desc_pt": "Reduz em 15% o dano físico recebido."
+  },
+  "45": {
+   "name": "Hermitic Loner",
+   "desc": "Increases damage dealt to Royal Knights by 50%.",
+   "desc_pt": "Aumenta em 50% o dano causado aos Royal Knights."
+  },
+  "46": {
+   "name": "Swiftness",
+   "desc": "Makes sure you always move first in battle. (Only affects the caster.)",
+   "desc_pt": "Garante que você aja primeiro na batalha. (Só afeta quem tem a skill.)"
+  },
+  "47": {
+   "name": "Caledfwlch Dive",
+   "desc": "Increases ACU and EVA by 5%, and CRT by 10%.",
+   "desc_pt": "Aumenta ACU e EVA em 5%, e CRT em 10%."
+  },
+  "48": {
+   "name": "Holy Knight",
+   "desc": "Increases SPD by 10%, and damage from Fire and Light skills by 10%.",
+   "desc_pt": "Aumenta o SPD em 10% e o dano de skills Fogo e Luz em 10%."
+  },
+  "49": {
+   "name": "Obsidian Knight",
+   "desc": "Increases DEF by 10%, and damage from Water and Dark skills by 10%.",
+   "desc_pt": "Aumenta o DEF em 10% e o dano de skills Água e Trevas em 10%."
+  },
+  "50": {
+   "name": "Master's Disposition",
+   "desc": "If HP is over 50% of Max HP, a fatal attack will instead leave you with 1 HP.",
+   "desc_pt": "Com HP acima de 50% do máximo, um golpe fatal deixa você com 1 de HP."
+  },
+  "51": {
+   "name": "Ironclad Fortification",
+   "desc": "Reduces damage received by 10%.",
+   "desc_pt": "Reduz em 10% o dano recebido."
+  },
+  "52": {
+   "name": "Mystic Protection",
+   "desc": "Cuts the rate of abnormal statuses received by 50%.",
+   "desc_pt": "Reduz pela metade a chance de receber status anormais."
+  },
+  "53": {
+   "name": "All-Rounder",
+   "desc": "Increases ATK, DEF, INT and SPD by 5%.",
+   "desc_pt": "Aumenta ATK, DEF, INT e SPD em 5%."
+  },
+  "54": {
+   "name": "Chaos Expert",
+   "desc": "Increases ATK and INT by 10%.",
+   "desc_pt": "Aumenta ATK e INT em 10%."
+  },
+  "55": {
+   "name": "Wyvern",
+   "desc": "Increases damage from Fire and Wind skills by 10%.",
+   "desc_pt": "Aumenta em 10% o dano de skills Fogo e Vento."
+  },
+  "56": {
+   "name": "Strategist",
+   "desc": "Reduces SP consumed by skills by 20%.",
+   "desc_pt": "Reduz em 20% o SP gasto pelas skills."
+  },
+  "57": {
+   "name": "Leopard Mode",
+   "desc": "Increases EVA and CRT by 5%, and SPD by 10%.",
+   "desc_pt": "Aumenta EVA e CRT em 5%, e SPD em 10%."
+  },
+  "58": {
+   "name": "Battle Sense",
+   "desc": "Increases ATK by 50% when HP drops below 10%.",
+   "desc_pt": "Aumenta o ATK em 50% quando o HP fica abaixo de 10%."
+  },
+  "60": {
+   "name": "Unmatched Cruelty",
+   "desc": "Increases damage from attributes with good affinity by 15%.",
+   "desc_pt": "Aumenta em 15% o dano contra atributos com afinidade favorável."
+  },
+  "61": {
+   "name": "Wrath",
+   "desc": "Increases INT by 50% when HP drops below 25%.",
+   "desc_pt": "Aumenta o INT em 50% quando o HP fica abaixo de 25%."
+  },
+  "62": {
+   "name": "Greed",
+   "desc": "Increases amount of HP and SP received from absorption effects by 20%.",
+   "desc_pt": "Aumenta em 20% o HP e o SP recebidos por efeitos de absorção."
+  },
+  "63": {
+   "name": "Gluttony",
+   "desc": "Reduces HP by 5% of Max HP and increases ATK by 5% every turn.",
+   "desc_pt": "A cada turno, reduz o HP em 5% do máximo e aumenta o ATK em 5%."
+  },
+  "64": {
+   "name": "Sloth",
+   "desc": "Prevents Sleep, and has a 30% chance of putting target to sleep when attacking.",
+   "desc_pt": "Impede sono e tem 30% de chance de fazer o alvo dormir ao atacar."
+  },
+  "65": {
+   "name": "Furious Howl",
+   "desc": "30% chance of instantly killing target when attacking if lower than Ultimate.",
+   "desc_pt": "30% de chance de matar o alvo instantaneamente ao atacar, se ele for abaixo de Ultimate."
+  },
+  "66": {
+   "name": "Envy",
+   "desc": "Increases damage done to targets by 15% if they are Mega or above.",
+   "desc_pt": "Aumenta em 15% o dano contra alvos Mega ou acima."
+  },
+  "67": {
+   "name": "Lust",
+   "desc": "Reduces damage received from physical attacks by 10% and converts it to SP.",
+   "desc_pt": "Reduz em 10% o dano recebido de ataques físicos e o converte em SP."
+  },
+  "68": {
+   "name": "Pride",
+   "desc": "Increases damage from all attribute skills by 5%.",
+   "desc_pt": "Aumenta em 5% o dano de skills de todos os elementos."
+  },
+  "69": {
+   "name": "Gehenna",
+   "desc": "Reduces damage received from magic attacks by 10% and converts it to HP.",
+   "desc_pt": "Reduz em 10% o dano recebido de ataques mágicos e o converte em HP."
+  },
+  "70": {
+   "name": "Dragon Mode",
+   "desc": "Increases DEF and INT by 10%.",
+   "desc_pt": "Aumenta DEF e INT em 10%."
+  },
+  "71": {
+   "name": "Fighter Mode",
+   "desc": "Increases ATK and SPD by 10%.",
+   "desc_pt": "Aumenta ATK e SPD em 10%."
+  },
+  "72": {
+   "name": "Holy Salvation",
+   "desc": "Reduces damage received from species with bad affinity by 15%.",
+   "desc_pt": "Reduz em 15% o dano recebido de espécies com afinidade desfavorável."
+  },
+  "73": {
+   "name": "Parallel World Tactician",
+   "desc": "Increases Light and Dark skill damage by 10% and increases HP recovery effects by 10%.",
+   "desc_pt": "Aumenta em 10% o dano de skills Luz e Trevas e em 10% os efeitos de recuperação de HP."
+  },
+  "75": {
+   "name": "Innocent Eyes",
+   "desc": "Increases ACU and EVA by 1%.",
+   "desc_pt": "Aumenta ACU e EVA em 1%."
+  },
+  "76": {
+   "name": "Aus Generics",
+   "desc": "Increases SPD and EVA by 25% when HP drops below 25%.",
+   "desc_pt": "Aumenta SPD e EVA em 25% quando o HP fica abaixo de 25%."
+  },
+  "77": {
+   "name": "Moon-Kissed Blade",
+   "desc": "Increases damage from Water and Light skills by 10%.",
+   "desc_pt": "Aumenta em 10% o dano de skills Água e Luz."
+  },
+  "78": {
+   "name": "Evil Heart",
+   "desc": "Increases amount of SP received from absorption effects by 30%.",
+   "desc_pt": "Aumenta em 30% o SP recebido por efeitos de absorção."
+  },
+  "79": {
+   "name": "Blaster",
+   "desc": "Increases ATK by 10% and amount of HP received from absorption effects by 30%.",
+   "desc_pt": "Aumenta o ATK em 10% e em 30% o HP recebido por efeitos de absorção."
+  },
+  "80": {
+   "name": "D-Brigade",
+   "desc": "Increases ACU and CRT by 10%.",
+   "desc_pt": "Aumenta ACU e CRT em 10%."
+  },
+  "81": {
+   "name": "Unstable Singularity",
+   "desc": "Increases damage given by 30%, but also increases damage received by 30%.",
+   "desc_pt": "Aumenta em 30% o dano causado, mas também aumenta em 30% o dano recebido."
+  },
+  "82": {
+   "name": "Freyr",
+   "desc": "Increases damage from Wind and Light skills by 10%.",
+   "desc_pt": "Aumenta em 10% o dano de skills Vento e Luz."
+  },
+  "83": {
+   "name": "Shining Burst",
+   "desc": "Increases magic damage received by 50%, but also increases ATK by 25%.",
+   "desc_pt": "Aumenta em 50% o dano mágico recebido, mas também aumenta o ATK em 25%."
+  },
+  "84": {
+   "name": "Mirage Burst",
+   "desc": "Increases physical damage received by 20%, but also increases INT by 13%",
+   "desc_pt": "Aumenta em 20% o dano físico recebido, mas também aumenta o INT em 13%."
+  },
+  "85": {
+   "name": "Crimson Formation",
+   "desc": "Increases damage from Electric and Wind skills by 10%.",
+   "desc_pt": "Aumenta em 10% o dano de skills Elétrico e Vento."
+  },
+  "86": {
+   "name": "Tifaret",
+   "desc": "Restores 5% max HP every turn, and increases HP received from absorption effects by 20%.",
+   "desc_pt": "Recupera 5% do HP máximo a cada turno e aumenta em 20% o HP recebido por efeitos de absorção."
+  },
+  "87": {
+   "name": "Utopia",
+   "desc": "Reduces chance of Instant Death by 50%, and increases CRT by 10%.",
+   "desc_pt": "Reduz pela metade a chance de morte instantânea e aumenta o CRT em 10%."
+  },
+  "88": {
+   "name": "Vampire",
+   "desc": "Increases HP received from absorption effects by 25%.",
+   "desc_pt": "Aumenta em 25% o HP recebido por efeitos de absorção."
+  },
+  "89": {
+   "name": "Purge Shine",
+   "desc": "Reduces damage taken from attacks from bad matchups by 10% and converts it to SP.",
+   "desc_pt": "Reduz em 10% o dano recebido de confrontos desfavoráveis e o converte em SP."
+  },
+  "90": {
+   "name": "Crimson Mode",
+   "desc": "Increases ATK, DEF, INT and SPD by 10%.",
+   "desc_pt": "Aumenta ATK, DEF, INT e SPD em 10%."
+  },
+  "91": {
+   "name": "Human Spirit",
+   "desc": "Increases SPD by 20%, but reduces ATK by 10%.",
+   "desc_pt": "Aumenta o SPD em 20%, mas reduz o ATK em 10%."
+  },
+  "92": {
+   "name": "Beast Spirit",
+   "desc": "Increases ATK by 20%, but reduces SPD by 10%.",
+   "desc_pt": "Aumenta o ATK em 20%, mas reduz o SPD em 10%."
+  },
+  "93": {
+   "name": "Wind-Flame, Ice-Sword",
+   "desc": "Increases damage dealt by Fire, Wind, Plant and Earth skills by 8%.",
+   "desc_pt": "Aumenta em 8% o dano de skills Fogo, Vento, Planta e Terra."
+  },
+  "94": {
+   "name": "Dark-Lgt, Thunder-Cannon",
+   "desc": "Increases damage dealt by Electric, Water, Light and Dark skills by 8%.",
+   "desc_pt": "Aumenta em 8% o dano de skills Elétrico, Água, Luz e Trevas."
+  },
+  "95": {
+   "name": "God of War",
+   "desc": "Increases ATK and INT by 10%, and increases damage done by Light skills by 10%.",
+   "desc_pt": "Aumenta ATK e INT em 10%, e o dano de skills Luz em 10%."
+  },
+  "96": {
+   "name": "Gekirin",
+   "desc": "Has a 5% chance to raise ATK and lower DEF by 50% when damage is received.",
+   "desc_pt": "Ao receber dano, 5% de chance de aumentar o ATK e diminuir o DEF em 50%."
+  },
+  "97": {
+   "name": "Tenryu",
+   "desc": "Increases SPD and damage dealt by Wind skills by 10%.",
+   "desc_pt": "Aumenta em 10% o SPD e o dano de skills Vento."
+  },
+  "98": {
+   "name": "Chiryu",
+   "desc": "Increases ATK and damage dealt by Earth skills by 10%.",
+   "desc_pt": "Aumenta em 10% o ATK e o dano de skills Terra."
+  },
+  "99": {
+   "name": "Blast Digivolution",
+   "desc": "Increases damage given by 10%.",
+   "desc_pt": "Aumenta em 10% o dano causado."
+  },
+  "100": {
+   "name": "Holy Stigma",
+   "desc": "Reduces damage received by 10%.",
+   "desc_pt": "Reduz em 10% o dano recebido."
+  },
+  "101": {
+   "name": "Supervisor",
+   "desc": "Slightly increases EXP from battles, and reduces damage taken by 5%.",
+   "desc_pt": "Aumenta um pouco a EXP das batalhas e reduz em 5% o dano recebido."
+  },
+  "102": {
+   "name": "Cross Heart",
+   "desc": "Increases ATK and probability of combos occurring by 8%.",
+   "desc_pt": "Aumenta em 8% o ATK e a chance de combos."
+  },
+  "103": {
+   "name": "Infinity Dream",
+   "desc": "Cuts the rate of abnormal statuses received by 10%, and recovers 5% of HP per turn.",
+   "desc_pt": "Reduz em 10% a chance de receber status anormais e recupera 5% do HP a cada turno."
+  },
+  "104": {
+   "name": "Legend-Arms",
+   "desc": "Increases damage dealt by Light and Dark skills by 10%.",
+   "desc_pt": "Aumenta em 10% o dano de skills Luz e Trevas."
+  },
+  "105": {
+   "name": "Vampire King",
+   "desc": "Increases HP from absorption effects by 25%, and damage dealt by Dark skills by 10%.",
+   "desc_pt": "Aumenta em 25% o HP recebido por absorção e em 10% o dano de skills Trevas."
+  },
+  "106": {
+   "name": "Platinum Service",
+   "desc": "Increases EXP earned in battle.",
+   "desc_pt": "Aumenta a EXP ganha nas batalhas."
+  },
+  "107": {
+   "name": "Digital Hazard",
+   "desc": "Increases both ATK and damage dealt by Fire and Dark skills by 10%.",
+   "desc_pt": "Aumenta em 10% o ATK e o dano de skills Fogo e Trevas."
+  },
+  "108": {
+   "name": "Unwavering Defense",
+   "desc": "Greatly decreases EVA, but also reduces damage received by 15%.",
+   "desc_pt": "Diminui muito o EVA, mas também reduz em 15% o dano recebido."
+  },
+  "109": {
+   "name": "NXEdge Style",
+   "desc": "Reduces SP consumed by skills by 15%.",
+   "desc_pt": "Reduz em 15% o SP gasto pelas skills."
+  },
+  "110": {
+   "name": "NXEdge Style",
+   "desc": "Cuts the rate of abnormal statuses received by 30%.",
+   "desc_pt": "Reduz em 30% a chance de receber status anormais."
+  },
+  "111": {
+   "name": "NXEdge Style",
+   "desc": "Raise CRT and probability of combos by 10%.",
+   "desc_pt": "Aumenta em 10% o CRT e a chance de combos."
+  },
+  "112": {
+   "name": "Counter-Attack",
+   "desc": "Increases damage dealt to Royal Knights by 50%.",
+   "desc_pt": "Aumenta em 50% o dano causado aos Royal Knights."
+  },
+  "113": {
+   "name": "NXEdge Style",
+   "desc": "Increases damage dealt by 5%, and decreases damage received by 5%.",
+   "desc_pt": "Aumenta em 5% o dano causado e diminui em 5% o dano recebido."
+  },
+  "114": {
+   "name": "NXEdge Style",
+   "desc": "Increases yen earned in battle, and ensures successful escape from battle if possible.",
+   "desc_pt": "Aumenta o yen ganho nas batalhas e garante a fuga da batalha quando possível."
+  },
+  "115": {
+   "name": "Samurai Spirit",
+   "desc": "Increases ATK and CRT by 10%.",
+   "desc_pt": "Aumenta ATK e CRT em 10%."
+  },
+  "116": {
+   "name": "Revelation",
+   "desc": "Increases damage from Neutral skills by 20%, but decreases all other skill damage by 10%.",
+   "desc_pt": "Aumenta em 20% o dano de skills Neutro, mas diminui em 10% o das outras skills."
+  }
+ },
+ "signature_moves": {
+  "1001": {
+   "name": "Pepper Breath",
+   "kind": "fire",
+   "sp": 5,
+   "desc": "Physical attack, 70 Fire damage to one foe.",
+   "desc_pt": "Ataque físico, 70 de dano de Fogo em um inimigo."
+  },
+  "1002": {
+   "name": "Spitfire Blast",
+   "kind": "fire",
+   "sp": 5,
+   "desc": "Physical attack, 35 Fire damage to all foes. 10% chance of increasing ATK by 10%.",
+   "desc_pt": "Ataque físico, 35 de dano de Fogo em todos os inimigos. 10% de chance de aumentar o ATK em 10%."
+  },
+  "1003": {
+   "name": "Diamond Shell",
+   "kind": "earth",
+   "sp": 5,
+   "desc": "Physical attack, 60 Earth damage to one foe. 10% chance of increasing DEF by 10%.",
+   "desc_pt": "Ataque físico, 60 de dano de Terra em um inimigo. 10% de chance de aumentar o DEF em 10%."
+  },
+  "1004": {
+   "name": "Summon",
+   "kind": "neutral",
+   "sp": 5,
+   "desc": "Fixed damage of 100 to one foe. Increases INT by 10%.",
+   "desc_pt": "Dano fixo de 100 em um inimigo. Aumenta o INT em 10%."
+  },
+  "1005": {
+   "name": "Thunder Cloud",
+   "kind": "electric",
+   "sp": 5,
+   "desc": "2 magic attacks, 30 Electric damage to one foe.",
+   "desc_pt": "2 ataques mágicos, 30 de dano de Elétrico em um inimigo."
+  },
+  "1006": {
+   "name": "Lullaby Bubble",
+   "kind": "water",
+   "sp": 5,
+   "desc": "Magic attack, 55 Water damage to one foe. 10% chance of putting target to sleep.",
+   "desc_pt": "Ataque mágico, 55 de dano de Água em um inimigo. 10% de chance de fazer o alvo dormir."
+  },
+  "1007": {
+   "name": "Double Backhand",
+   "kind": "neutral",
+   "sp": 5,
+   "desc": "2 physical attacks, 20 Neutral damage to all foes.",
+   "desc_pt": "2 ataques físicos, 20 de dano de Neutro em todos os inimigos."
+  },
+  "1008": {
+   "name": "Electric Stun Blast",
+   "kind": "electric",
+   "sp": 5,
+   "desc": "Physical attack, 65 Electric damage to one foe. 15% chance of paralyzing target.",
+   "desc_pt": "Ataque físico, 65 de dano de Elétrico em um inimigo. 15% de chance de paralisar o alvo."
+  },
+  "1009": {
+   "name": "Blue Blaster",
+   "kind": "fire",
+   "sp": 5,
+   "desc": "Physical attack, 65 Fire damage to one foe. 10% chance of reducing target's DEF by 10%.",
+   "desc_pt": "Ataque físico, 65 de dano de Fogo em um inimigo. 10% de chance de reduzir o DEF do alvo em 10%."
+  },
+  "1010": {
+   "name": "Rock Breaker",
+   "kind": "earth",
+   "sp": 5,
+   "desc": "Physical attack, 70 Earth damage to one foe.",
+   "desc_pt": "Ataque físico, 70 de dano de Terra em um inimigo."
+  },
+  "1011": {
+   "name": "Blinding Ray",
+   "kind": "light",
+   "sp": 5,
+   "desc": "Magic attack, 65 Light damage to one foe.",
+   "desc_pt": "Ataque mágico, 65 de dano de Luz em um inimigo."
+  },
+  "1012": {
+   "name": "Crazy Giggle",
+   "kind": "dark",
+   "sp": 5,
+   "desc": "Physical attack, 75 Dark damage to one foe.",
+   "desc_pt": "Ataque físico, 75 de dano de Trevas em um inimigo."
+  },
+  "1013": {
+   "name": "Rock Fist",
+   "kind": "earth",
+   "sp": 5,
+   "desc": "Physical attack, 65 Earth damage to one foe. 10% chance of increasing DEF by 10%.",
+   "desc_pt": "Ataque físico, 65 de dano de Terra em um inimigo. 10% de chance de aumentar o DEF em 10%."
+  },
+  "1014": {
+   "name": "Goblin Strike",
+   "kind": "fire",
+   "sp": 5,
+   "desc": "Physical attack, 65 Fire damage to one foe. 10% chance of stunning target.",
+   "desc_pt": "Ataque físico, 65 de dano de Fogo em um inimigo. 10% de chance de atordoar o alvo."
+  },
+  "1015": {
+   "name": "Marching Fishes",
+   "kind": "water",
+   "sp": 5,
+   "desc": "1-3 physical attacks, 15 Water damage to all foes.",
+   "desc_pt": "1 a 3 ataques físicos, 15 de dano de Água em todos os inimigos."
+  },
+  "1016": {
+   "name": "Black Pearl Blast",
+   "kind": "water",
+   "sp": 5,
+   "desc": "Magic attack, 25 Water damage to all foes.",
+   "desc_pt": "Ataque mágico, 25 de dano de Água em todos os inimigos."
+  },
+  "1017": {
+   "name": "Terrier Tornado",
+   "kind": "wind",
+   "sp": 5,
+   "desc": "Magic attack, 20 Wind damage to all foes.",
+   "desc_pt": "Ataque mágico, 20 de dano de Vento em todos os inimigos."
+  },
+  "1018": {
+   "name": "Super Shocker",
+   "kind": "electric",
+   "sp": 5,
+   "desc": "Magic attack, 60 Electric damage to one foe.",
+   "desc_pt": "Ataque mágico, 60 de dano de Elétrico em um inimigo."
+  },
+  "1019": {
+   "name": "Plastic Blaze",
+   "kind": "fire",
+   "sp": 5,
+   "desc": "Physical attack, 60 Fire damage to one foe. 10% chance of reducing target's INT by 10%.",
+   "desc_pt": "Ataque físico, 60 de dano de Fogo em um inimigo. 10% de chance de reduzir o INT do alvo em 10%."
+  },
+  "1020": {
+   "name": "Metal Cannon",
+   "kind": "neutral",
+   "sp": 5,
+   "desc": "Physical attack, 70 Neutral damage to a foe. 30% chance of increasing DEF by 10%.",
+   "desc_pt": "Ataque físico, 70 de dano de Neutro em um inimigo. 30% de chance de aumentar o DEF em 10%."
+  },
+  "1021": {
+   "name": "Cog Crusher",
+   "kind": "dark",
+   "sp": 5,
+   "desc": "Physical attack, 70 Dark damage to one foe. 100% accuracy.",
+   "desc_pt": "Ataque físico, 70 de dano de Trevas em um inimigo. 100% de precisão."
+  },
+  "1022": {
+   "name": "Air Shot",
+   "kind": "wind",
+   "sp": 5,
+   "desc": "Magic attack, 50 Wind damage to one foe. 10% chance of increasing SPD by 10%.",
+   "desc_pt": "Ataque mágico, 50 de dano de Vento em um inimigo. 10% de chance de aumentar o SPD em 10%."
+  },
+  "1023": {
+   "name": "Fifth Rush",
+   "kind": "earth",
+   "sp": 5,
+   "desc": "5 physical attacks, 20 Earth damage to a foe. Accuracy of 80%.",
+   "desc_pt": "5 ataques físicos, 20 de dano de Terra em um inimigo. Precisão de 80%."
+  },
+  "1024": {
+   "name": "Poison Ivy",
+   "kind": "plant",
+   "sp": 5,
+   "desc": "Physical attack, 65 Plant damage to one foe. 10% chance of inflicting poison.",
+   "desc_pt": "Ataque físico, 65 de dano de Planta em um inimigo. 10% de chance de envenenar."
+  },
+  "1025": {
+   "name": "Demi Darts",
+   "kind": "dark",
+   "sp": 5,
+   "desc": "Physical attack, 20 Dark damage to all and absorbs 5% of the damage as HP.",
+   "desc_pt": "Ataque físico, 20 de dano de Trevas em todos e absorve 5% do dano como HP."
+  },
+  "1026": {
+   "name": "Spiral Twister",
+   "kind": "fire",
+   "sp": 5,
+   "desc": "Magic attack, 55 Fire damage to one foe. 10% chance of increasing INT by 10%.",
+   "desc_pt": "Ataque mágico, 55 de dano de Fogo em um inimigo. 10% de chance de aumentar o INT em 10%."
+  },
+  "1027": {
+   "name": "Ninja Blade",
+   "kind": "wind",
+   "sp": 5,
+   "desc": "Physical attack, 35 Wind damage to all foes.",
+   "desc_pt": "Ataque físico, 35 de dano de Vento em todos os inimigos."
+  },
+  "1028": {
+   "name": "Veemon Headbutt",
+   "kind": "neutral",
+   "sp": 5,
+   "desc": "Physical attack, 75 Neutral damage to one foe.",
+   "desc_pt": "Ataque físico, 75 de dano de Neutro em um inimigo."
+  },
+  "1029": {
+   "name": "Puppy Howl",
+   "kind": "light",
+   "sp": 10,
+   "desc": "INT-penetrating medium Light attack on one foe. 10% chance of paralyzing target.",
+   "desc_pt": "Ataque de Luz médio que ignora INT, em um inimigo. 10% de chance de paralisar o alvo."
+  },
+  "1030": {
+   "name": "Electric Shock",
+   "kind": "electric",
+   "sp": 5,
+   "desc": "Magic attack, 55 Electric damage to one foe. 10% chance of paralyzing target.",
+   "desc_pt": "Ataque mágico, 55 de dano de Elétrico em um inimigo. 10% de chance de paralisar o alvo."
+  },
+  "1031": {
+   "name": "Feather Slash",
+   "kind": "wind",
+   "sp": 10,
+   "desc": "DEF-penetrating medium Wind attack on one foe.",
+   "desc_pt": "Ataque de Vento médio que ignora DEF, em um inimigo."
+  },
+  "1032": {
+   "name": "Seed Blast",
+   "kind": "plant",
+   "sp": 5,
+   "desc": "2 physical attacks, 15 Plant damage to all.",
+   "desc_pt": "2 ataques físicos, 15 de dano de Planta em todos."
+  },
+  "1033": {
+   "name": "Grand Cross",
+   "kind": "light",
+   "sp": 30,
+   "desc": "INT-penetrating medium Light attack on all foes.",
+   "desc_pt": "Ataque de Luz médio que ignora INT, em todos os inimigos."
+  },
+  "1034": {
+   "name": "Diamond Storm",
+   "kind": "plant",
+   "sp": 5,
+   "desc": "Magic attack, 25 Plant damage to all foes.",
+   "desc_pt": "Ataque mágico, 25 de dano de Planta em todos os inimigos."
+  },
+  "1035": {
+   "name": "Blazing Ice",
+   "kind": "water",
+   "sp": 5,
+   "desc": "Magic attack, 60 Water damage to one foe.",
+   "desc_pt": "Ataque mágico, 60 de dano de Água em um inimigo."
+  },
+  "1036": {
+   "name": "Sticky Net",
+   "kind": "plant",
+   "sp": 5,
+   "desc": "Physical attack, 65 Plant damage to one foe. 30% chance of reducing target's SPD by 10%.",
+   "desc_pt": "Ataque físico, 65 de dano de Planta em um inimigo. 30% de chance de reduzir o SPD do alvo em 10%."
+  },
+  "1037": {
+   "name": "Glide Horn",
+   "kind": "wind",
+   "sp": 10,
+   "desc": "Physical attack, 85 Wind damage to one foe. 15% chance of stunning target.",
+   "desc_pt": "Ataque físico, 85 de dano de Vento em um inimigo. 15% de chance de atordoar o alvo."
+  },
+  "1038": {
+   "name": "Tail Hammer",
+   "kind": "earth",
+   "sp": 10,
+   "desc": "Physical attack, 85 Earth damage to one foe. 15% chance of stunning target.",
+   "desc_pt": "Ataque físico, 85 de dano de Terra em um inimigo. 15% de chance de atordoar o alvo."
+  },
+  "1039": {
+   "name": "Harpoon Torpedo",
+   "kind": "fire",
+   "sp": 10,
+   "desc": "Physical attack, 90 Fire damage to one foe. Always hits.",
+   "desc_pt": "Ataque físico, 90 de dano de Fogo em um inimigo. Sempre acerta."
+  },
+  "1040": {
+   "name": "Thunder Cloud",
+   "kind": "electric",
+   "sp": 10,
+   "desc": "Magic attack, 75 Electric damage to one foe. 10% chance of paralyzing target.",
+   "desc_pt": "Ataque mágico, 75 de dano de Elétrico em um inimigo. 10% de chance de paralisar o alvo."
+  },
+  "1041": {
+   "name": "Branch Drain",
+   "kind": "plant",
+   "sp": 10,
+   "desc": "Physical attack, 75 Plant damage to one foe and absorbs 20% of the damage as HP.",
+   "desc_pt": "Ataque físico, 75 de dano de Planta em um inimigo e absorve 20% do dano como HP."
+  },
+  "1042": {
+   "name": "Vee Laser",
+   "kind": "light",
+   "sp": 10,
+   "desc": "Physical attack, 95 Light damage to one foe.",
+   "desc_pt": "Ataque físico, 95 de dano de Luz em um inimigo."
+  },
+  "1043": {
+   "name": "Heaven's Knuckle",
+   "kind": "light",
+   "sp": 10,
+   "desc": "Physical attack, 80 Light damage to one foe. 10% chance of increasing INT by 10%.",
+   "desc_pt": "Ataque físico, 80 de dano de Luz em um inimigo. 10% de chance de aumentar o INT em 10%."
+  },
+  "1044": {
+   "name": "Pummel Whack",
+   "kind": "dark",
+   "sp": 10,
+   "desc": "Physical attack, 90 Dark damage to one foe.",
+   "desc_pt": "Ataque físico, 90 de dano de Trevas em um inimigo."
+  },
+  "1045": {
+   "name": "D-Grenade",
+   "kind": "fire",
+   "sp": 10,
+   "desc": "Physical attack, 40 Fire damage to all foes. Always hits.",
+   "desc_pt": "Ataque físico, 40 de dano de Fogo em todos os inimigos. Sempre acerta."
+  },
+  "1046": {
+   "name": "Spiral Blow",
+   "kind": "wind",
+   "sp": 10,
+   "desc": "Physical attack, 90 Wind damage to one foe.",
+   "desc_pt": "Ataque físico, 90 de dano de Vento em um inimigo."
+  },
+  "1047": {
+   "name": "Electro Shocker",
+   "kind": "electric",
+   "sp": 10,
+   "desc": "Magic attack, 80 Electric damage to one foe.",
+   "desc_pt": "Ataque mágico, 80 de dano de Elétrico em um inimigo."
+  },
+  "1048": {
+   "name": "Mature Poop",
+   "kind": "earth",
+   "sp": 10,
+   "desc": "Physical attack, 75 Earth damage to one foe. 30% chance of reducing target's INT by 10%.",
+   "desc_pt": "Ataque físico, 75 de dano de Terra em um inimigo. 30% de chance de reduzir o INT do alvo em 10%."
+  },
+  "1049": {
+   "name": "Dumdum Uppercut",
+   "kind": "neutral",
+   "sp": 10,
+   "desc": "Physical attack, 90 Neutral damage to a foe. 10% chance of stunning target.",
+   "desc_pt": "Ataque físico, 90 de dano de Neutro em um inimigo. 10% de chance de atordoar o alvo."
+  },
+  "1050": {
+   "name": "Fox Fire",
+   "kind": "fire",
+   "sp": 10,
+   "desc": "Physical attack, 85 Fire damage to one foe. 10% chance of increasing SPD by 10%.",
+   "desc_pt": "Ataque físico, 85 de dano de Fogo em um inimigo. 10% de chance de aumentar o SPD em 10%."
+  },
+  "1051": {
+   "name": "Will-o'-Wisp",
+   "kind": "fire",
+   "sp": 10,
+   "desc": "Magic attack, 30 Fire damage to all foes.",
+   "desc_pt": "Ataque mágico, 30 de dano de Fogo em todos os inimigos."
+  },
+  "1052": {
+   "name": "Exhaust Flame",
+   "kind": "fire",
+   "sp": 10,
+   "desc": "Physical attack, 85 Fire damage to one foe. 10% chance of increasing ATK by 10%.",
+   "desc_pt": "Ataque físico, 85 de dano de Fogo em um inimigo. 10% de chance de aumentar o ATK em 10%."
+  },
+  "1053": {
+   "name": "Data Crusher",
+   "kind": "dark",
+   "sp": 10,
+   "desc": "Physical attack, 90 Dark damage to one foe. 5% chance of instantly killing target.",
+   "desc_pt": "Ataque físico, 90 de dano de Trevas em um inimigo. 5% de chance de matar o alvo instantaneamente."
+  },
+  "1054": {
+   "name": "Mega Flame",
+   "kind": "fire",
+   "sp": 10,
+   "desc": "Physical attack, 95 Fire damage to one foe.",
+   "desc_pt": "Ataque físico, 95 de dano de Fogo em um inimigo."
+  },
+  "1055": {
+   "name": "Chrono Breaker",
+   "kind": "neutral",
+   "sp": 10,
+   "desc": "Fixed damage of 150 to one foe. 30% chance of reducing target's SPD by 10%.",
+   "desc_pt": "Dano fixo de 150 em um inimigo. 30% de chance de reduzir o SPD do alvo em 10%."
+  },
+  "1056": {
+   "name": "Scissor Claw",
+   "kind": "neutral",
+   "sp": 20,
+   "desc": "DEF-penetrating medium Neutral attack on one foe.",
+   "desc_pt": "Ataque de Neutro médio que ignora DEF, em um inimigo."
+  },
+  "1057": {
+   "name": "Symphony Crusher",
+   "kind": "neutral",
+   "sp": 20,
+   "desc": "INT-penetrating medium Neutral attack on one foe.",
+   "desc_pt": "Ataque de Neutro médio que ignora INT, em um inimigo."
+  },
+  "1058": {
+   "name": "Golden Rush",
+   "kind": "light",
+   "sp": 10,
+   "desc": "2 physical attacks, 10 Light damage to all. 1% chance of instantly killing target.",
+   "desc_pt": "2 ataques físicos, 10 de dano de Luz em todos. 1% de chance de matar o alvo instantaneamente."
+  },
+  "1059": {
+   "name": "Hyper Heat",
+   "kind": "fire",
+   "sp": 10,
+   "desc": "Physical attack, 85 Fire damage to one foe. 10% chance of reducing target's DEF by 10%.",
+   "desc_pt": "Ataque físico, 85 de dano de Fogo em um inimigo. 10% de chance de reduzir o DEF do alvo em 10%."
+  },
+  "1060": {
+   "name": "Sunshine Beam",
+   "kind": "light",
+   "sp": 10,
+   "desc": "Magic attack, 80 Light damage to one foe.",
+   "desc_pt": "Ataque mágico, 80 de dano de Luz em um inimigo."
+  },
+  "1061": {
+   "name": "Ice Blast",
+   "kind": "water",
+   "sp": 10,
+   "desc": "Magic attack, 75 Water damage to one foe. 10% chance of reducing target's SPD by 10%.",
+   "desc_pt": "Ataque mágico, 75 de dano de Água em um inimigo. 10% de chance de reduzir o SPD do alvo em 10%."
+  },
+  "1062": {
+   "name": "Mega Burst",
+   "kind": "fire",
+   "sp": 10,
+   "desc": "Physical attack, 45 Fire damage to all foes.",
+   "desc_pt": "Ataque físico, 45 de dano de Fogo em todos os inimigos."
+  },
+  "1063": {
+   "name": "Poop",
+   "kind": "earth",
+   "sp": 10,
+   "desc": "Physical attack, 75 Earth damage to one foe. 30% chance of reducing target's SPD by 10%.",
+   "desc_pt": "Ataque físico, 75 de dano de Terra em um inimigo. 30% de chance de reduzir o SPD do alvo em 10%."
+  },
+  "1064": {
+   "name": "Meteor Shower",
+   "kind": "neutral",
+   "sp": 10,
+   "desc": "Physical attack, 40 Neutral damage to all. 90% accuracy, tends to critical more often.",
+   "desc_pt": "Ataque físico, 40 de dano de Neutro em todos. 90% de precisão, dá crítico com mais frequência."
+  },
+  "1065": {
+   "name": "Spiking Strike",
+   "kind": "plant",
+   "sp": 20,
+   "desc": "DEF-penetrating medium Plant attack on one foe. Tends to critical more often.",
+   "desc_pt": "Ataque de Planta médio que ignora DEF, em um inimigo. Dá crítico com mais frequência."
+  },
+  "1066": {
+   "name": "Crystal Cloud",
+   "kind": "water",
+   "sp": 10,
+   "desc": "Magic attack, 30 Water damage to all foes.",
+   "desc_pt": "Ataque mágico, 30 de dano de Água em todos os inimigos."
+  },
+  "1067": {
+   "name": "Hyper Cannon",
+   "kind": "fire",
+   "sp": 10,
+   "desc": "Physical attack, 200 Fire damage to one foe. Cannot move from recoil for one turn.",
+   "desc_pt": "Ataque físico, 200 de dano de Fogo em um inimigo. Fica um turno sem agir por causa do recuo."
+  },
+  "1068": {
+   "name": "Fire Breath",
+   "kind": "fire",
+   "sp": 10,
+   "desc": "Physical attack, 90 Fire damage to one foe. Tends to critical more often.",
+   "desc_pt": "Ataque físico, 90 de dano de Fogo em um inimigo. Dá crítico com mais frequência."
+  },
+  "1069": {
+   "name": "Lightning Paw",
+   "kind": "neutral",
+   "sp": 10,
+   "desc": "Fixed damage of 150 to one foe. 60% chance of confusing target.",
+   "desc_pt": "Dano fixo de 150 em um inimigo. 60% de chance de confundir o alvo."
+  },
+  "1070": {
+   "name": "Death Claw",
+   "kind": "neutral",
+   "sp": 10,
+   "desc": "Fixed damage of 200 to one foe. Absorbs 20% of the damage as HP.",
+   "desc_pt": "Dano fixo de 200 em um inimigo. Absorve 20% do dano como HP."
+  },
+  "1071": {
+   "name": "Needle Spray",
+   "kind": "plant",
+   "sp": 10,
+   "desc": "Physical attack, 40 Plant damage to all foes. 5% chance of paralyzing target.",
+   "desc_pt": "Ataque físico, 40 de dano de Planta em todos os inimigos. 5% de chance de paralisar o alvo."
+  },
+  "1072": {
+   "name": "Power Metal",
+   "kind": "neutral",
+   "sp": 10,
+   "desc": "Physical attack, 90 Neutral damage to a foe. 30% chance of increasing ATK by 10%.",
+   "desc_pt": "Ataque físico, 90 de dano de Neutro em um inimigo. 30% de chance de aumentar o ATK em 10%."
+  },
+  "1073": {
+   "name": "Poop Dunk",
+   "kind": "earth",
+   "sp": 10,
+   "desc": "Physical attack, 80 Earth damage to one foe. 30% chance of reducing target's DEF by 10%.",
+   "desc_pt": "Ataque físico, 80 de dano de Terra em um inimigo. 30% de chance de reduzir o DEF do alvo em 10%."
+  },
+  "1074": {
+   "name": "Poop Toss",
+   "kind": "earth",
+   "sp": 10,
+   "desc": "Physical attack, 75 Earth damage to one foe. 30% chance of reducing target's ATK by 10%.",
+   "desc_pt": "Ataque físico, 75 de dano de Terra em um inimigo. 30% de chance de reduzir o ATK do alvo em 10%."
+  },
+  "1075": {
+   "name": "Meteor Wing",
+   "kind": "fire",
+   "sp": 10,
+   "desc": "Magic attack, 25 Fire damage to all foes. 10% chance of increasing SPD by 10%.",
+   "desc_pt": "Ataque mágico, 25 de dano de Fogo em todos os inimigos. 10% de chance de aumentar o SPD em 10%."
+  },
+  "1076": {
+   "name": "Death Charm",
+   "kind": "dark",
+   "sp": 10,
+   "desc": "Reduces one foe's HP by 10%",
+   "desc_pt": "Reduz o HP de um inimigo em 10%."
+  },
+  "1077": {
+   "name": "V-Nova Blast",
+   "kind": "fire",
+   "sp": 10,
+   "desc": "Physical attack, 110 Fire damage to one foe. Receive recoil damage equal to 5% of HP.",
+   "desc_pt": "Ataque físico, 110 de dano de Fogo em um inimigo. Recebe de recuo dano igual a 5% do HP."
+  },
+  "1078": {
+   "name": "Rare Metal Poop",
+   "kind": "earth",
+   "sp": 10,
+   "desc": "Physical attack, 80 Earth damage to one foe. Causes knockback.",
+   "desc_pt": "Ataque físico, 80 de dano de Terra em um inimigo. Empurra o alvo para trás na ordem."
+  },
+  "1079": {
+   "name": "Lightning Paw",
+   "kind": "neutral",
+   "sp": 10,
+   "desc": "Fixed damage of 150 to one foe. 60% chance of confusing target.",
+   "desc_pt": "Dano fixo de 150 em um inimigo. 60% de chance de confundir o alvo."
+  },
+  "1080": {
+   "name": "Super Stinky Jet",
+   "kind": "earth",
+   "sp": 10,
+   "desc": "Magic attack, 20 Earth damage to all foes. 30% chance of reducing target's SPD by 10%.",
+   "desc_pt": "Ataque mágico, 20 de dano de Terra em todos os inimigos. 30% de chance de reduzir o SPD do alvo em 10%."
+  },
+  "1081": {
+   "name": "Kunai Wing",
+   "kind": "wind",
+   "sp": 10,
+   "desc": "3 physical attacks, 30 Wind damage to a foe.",
+   "desc_pt": "3 ataques físicos, 30 de dano de Vento em um inimigo."
+  },
+  "1082": {
+   "name": "Burning Fist",
+   "kind": "fire",
+   "sp": 10,
+   "desc": "Physical attack, 80 Fire damage to one foe. 30% chance of increasing ATK by 10%.",
+   "desc_pt": "Ataque físico, 80 de dano de Fogo em um inimigo. 30% de chance de aumentar o ATK em 10%."
+  },
+  "1083": {
+   "name": "Sub-zero Ice Punch",
+   "kind": "water",
+   "sp": 10,
+   "desc": "Physical attack, 80 Water damage to one foe. 10% chance of stunning target.",
+   "desc_pt": "Ataque físico, 80 de dano de Água em um inimigo. 10% de chance de atordoar o alvo."
+  },
+  "1084": {
+   "name": "Fist of the Beast King",
+   "kind": "earth",
+   "sp": 10,
+   "desc": "Physical attack, 95 Earth damage to one foe.",
+   "desc_pt": "Ataque físico, 95 de dano de Terra em um inimigo."
+  },
+  "1085": {
+   "name": "Razor Wind",
+   "kind": "neutral",
+   "sp": 10,
+   "desc": "2-4 physical attacks, 30 Neutral damage to one foe.",
+   "desc_pt": "2 a 4 ataques físicos, 30 de dano de Neutro em um inimigo."
+  },
+  "1086": {
+   "name": "Turbo Stinger",
+   "kind": "electric",
+   "sp": 10,
+   "desc": "4 physical attacks, 25 Electric damage to one foe.",
+   "desc_pt": "4 ataques físicos, 25 de dano de Elétrico em um inimigo."
+  },
+  "1087": {
+   "name": "Horn Buster",
+   "kind": "electric",
+   "sp": 30,
+   "desc": "INT-penetrating strong Electric attack on one foe.",
+   "desc_pt": "Ataque de Elétrico forte que ignora INT, em um inimigo."
+  },
+  "1088": {
+   "name": "Bunny Blades",
+   "kind": "wind",
+   "sp": 15,
+   "desc": "2 physical attacks, 60 Wind damage to one foe.",
+   "desc_pt": "2 ataques físicos, 60 de dano de Vento em um inimigo."
+  },
+  "1089": {
+   "name": "Spiral Sword",
+   "kind": "electric",
+   "sp": 15,
+   "desc": "Physical attack, 110 Electric damage to one foe. Tends to critical more often.",
+   "desc_pt": "Ataque físico, 110 de dano de Elétrico em um inimigo. Dá crítico com mais frequência."
+  },
+  "1090": {
+   "name": "Galactic Flare",
+   "kind": "neutral",
+   "sp": 15,
+   "desc": "Magic attack, 75 Neutral damage to all foes.",
+   "desc_pt": "Ataque mágico, 75 de dano de Neutro em todos os inimigos."
+  },
+  "1091": {
+   "name": "Spider Shooter",
+   "kind": "fire",
+   "sp": 15,
+   "desc": "4 physical attacks, 30 Fire damage to a foe. 50% chance of reducing target's DEF by 10%.",
+   "desc_pt": "4 ataques físicos, 30 de dano de Fogo em um inimigo. 50% de chance de reduzir o DEF do alvo em 10%."
+  },
+  "1092": {
+   "name": "Night Raid",
+   "kind": "dark",
+   "sp": 15,
+   "desc": "Magic attack, 65 Dark damage to all and absorbs 15% of the damage as HP.",
+   "desc_pt": "Ataque mágico, 65 de dano de Trevas em todos e absorve 15% do dano como HP."
+  },
+  "1093": {
+   "name": "Dragon Impulse",
+   "kind": "wind",
+   "sp": 15,
+   "desc": "Physical attack, 250 Wind damage to one foe. Receive damage equal to 50% of HP from recoil.",
+   "desc_pt": "Ataque físico, 250 de dano de Vento em um inimigo. Recebe de recuo dano igual a 50% do HP."
+  },
+  "1094": {
+   "name": "Love Serenade",
+   "kind": "dark",
+   "sp": 30,
+   "desc": "INT-penetrating medium Dark attack on all foes. 20% chance of inflicting Paralysis.",
+   "desc_pt": "Ataque de Trevas médio que ignora INT, em todos os inimigos. 20% de chance de paralisar."
+  },
+  "1095": {
+   "name": "Celestial Arrow",
+   "kind": "light",
+   "sp": 15,
+   "desc": "Magic attack, 100 Light damage to one foe. Always hits. Undoes base stat boosts on target.",
+   "desc_pt": "Ataque mágico, 100 de dano de Luz em um inimigo. Sempre acerta. Desfaz aumentos dos stats básicos do alvo."
+  },
+  "1096": {
+   "name": "Double Scissor Claw",
+   "kind": "neutral",
+   "sp": 30,
+   "desc": "DEF-penetrating strong Neutral attack on one foe.",
+   "desc_pt": "Ataque de Neutro forte que ignora DEF, em um inimigo."
+  },
+  "1097": {
+   "name": "Shadow Wing",
+   "kind": "fire",
+   "sp": 15,
+   "desc": "Magic attack, 75 Fire damage to all foes.",
+   "desc_pt": "Ataque mágico, 75 de dano de Fogo em todos os inimigos."
+  },
+  "1098": {
+   "name": "Genocidal Gears",
+   "kind": "fire",
+   "sp": 15,
+   "desc": "Physical attack, 80 Fire damage to all foes.",
+   "desc_pt": "Ataque físico, 80 de dano de Fogo em todos os inimigos."
+  },
+  "1099": {
+   "name": "Nitro Stinger",
+   "kind": "electric",
+   "sp": 30,
+   "desc": "DEF-penetrating strong Electric attack on one foe.",
+   "desc_pt": "Ataque de Elétrico forte que ignora DEF, em um inimigo."
+  },
+  "1100": {
+   "name": "The King of Fists",
+   "kind": "wind",
+   "sp": 15,
+   "desc": "1-3 physical attacks, 55 Wind damage to one foe. 40% chance of stunning target.",
+   "desc_pt": "1 a 3 ataques físicos, 55 de dano de Vento em um inimigo. 40% de chance de atordoar o alvo."
+  },
+  "1101": {
+   "name": "Desolation Claw",
+   "kind": "neutral",
+   "sp": 15,
+   "desc": "Physical attack, 115 Neutral damage to one foe. 10% chance of instantly killing target.",
+   "desc_pt": "Ataque físico, 115 de dano de Neutro em um inimigo. 10% de chance de matar o alvo instantaneamente."
+  },
+  "1102": {
+   "name": "Disaster Blaster",
+   "kind": "light",
+   "sp": 15,
+   "desc": "Magic attack, 75 Light damage to all foes.",
+   "desc_pt": "Ataque mágico, 75 de dano de Luz em todos os inimigos."
+  },
+  "1103": {
+   "name": "Cherry Bomb",
+   "kind": "plant",
+   "sp": 15,
+   "desc": "Physical attack, 80 Plant damage to all foes.",
+   "desc_pt": "Ataque físico, 80 de dano de Planta em todos os inimigos."
+  },
+  "1104": {
+   "name": "Top Gun",
+   "kind": "wind",
+   "sp": 15,
+   "desc": "Magic attack, 110 Wind damage to one foe.",
+   "desc_pt": "Ataque mágico, 110 de dano de Vento em um inimigo."
+  },
+  "1105": {
+   "name": "Superstar Uppercut",
+   "kind": "light",
+   "sp": 15,
+   "desc": "Physical attack, 115 Light damage to one foe.",
+   "desc_pt": "Ataque físico, 115 de dano de Luz em um inimigo."
+  },
+  "1106": {
+   "name": "Oblivion Bird",
+   "kind": "fire",
+   "sp": 15,
+   "desc": "Physical attack, 110 Fire damage to one foe. 50% chance of reducing target's DEF by 10%.",
+   "desc_pt": "Ataque físico, 110 de dano de Fogo em um inimigo. 50% de chance de reduzir o DEF do alvo em 10%."
+  },
+  "1107": {
+   "name": "Vulcan's Hammer",
+   "kind": "electric",
+   "sp": 15,
+   "desc": "Physical attack, 115 Electric damage to one foe.",
+   "desc_pt": "Ataque físico, 115 de dano de Elétrico em um inimigo."
+  },
+  "1108": {
+   "name": "Talisman of Light",
+   "kind": "dark",
+   "sp": 15,
+   "desc": "Magic attack, 110 Dark damage to one foe.",
+   "desc_pt": "Ataque mágico, 110 de dano de Trevas em um inimigo."
+  },
+  "1109": {
+   "name": "Wind Cutter Sword",
+   "kind": "wind",
+   "sp": 15,
+   "desc": "3 physical attacks, 40 Wind damage to one foe.",
+   "desc_pt": "3 ataques físicos, 40 de dano de Vento em um inimigo."
+  },
+  "1110": {
+   "name": "Nightmare Syndrome",
+   "kind": "dark",
+   "sp": 15,
+   "desc": "Reduces one foe's HP by 15%. 40% chance of putting target to sleep.",
+   "desc_pt": "Reduz o HP de um inimigo em 15%. 40% de chance de fazer o alvo dormir."
+  },
+  "1111": {
+   "name": "Heavy Metal Fire",
+   "kind": "fire",
+   "sp": 15,
+   "desc": "Physical attack, 110 Fire damage to one foe. Increases DEF by 10%.",
+   "desc_pt": "Ataque físico, 110 de dano de Fogo em um inimigo. Aumenta o DEF em 10%."
+  },
+  "1112": {
+   "name": "Musical Fist",
+   "kind": "neutral",
+   "sp": 30,
+   "desc": "INT-penetrating medium Neutral attack on all foes. 30% chance of reducing INT by 20%.",
+   "desc_pt": "Ataque de Neutro médio que ignora INT, em todos os inimigos. 30% de chance de reduzir o INT em 20%."
+  },
+  "1113": {
+   "name": "Metal Meteor",
+   "kind": "earth",
+   "sp": 15,
+   "desc": "Physical attack, 115 Earth damage to one foe.",
+   "desc_pt": "Ataque físico, 115 de dano de Terra em um inimigo."
+  },
+  "1114": {
+   "name": "Berserk Sword",
+   "kind": "neutral",
+   "sp": 15,
+   "desc": "Instantly kills one foe with 30% accuracy.",
+   "desc_pt": "Mata um inimigo instantaneamente, com 30% de precisão."
+  },
+  "1115": {
+   "name": "Digital Bomb",
+   "kind": "fire",
+   "sp": 15,
+   "desc": "Magic attack, 80 Fire damage to one foe. 30% chance of reducing base stats by 10%.",
+   "desc_pt": "Ataque mágico, 80 de dano de Fogo em um inimigo. 30% de chance de reduzir os stats básicos em 10%."
+  },
+  "1116": {
+   "name": "Death Parade Blaster",
+   "kind": "light",
+   "sp": 15,
+   "desc": "2 physical attacks, 40 Light damage to all foes.",
+   "desc_pt": "2 ataques físicos, 40 de dano de Luz em todos os inimigos."
+  },
+  "1117": {
+   "name": "Fist of Ice",
+   "kind": "water",
+   "sp": 15,
+   "desc": "Physical attack, 110 Water damage to one foe. 40% chance of stunning target.",
+   "desc_pt": "Ataque físico, 110 de dano de Água em um inimigo. 40% de chance de atordoar o alvo."
+  },
+  "1118": {
+   "name": "Trick or Treat",
+   "kind": "neutral",
+   "sp": 15,
+   "desc": "Physical attack, 100 Neutral damage to a foe. Reduces target's INT by 10%.",
+   "desc_pt": "Ataque físico, 100 de dano de Neutro em um inimigo. Reduz o INT do alvo em 10%."
+  },
+  "1119": {
+   "name": "Pit Bomb",
+   "kind": "fire",
+   "sp": 15,
+   "desc": "Magic attack, 110 Fire damage to one foe.",
+   "desc_pt": "Ataque mágico, 110 de dano de Fogo em um inimigo."
+  },
+  "1120": {
+   "name": "Dark Pupil",
+   "kind": "dark",
+   "sp": 15,
+   "desc": "Physical attack, 110 Dark damage to one foe. 80% chance of poisoning target.",
+   "desc_pt": "Ataque físico, 110 de dano de Trevas em um inimigo. 80% de chance de envenenar o alvo."
+  },
+  "1121": {
+   "name": "Cold Flame",
+   "kind": "water",
+   "sp": 15,
+   "desc": "Physical attack, 100 Water damage to one foe. Increases INT by 10%.",
+   "desc_pt": "Ataque físico, 100 de dano de Água em um inimigo. Aumenta o INT em 10%."
+  },
+  "1122": {
+   "name": "Unidentified Flying Kiss",
+   "kind": "dark",
+   "sp": 15,
+   "desc": "Magic attack, 95 Dark damage to one foe. 40% chance of dotting target.",
+   "desc_pt": "Ataque mágico, 95 de dano de Trevas em um inimigo. 40% de chance de aplicar Dot no alvo."
+  },
+  "1123": {
+   "name": "Tidal Wave",
+   "kind": "water",
+   "sp": 15,
+   "desc": "Magic attack, 75 Water damage to all foes.",
+   "desc_pt": "Ataque mágico, 75 de dano de Água em todos os inimigos."
+  },
+  "1124": {
+   "name": "Heaven's Gate",
+   "kind": "light",
+   "sp": 15,
+   "desc": "Magic attack, 100 Light damage to one foe. 10% chance of instantly killing target.",
+   "desc_pt": "Ataque mágico, 100 de dano de Luz em um inimigo. 10% de chance de matar o alvo instantaneamente."
+  },
+  "1125": {
+   "name": "Winning Knuckle",
+   "kind": "neutral",
+   "sp": 15,
+   "desc": "Physical attack, 115 Neutral damage to one foe. 40% chance of stunning target.",
+   "desc_pt": "Ataque físico, 115 de dano de Neutro em um inimigo. 40% de chance de atordoar o alvo."
+  },
+  "1126": {
+   "name": "Smile Bomber",
+   "kind": "fire",
+   "sp": 15,
+   "desc": "Physical attack, 110 Fire damage to one foe. Always hits.",
+   "desc_pt": "Ataque físico, 110 de dano de Fogo em um inimigo. Sempre acerta."
+  },
+  "1127": {
+   "name": "Lightning Javelin",
+   "kind": "electric",
+   "sp": 15,
+   "desc": "Magic attack, 105 Electric damage to one foe. 40% chance of paralyzing target.",
+   "desc_pt": "Ataque mágico, 105 de dano de Elétrico em um inimigo. 40% de chance de paralisar o alvo."
+  },
+  "1128": {
+   "name": "Genocide Attack",
+   "kind": "fire",
+   "sp": 15,
+   "desc": "Physical attack, 110 Fire damage to one foe. Tends to critical more often.",
+   "desc_pt": "Ataque físico, 110 de dano de Fogo em um inimigo. Dá crítico com mais frequência."
+  },
+  "1129": {
+   "name": "Atomic Blaster",
+   "kind": "electric",
+   "sp": 15,
+   "desc": "Physical attack, 250 Electric damage to one foe. Cannot move from recoil for one turn.",
+   "desc_pt": "Ataque físico, 250 de dano de Elétrico em um inimigo. Fica um turno sem agir por causa do recuo."
+  },
+  "1130": {
+   "name": "Giga Destroyer",
+   "kind": "fire",
+   "sp": 15,
+   "desc": "Physical attack, 115 Fire damage to one foe.",
+   "desc_pt": "Ataque físico, 115 de dano de Fogo em um inimigo."
+  },
+  "1131": {
+   "name": "Revenge Flame",
+   "kind": "buff",
+   "sp": 10,
+   "desc": "Takes a stance that counters any physical or magic attacks.",
+   "desc_pt": "Fica em guarda e contra-ataca qualquer ataque físico ou mágico."
+  },
+  "1132": {
+   "name": "Nuclear Laser",
+   "kind": "electric",
+   "sp": 30,
+   "desc": "DEF-penetrating medium Electric attack on one foe. Increases own DEF by 10%.",
+   "desc_pt": "Ataque de Elétrico médio que ignora DEF, em um inimigo. Aumenta o próprio DEF em 10%."
+  },
+  "1133": {
+   "name": "Energy Bomb",
+   "kind": "electric",
+   "sp": 15,
+   "desc": "Magic attack, 110 Electric damage to one foe. Always hits.",
+   "desc_pt": "Ataque mágico, 110 de dano de Elétrico em um inimigo. Sempre acerta."
+  },
+  "1134": {
+   "name": "Hearts Attack",
+   "kind": "heal",
+   "sp": 20,
+   "desc": "Heals one ally's HP and increases ATK, DEF and INT by 10%.",
+   "desc_pt": "Cura o HP de um aliado e aumenta ATK, DEF e INT em 10%."
+  },
+  "1135": {
+   "name": "Savage Emperor",
+   "kind": "light",
+   "sp": 15,
+   "desc": "Magic attack, 110 Light damage to one foe.",
+   "desc_pt": "Ataque mágico, 110 de dano de Luz em um inimigo."
+  },
+  "1136": {
+   "name": "Trident Revolver",
+   "kind": "fire",
+   "sp": 15,
+   "desc": "3 physical attacks, 40 Fire damage to one foe.",
+   "desc_pt": "3 ataques físicos, 40 de dano de Fogo em um inimigo."
+  },
+  "1137": {
+   "name": "Lila Shower",
+   "kind": "plant",
+   "sp": 15,
+   "desc": "Magic attack, 60 Plant damage to all foes. 40% chance of poisoning target.",
+   "desc_pt": "Ataque mágico, 60 de dano de Planta em todos os inimigos. 40% de chance de envenenar o alvo."
+  },
+  "1138": {
+   "name": "Golden Triangle",
+   "kind": "electric",
+   "sp": 15,
+   "desc": "Magic attack, 90 Electric damage to one foe. 10% chance of increasing base stats by 10%.",
+   "desc_pt": "Ataque mágico, 90 de dano de Elétrico em um inimigo. 10% de chance de aumentar os stats básicos em 10%."
+  },
+  "1139": {
+   "name": "Flower Cannon",
+   "kind": "plant",
+   "sp": 15,
+   "desc": "Magic attack, 105 Plant damage to one foe. 50% chance of paralyzing target.",
+   "desc_pt": "Ataque mágico, 105 de dano de Planta em um inimigo. 50% de chance de paralisar o alvo."
+  },
+  "1140": {
+   "name": "Dead or Alive",
+   "kind": "neutral",
+   "sp": 25,
+   "desc": "Magic attack, 130 Neutral damage to one foe. Abnormal status: 10%; instant death: 5%",
+   "desc_pt": "Ataque mágico, 130 de dano de Neutro em um inimigo. Status anormal: 10%; morte instantânea: 5%"
+  },
+  "1141": {
+   "name": "Darkness Wave",
+   "kind": "dark",
+   "sp": 15,
+   "desc": "2 magic attacks, 35 Dark damage to all foes.",
+   "desc_pt": "2 ataques mágicos, 35 de dano de Trevas em todos os inimigos."
+  },
+  "1142": {
+   "name": "Wolf Claw",
+   "kind": "neutral",
+   "sp": 15,
+   "desc": "Physical attack, 120 Neutral damage to one foe.",
+   "desc_pt": "Ataque físico, 120 de dano de Neutro em um inimigo."
+  },
+  "1143": {
+   "name": "Pandora Dialogue",
+   "kind": "neutral",
+   "sp": 15,
+   "desc": "Reduces HP of all foes by 20%. Receive damage equal to 10% of HP from recoil.",
+   "desc_pt": "Reduz o HP de todos os inimigos em 20%. Recebe de recuo dano igual a 10% do HP."
+  },
+  "1144": {
+   "name": "Blade of the Dragon King",
+   "kind": "light",
+   "sp": 25,
+   "desc": "Physical attack, 150 Light damage to one foe.",
+   "desc_pt": "Ataque físico, 150 de dano de Luz em um inimigo."
+  },
+  "1145": {
+   "name": "The Ray of Victory",
+   "kind": "light",
+   "sp": 25,
+   "desc": "Physical attack, 100 Light damage to all. Always hits. 10% chance increasing SPD 10%.",
+   "desc_pt": "Ataque físico, 100 de dano de Luz em todos. Sempre acerta. 10% de chance de aumentar o SPD em 10%."
+  },
+  "1146": {
+   "name": "Brain Rupture",
+   "kind": "electric",
+   "sp": 20,
+   "desc": "Magic attack, 115 Electric damage to one foe. 50% chance of confusing target.",
+   "desc_pt": "Ataque mágico, 115 de dano de Elétrico em um inimigo. 50% de chance de confundir o alvo."
+  },
+  "1147": {
+   "name": "Megadeath",
+   "kind": "dark",
+   "sp": 20,
+   "desc": "Magic attack, 95 Dark damage to all foes.",
+   "desc_pt": "Ataque mágico, 95 de dano de Trevas em todos os inimigos."
+  },
+  "1148": {
+   "name": "Positron Laser",
+   "kind": "light",
+   "sp": 20,
+   "desc": "Physical attack, 150 Light damage to one foe.",
+   "desc_pt": "Ataque físico, 150 de dano de Luz em um inimigo."
+  },
+  "1149": {
+   "name": "Arctic Blizzard",
+   "kind": "water",
+   "sp": 20,
+   "desc": "Physical attack, 125 Water damage to one foe. 40% chance of stunning target.",
+   "desc_pt": "Ataque físico, 125 de dano de Água em um inimigo. 40% de chance de atordoar o alvo."
+  },
+  "1150": {
+   "name": "Venom Infusion",
+   "kind": "dark",
+   "sp": 20,
+   "desc": "Physical attack, 135 Dark damage to one foe. 50% chance of poisoning target.",
+   "desc_pt": "Ataque físico, 135 de dano de Trevas em um inimigo. 50% de chance de envenenar o alvo."
+  },
+  "1151": {
+   "name": "Terra Force",
+   "kind": "fire",
+   "sp": 20,
+   "desc": "Physical attack, 90 Fire damage to all foes. 30% chance of increasing ATK by 20%.",
+   "desc_pt": "Ataque físico, 90 de dano de Fogo em todos os inimigos. 30% de chance de aumentar o ATK em 20%."
+  },
+  "1152": {
+   "name": "Pendragon's Glory",
+   "kind": "electric",
+   "sp": 25,
+   "desc": "Physical attack, 145 Electric damage to one foe.",
+   "desc_pt": "Ataque físico, 145 de dano de Elétrico em um inimigo."
+  },
+  "1153": {
+   "name": "Eden's Javelin",
+   "kind": "light",
+   "sp": 20,
+   "desc": "Magic attack, 120 Light damage to one foe. 30% chance of increasing INT by 20%.",
+   "desc_pt": "Ataque mágico, 120 de dano de Luz em um inimigo. 30% de chance de aumentar o INT em 20%."
+  },
+  "1154": {
+   "name": "Will-O'-Wisp Slash",
+   "kind": "fire",
+   "sp": 20,
+   "desc": "2 physical attacks, 70 Fire damage to one foe.",
+   "desc_pt": "2 ataques físicos, 70 de dano de Fogo em um inimigo."
+  },
+  "1155": {
+   "name": "Demonic Disaster",
+   "kind": "dark",
+   "sp": 25,
+   "desc": "Physical attack, 140 Dark damage to one foe.",
+   "desc_pt": "Ataque físico, 140 de dano de Trevas em um inimigo."
+  },
+  "1156": {
+   "name": "Quake!Blast!Fire!Father!",
+   "kind": "fire",
+   "sp": 25,
+   "desc": "4 physical attacks, 35 Fire damage to one foe.",
+   "desc_pt": "4 ataques físicos, 35 de dano de Fogo em um inimigo."
+  },
+  "1157": {
+   "name": "Taizoukai Mandala",
+   "kind": "dark",
+   "sp": 20,
+   "desc": "Magic attack, 70 Dark damage to all foes. Undoes ACU, EVA or CRT boosts on target. Always hits.",
+   "desc_pt": "Ataque mágico, 70 de dano de Trevas em todos os inimigos. Desfaz aumentos de ACU, EVA ou CRT do alvo. Sempre acerta."
+  },
+  "1158": {
+   "name": "Dimension Scissor",
+   "kind": "plant",
+   "sp": 35,
+   "desc": "DEF-penetrating strong Plant attack on one foe. Tends to critical more often.",
+   "desc_pt": "Ataque de Planta forte que ignora DEF, em um inimigo. Dá crítico com mais frequência."
+  },
+  "1159": {
+   "name": "Destruction Crush",
+   "kind": "earth",
+   "sp": 20,
+   "desc": "Magic attack, 85 Earth damage to all foes.",
+   "desc_pt": "Ataque mágico, 85 de dano de Terra em todos os inimigos."
+  },
+  "1160": {
+   "name": "Waltz's End",
+   "kind": "neutral",
+   "sp": 25,
+   "desc": "3 physical attacks, 35 Neutral damage to all foes.",
+   "desc_pt": "3 ataques físicos, 35 de dano de Neutro em todos os inimigos."
+  },
+  "1161": {
+   "name": "Heaven's Judgment",
+   "kind": "light",
+   "sp": 20,
+   "desc": "Magic attack, 90 Light damage to all foes. Tends to critical more often.",
+   "desc_pt": "Ataque mágico, 90 de dano de Luz em todos os inimigos. Dá crítico com mais frequência."
+  },
+  "1162": {
+   "name": "Howling Crusher",
+   "kind": "earth",
+   "sp": 20,
+   "desc": "2 physical attacks, 65 Earth damage to one foe.",
+   "desc_pt": "2 ataques físicos, 65 de dano de Terra em um inimigo."
+  },
+  "1163": {
+   "name": "Amethyst Mandala",
+   "kind": "light",
+   "sp": 20,
+   "desc": "Magic attack, 70 Light damage to all foes. Undoes base stat boosts on target.",
+   "desc_pt": "Ataque mágico, 70 de dano de Luz em todos os inimigos. Desfaz aumentos dos stats básicos do alvo."
+  },
+  "1164": {
+   "name": "GeoGrey Sword",
+   "kind": "fire",
+   "sp": 20,
+   "desc": "Physical attack, 130 Fire damage to one foe. Increases ATK by 10%.",
+   "desc_pt": "Ataque físico, 130 de dano de Fogo em um inimigo. Aumenta o ATK em 10%."
+  },
+  "1165": {
+   "name": "Justice Kick",
+   "kind": "neutral",
+   "sp": 20,
+   "desc": "Physical attack, 130 Neutral damage to one foe. 5% chance of increasing ATK by 50%.",
+   "desc_pt": "Ataque físico, 130 de dano de Neutro em um inimigo. 5% de chance de aumentar o ATK em 50%."
+  },
+  "1166": {
+   "name": "Bifrost",
+   "kind": "light",
+   "sp": 25,
+   "desc": "Magic attack, 120 Light damage to one foe. 10% chance of increasing SPD by 10%.",
+   "desc_pt": "Ataque mágico, 120 de dano de Luz em um inimigo. 10% de chance de aumentar o SPD em 10%."
+  },
+  "1167": {
+   "name": "Strike of the Seven Stars",
+   "kind": "light",
+   "sp": 20,
+   "desc": "7 magic attacks, 15 Light damage to all foes.",
+   "desc_pt": "7 ataques mágicos, 15 de dano de Luz em todos os inimigos."
+  },
+  "1168": {
+   "name": "Burst Shot",
+   "kind": "fire",
+   "sp": 20,
+   "desc": "2 physical attacks, 50 Fire damage to all foes.",
+   "desc_pt": "2 ataques físicos, 50 de dano de Fogo em todos os inimigos."
+  },
+  "1169": {
+   "name": "Mach Stinger V",
+   "kind": "electric",
+   "sp": 20,
+   "desc": "6 physical attacks, 20 Electric damage to one foe. Tends to critical more often.",
+   "desc_pt": "6 ataques físicos, 20 de dano de Elétrico em um inimigo. Dá crítico com mais frequência."
+  },
+  "1170": {
+   "name": "Soul Core Attack",
+   "kind": "earth",
+   "sp": 30,
+   "desc": "DEF-penetrating strong Earth attack on one foe.",
+   "desc_pt": "Ataque de Terra forte que ignora DEF, em um inimigo."
+  },
+  "1171": {
+   "name": "Catastrophe Cannon",
+   "kind": "fire",
+   "sp": 20,
+   "desc": "3 physical attacks, 80 Fire damage to a foe. Cannot move from recoil for one turn.",
+   "desc_pt": "3 ataques físicos, 80 de dano de Fogo em um inimigo. Fica um turno sem agir por causa do recuo."
+  },
+  "1172": {
+   "name": "Flame Inferno",
+   "kind": "fire",
+   "sp": 25,
+   "desc": "Magic attack, 90 Fire damage to all foes.",
+   "desc_pt": "Ataque mágico, 90 de dano de Fogo em todos os inimigos."
+  },
+  "1173": {
+   "name": "Lightning Joust",
+   "kind": "light",
+   "sp": 25,
+   "desc": "Physical attack, 140 Light damage to one foe. 50% chance of increasing DEF by 10%.",
+   "desc_pt": "Ataque físico, 140 de dano de Luz em um inimigo. 50% de chance de aumentar o DEF em 10%."
+  },
+  "1174": {
+   "name": "Wyvern's Breath",
+   "kind": "wind",
+   "sp": 25,
+   "desc": "Physical attack, 110 Wind damage to all foes. Receive recoil damage equal to 20% of HP.",
+   "desc_pt": "Ataque físico, 110 de dano de Vento em todos os inimigos. Recebe de recuo dano igual a 20% do HP."
+  },
+  "1175": {
+   "name": "Extinction Wave",
+   "kind": "light",
+   "sp": 25,
+   "desc": "Magic attack, 80 Light damage to all foes. Always hits.",
+   "desc_pt": "Ataque mágico, 80 de dano de Luz em todos os inimigos. Sempre acerta."
+  },
+  "1176": {
+   "name": "Atomic Ray",
+   "kind": "electric",
+   "sp": 20,
+   "desc": "Physical attack, 125 Electric damage to one foe. 40% chance of stunning target.",
+   "desc_pt": "Ataque físico, 125 de dano de Elétrico em um inimigo. 40% de chance de atordoar o alvo."
+  },
+  "1177": {
+   "name": "Judgement of the Blade",
+   "kind": "neutral",
+   "sp": 25,
+   "desc": "5 physical attacks, 30 Neutral damage to one foe.",
+   "desc_pt": "5 ataques físicos, 30 de dano de Neutro em um inimigo."
+  },
+  "1178": {
+   "name": "Pandemonium Lost",
+   "kind": "dark",
+   "sp": 25,
+   "desc": "Magic attack, 80 Dark damage to all and absorbs 20% of the damage as HP.",
+   "desc_pt": "Ataque mágico, 80 de dano de Trevas em todos e absorve 20% do dano como HP."
+  },
+  "1179": {
+   "name": "Flashy Boss Punch",
+   "kind": "light",
+   "sp": 20,
+   "desc": "Physical attack, 130 Light damage to one foe. 75% chance of stunning target.",
+   "desc_pt": "Ataque físico, 130 de dano de Luz em um inimigo. 75% de chance de atordoar o alvo."
+  },
+  "1180": {
+   "name": "Trump Sword",
+   "kind": "neutral",
+   "sp": 20,
+   "desc": "Four magic attacks, 35 Neutral damage to one foe. Nullifies target's support skills.",
+   "desc_pt": "Quatro ataques mágicos, 35 de dano de Neutro em um inimigo. Anula as Support Skills do alvo."
+  },
+  "1181": {
+   "name": "Puppet Pummel",
+   "kind": "earth",
+   "sp": 20,
+   "desc": "Physical attack, 125 Earth damage to one foe. 50% chance of stunning target.",
+   "desc_pt": "Ataque físico, 125 de dano de Terra em um inimigo. 50% de chance de atordoar o alvo."
+  },
+  "1182": {
+   "name": "Platinum Junk",
+   "kind": "earth",
+   "sp": 20,
+   "desc": "4 physical attacks, 35 Earth damage to one. 30% chance of reducing target's ATK by 10%.",
+   "desc_pt": "4 ataques físicos, 35 de dano de Terra em um. 30% de chance de reduzir o ATK do alvo em 10%."
+  },
+  "1183": {
+   "name": "Dark Terra Force",
+   "kind": "dark",
+   "sp": 20,
+   "desc": "Physical attack, 100 Dark damage to all foes. 30% chance of increasing DEF by 20%.",
+   "desc_pt": "Ataque físico, 100 de dano de Trevas em todos os inimigos. 30% de chance de aumentar o DEF em 20%."
+  },
+  "1184": {
+   "name": "Smile Warhead",
+   "kind": "neutral",
+   "sp": 20,
+   "desc": "Physical attack, 110 Neutral damage to one foe. Knocks back target.",
+   "desc_pt": "Ataque físico, 110 de dano de Neutro em um inimigo. Empurra o alvo para trás na ordem."
+  },
+  "1185": {
+   "name": "Sorrow Blue",
+   "kind": "water",
+   "sp": 40,
+   "desc": "INT-penetrating medium Water attack on all foes. 25% chance of putting target to sleep.",
+   "desc_pt": "Ataque de Água médio que ignora INT, em todos os inimigos. 25% de chance de fazer o alvo dormir."
+  },
+  "1186": {
+   "name": "Giga Blaster",
+   "kind": "electric",
+   "sp": 20,
+   "desc": "Magic attack, 130 Electric damage to one foe.",
+   "desc_pt": "Ataque mágico, 130 de dano de Elétrico em um inimigo."
+  },
+  "1187": {
+   "name": "Double Impact",
+   "kind": "dark",
+   "sp": 25,
+   "desc": "8 physical attacks, 20 Dark damage to one foe. 90% accuracy.",
+   "desc_pt": "8 ataques físicos, 20 de dano de Trevas em um inimigo. 90% de precisão."
+  },
+  "1188": {
+   "name": "Eternal Nightmare",
+   "kind": "dark",
+   "sp": 50,
+   "desc": "INT-penetrating medium Dark attack on all foes. 50% chance of putting target to sleep.",
+   "desc_pt": "Ataque de Trevas médio que ignora INT, em todos os inimigos. 50% de chance de fazer o alvo dormir."
+  },
+  "1189": {
+   "name": "Starlight Explosion",
+   "kind": "light",
+   "sp": 20,
+   "desc": "Magic attack, 90 Fire damage to all foes.",
+   "desc_pt": "Ataque mágico, 90 de dano de Fogo em todos os inimigos."
+  },
+  "1190": {
+   "name": "Fire Tornado",
+   "kind": "light",
+   "sp": 20,
+   "desc": "Magic attack, 95 Light damage to all foes.",
+   "desc_pt": "Ataque mágico, 95 de dano de Luz em todos os inimigos."
+  },
+  "1191": {
+   "name": "Tomahawk Stinger",
+   "kind": "neutral",
+   "sp": 20,
+   "desc": "Physical attack, 130 Neutral damage to one foe. 40% chance of confusing target.",
+   "desc_pt": "Ataque físico, 130 de dano de Neutro em um inimigo. 40% de chance de confundir o alvo."
+  },
+  "1192": {
+   "name": "Chaos Degradation",
+   "kind": "neutral",
+   "sp": 25,
+   "desc": "Reduces HP of all foes by 25%.",
+   "desc_pt": "Reduz o HP de todos os inimigos em 25%."
+  },
+  "1193": {
+   "name": "Ocean Love",
+   "kind": "heal",
+   "sp": 20,
+   "desc": "Heals HP for all Battle Digimon and remove all abnormal statuses.",
+   "desc_pt": "Cura o HP de todos os Digimon em batalha e remove todos os status anormais."
+  },
+  "1194": {
+   "name": "Strike Roll",
+   "kind": "neutral",
+   "sp": 20,
+   "desc": "Physical attack, 140 Neutral damage to one foe. Tends to critical more often.",
+   "desc_pt": "Ataque físico, 140 de dano de Neutro em um inimigo. Dá crítico com mais frequência."
+  },
+  "1195": {
+   "name": "Full Moon Blaster",
+   "kind": "light",
+   "sp": 20,
+   "desc": "Physical attack, 135 Light damage to one foe. Always hits.",
+   "desc_pt": "Ataque físico, 135 de dano de Luz em um inimigo. Sempre acerta."
+  },
+  "1196": {
+   "name": "Infinity Cannon",
+   "kind": "electric",
+   "sp": 20,
+   "desc": "Physical attack, 115 Electric damage to all foes. 80% accuracy.",
+   "desc_pt": "Ataque físico, 115 de dano de Elétrico em todos os inimigos. 80% de precisão."
+  },
+  "1197": {
+   "name": "Banana Slip",
+   "kind": "dark",
+   "sp": 20,
+   "desc": "Magic attack, 115 Dark damage to one foe. 80% chance of stunning target.",
+   "desc_pt": "Ataque mágico, 115 de dano de Trevas em um inimigo. 80% de chance de atordoar o alvo."
+  },
+  "1198": {
+   "name": "Ice Wolf Claw",
+   "kind": "water",
+   "sp": 20,
+   "desc": "2 physical attacks, 45 Water damage to all foes.",
+   "desc_pt": "2 ataques físicos, 45 de dano de Água em todos os inimigos."
+  },
+  "1199": {
+   "name": "Garuru Tomahawk",
+   "kind": "neutral",
+   "sp": 20,
+   "desc": "Physical attack, 140 Neutral damage to one foe. Always hits.",
+   "desc_pt": "Ataque físico, 140 de dano de Neutro em um inimigo. Sempre acerta."
+  },
+  "1200": {
+   "name": "River of Power",
+   "kind": "water",
+   "sp": 20,
+   "desc": "Magic attack, 130 Water damage to one foe.",
+   "desc_pt": "Ataque mágico, 130 de dano de Água em um inimigo."
+  },
+  "1201": {
+   "name": "Terrors Cluster",
+   "kind": "electric",
+   "sp": 20,
+   "desc": "Physical attack, 125 Electric damage to one foe. 50% chance of paralyzing target.",
+   "desc_pt": "Ataque físico, 125 de dano de Elétrico em um inimigo. 50% de chance de paralisar o alvo."
+  },
+  "1202": {
+   "name": "Biting Crush",
+   "kind": "water",
+   "sp": 25,
+   "desc": "Physical attack, 145 Water damage to one foe. 15% chance of instantly killing target.",
+   "desc_pt": "Ataque físico, 145 de dano de Água em um inimigo. 15% de chance de matar o alvo instantaneamente."
+  },
+  "1203": {
+   "name": "Phantom Pain",
+   "kind": "dark",
+   "sp": 50,
+   "desc": "INT-penetrating extra strong Dark attack on one foe. 35% chance of poisoning target.",
+   "desc_pt": "Ataque de Trevas extremamente forte que ignora INT, em um inimigo. 35% de chance de envenenar o alvo."
+  },
+  "1204": {
+   "name": "Celestial Blade",
+   "kind": "electric",
+   "sp": 20,
+   "desc": "Magic attack, 90 Electric damage to all foes.",
+   "desc_pt": "Ataque mágico, 90 de dano de Elétrico em todos os inimigos."
+  },
+  "1205": {
+   "name": "Spiral Masquerade",
+   "kind": "dark",
+   "sp": 25,
+   "desc": "4 physical attacks, 30 Dark damage to a foe. 30% chance of increasing SPD by 20%.",
+   "desc_pt": "4 ataques físicos, 30 de dano de Trevas em um inimigo. 30% de chance de aumentar o SPD em 20%."
+  },
+  "1206": {
+   "name": "Thorn Whip",
+   "kind": "plant",
+   "sp": 20,
+   "desc": "Physical attack, 120 Plant damage to a foe, absorbs 50% as HP. 30% chance of paralyzing.",
+   "desc_pt": "Ataque físico, 120 de dano de Planta em um inimigo, absorve 50% como HP. 30% de chance de paralisar."
+  },
+  "1207": {
+   "name": "Seven's Fantasia",
+   "kind": "light",
+   "sp": 20,
+   "desc": "Magic attack, 75 Light damage to all foes. 20% chance of confusing target.",
+   "desc_pt": "Ataque mágico, 75 de dano de Luz em todos os inimigos. 20% de chance de confundir o alvo."
+  },
+  "1208": {
+   "name": "Omni Sword",
+   "kind": "light",
+   "sp": 30,
+   "desc": "Physical attack, 150 Light damage to one foe. 30% chance of dotting target.",
+   "desc_pt": "Ataque físico, 150 de dano de Luz em um inimigo. 30% de chance de aplicar Dot no alvo."
+  },
+  "1209": {
+   "name": "Transcendent Sword",
+   "kind": "fire",
+   "sp": 30,
+   "desc": "Physical attack, 115 Fire damage to all foes.",
+   "desc_pt": "Ataque físico, 115 de dano de Fogo em todos os inimigos."
+  },
+  "1210": {
+   "name": "Supreme Cannon",
+   "kind": "water",
+   "sp": 30,
+   "desc": "INT-penetrating strong Water attack on one foe.",
+   "desc_pt": "Ataque de Água forte que ignora INT, em um inimigo."
+  },
+  "1211": {
+   "name": "Vulcan Crusher",
+   "kind": "earth",
+   "sp": 30,
+   "desc": "Physical attack, 145 Earth damage to one foe. 35% chance of stunning target. 95% accuracy.",
+   "desc_pt": "Ataque físico, 145 de dano de Terra em um inimigo. 35% de chance de atordoar o alvo. 95% de precisão."
+  },
+  "1212": {
+   "name": "Gift of Darkness",
+   "kind": "dark",
+   "sp": 40,
+   "desc": "DEF-penetrating extra strong Dark attack on one foe.",
+   "desc_pt": "Ataque de Trevas extremamente forte que ignora DEF, em um inimigo."
+  },
+  "1213": {
+   "name": "Divine Atonement",
+   "kind": "light",
+   "sp": 50,
+   "desc": "Magic attack, 200 Light damage to all foes. Decreases INT by 50%. 90% accuracy.",
+   "desc_pt": "Ataque mágico, 200 de dano de Luz em todos os inimigos. Diminui o INT em 50%. 90% de precisão."
+  },
+  "1224": {
+   "name": "Shield of the Just",
+   "kind": "light",
+   "sp": 25,
+   "desc": "Magic attack, 115 Light damage to one foe. Always hits and undoes any stat reductions.",
+   "desc_pt": "Ataque mágico, 115 de dano de Luz em um inimigo. Sempre acerta e desfaz reduções de stats."
+  },
+  "1225": {
+   "name": "Table Flip",
+   "kind": "earth",
+   "sp": 25,
+   "desc": "Physical attack, 100 Earth damage to all. 70% accuracy and tends to critical often.",
+   "desc_pt": "Ataque físico, 100 de dano de Terra em todos. 70% de precisão e costuma dar crítico."
+  },
+  "1226": {
+   "name": "Victory Sword",
+   "kind": "wind",
+   "sp": 25,
+   "desc": "2 physical attacks, 65 Wind damage to one foe.",
+   "desc_pt": "2 ataques físicos, 65 de dano de Vento em um inimigo."
+  },
+  "1227": {
+   "name": "Soul Digitalization",
+   "kind": "neutral",
+   "sp": 25,
+   "desc": "Magic attack, 95 Neutral damage to all foes. 5% chance of instantly killing target.",
+   "desc_pt": "Ataque mágico, 95 de dano de Neutro em todos os inimigos. 5% de chance de matar o alvo instantaneamente."
+  },
+  "1229": {
+   "name": "Odin's Breath",
+   "kind": "water",
+   "sp": 25,
+   "desc": "Physical attack, 105 Water damage to all. 10% chance of putting target to sleep.",
+   "desc_pt": "Ataque físico, 105 de dano de Água em todos. 10% de chance de fazer o alvo dormir."
+  },
+  "1230": {
+   "name": "Breath of the Gods",
+   "kind": "buff",
+   "sp": 10,
+   "desc": "Nullifies any damage received until next turn.",
+   "desc_pt": "Anula todo dano recebido até o próximo turno."
+  },
+  "1231": {
+   "name": "Dragon's Roar",
+   "kind": "fire",
+   "sp": 25,
+   "desc": "2 physical attacks, 60 Fire damage to a foe and absorbs 50% of the damage as HP.",
+   "desc_pt": "2 ataques físicos, 60 de dano de Fogo em um inimigo e absorve 50% do dano como HP."
+  },
+  "1232": {
+   "name": "Fist of Athena",
+   "kind": "fire",
+   "sp": 40,
+   "desc": "DEF-penetrating extra strong Fire attack on one foe. 30% chance of stunning target.",
+   "desc_pt": "Ataque de Fogo extremamente forte que ignora DEF, em um inimigo. 30% de chance de atordoar o alvo."
+  },
+  "1233": {
+   "name": "Dragonic Impact",
+   "kind": "fire",
+   "sp": 50,
+   "desc": "Physical attack, 100 Fire damage to all foes. Causes knockback.",
+   "desc_pt": "Ataque físico, 100 de dano de Fogo em todos os inimigos. Empurra o alvo para trás na ordem."
+  },
+  "1234": {
+   "name": "Black Aura Blast",
+   "kind": "dark",
+   "sp": 25,
+   "desc": "Magic attack, 110 Dark damage to one foe. Reduces target's DEF by 20%.",
+   "desc_pt": "Ataque mágico, 110 de dano de Trevas em um inimigo. Reduz o DEF do alvo em 20%."
+  },
+  "1235": {
+   "name": "Weltgeist",
+   "kind": "buff",
+   "sp": 15,
+   "desc": "Nullifies damage received until next turn. Counters any physical or magic attacks.",
+   "desc_pt": "Anula o dano recebido até o próximo turno. Contra-ataca qualquer ataque físico ou mágico."
+  },
+  "1236": {
+   "name": "Great Tornado",
+   "kind": "neutral",
+   "sp": 35,
+   "desc": "DEF-penetrating strong Neutral attack on one foe.",
+   "desc_pt": "Ataque de Neutro forte que ignora DEF, em um inimigo."
+  },
+  "1237": {
+   "name": "Black Tornado",
+   "kind": "dark",
+   "sp": 35,
+   "desc": "DEF-penetrating extra strong Dark attack on one foe.",
+   "desc_pt": "Ataque de Trevas extremamente forte que ignora DEF, em um inimigo."
+  },
+  "1238": {
+   "name": "Judecca Prison",
+   "kind": "dark",
+   "sp": 25,
+   "desc": "Magic attack, 115 Dark damage to one foe. Always hits and undoes any stat reductions.",
+   "desc_pt": "Ataque mágico, 115 de dano de Trevas em um inimigo. Sempre acerta e desfaz reduções de stats."
+  },
+  "1239": {
+   "name": "Good Night Moon",
+   "kind": "light",
+   "sp": 20,
+   "desc": "Magic attack, 120 Light damage to one foe. 50% chance of putting target to sleep.",
+   "desc_pt": "Ataque mágico, 120 de dano de Luz em um inimigo. 50% de chance de fazer o alvo dormir."
+  },
+  "1240": {
+   "name": "Bubbles",
+   "kind": "water",
+   "sp": 2,
+   "desc": "Magic attack, 30 Water damage to one foe.",
+   "desc_pt": "Ataque mágico, 30 de dano de Água em um inimigo."
+  },
+  "1241": {
+   "name": "Bit Fire",
+   "kind": "fire",
+   "sp": 10,
+   "desc": "3 physical attacks, 30 Fire damage to one foe.",
+   "desc_pt": "3 ataques físicos, 30 de dano de Fogo em um inimigo."
+  },
+  "1242": {
+   "name": "Little Horn",
+   "kind": "neutral",
+   "sp": 5,
+   "desc": "Physical attack, 70 Neutral damage to a foe. 10% chance of reducing target's DEF by 10%.",
+   "desc_pt": "Ataque físico, 70 de dano de Neutro em um inimigo. 10% de chance de reduzir o DEF do alvo em 10%."
+  },
+  "1243": {
+   "name": "Freeze Fang",
+   "kind": "water",
+   "sp": 10,
+   "desc": "Physical attack, 85 Water damage to one foe. 10% chance of increasing SPD by 10%.",
+   "desc_pt": "Ataque físico, 85 de dano de Água em um inimigo. 10% de chance de aumentar o SPD em 10%."
+  },
+  "1244": {
+   "name": "Full Moon Kick",
+   "kind": "earth",
+   "sp": 15,
+   "desc": "Physical attack, 110 Earth damage to one foe. Increases SPD by 10%.",
+   "desc_pt": "Ataque físico, 110 de dano de Terra em um inimigo. Aumenta o SPD em 10%."
+  },
+  "1245": {
+   "name": "Shiny Ring",
+   "kind": "light",
+   "sp": 5,
+   "desc": "Physical attack, 70 Light damage to one foe. Always hits.",
+   "desc_pt": "Ataque físico, 70 de dano de Luz em um inimigo. Sempre acerta."
+  },
+  "1246": {
+   "name": "Hyper Smell",
+   "kind": "earth",
+   "sp": 10,
+   "desc": "Physical attack, 75 Earth damage to one foe. 15% chance of confusing or paralyzing.",
+   "desc_pt": "Ataque físico, 75 de dano de Terra em um inimigo. 15% de chance de confundir ou paralisar."
+  },
+  "1247": {
+   "name": "Frozen Claw",
+   "kind": "water",
+   "sp": 20,
+   "desc": "DEF-penetrating medium Water attack on one foe.",
+   "desc_pt": "Ataque de Água médio que ignora DEF, em um inimigo."
+  },
+  "1248": {
+   "name": "Lightning Spear",
+   "kind": "electric",
+   "sp": 40,
+   "desc": "INT-penetrating strong Electric attack on one foe. Tends to critical more often.",
+   "desc_pt": "Ataque de Elétrico forte que ignora INT, em um inimigo. Dá crítico com mais frequência."
+  },
+  "1249": {
+   "name": "Corona Destroyer",
+   "kind": "dark",
+   "sp": 40,
+   "desc": "DEF-penetrating strong Dark attack on one foe. Absorbs 20% of the damage as HP.",
+   "desc_pt": "Ataque de Trevas forte que ignora DEF, em um inimigo. Absorve 20% do dano como HP."
+  },
+  "1250": {
+   "name": "Dark Roar",
+   "kind": "dark",
+   "sp": 15,
+   "desc": "Physical attack, 130 Dark damage to one foe. 90% accuracy, tends to critical more often.",
+   "desc_pt": "Ataque físico, 130 de dano de Trevas em um inimigo. 90% de precisão, dá crítico com mais frequência."
+  },
+  "1251": {
+   "name": "Bantyo Blade",
+   "kind": "neutral",
+   "sp": 20,
+   "desc": "Physical attack, 150 Neutral damage to one foe. Damage tends to fluctuate.",
+   "desc_pt": "Ataque físico, 150 de dano de Neutro em um inimigo. O dano costuma variar."
+  },
+  "1252": {
+   "name": "Dark Prominence",
+   "kind": "dark",
+   "sp": 40,
+   "desc": "INT-penetrating extra strong Dark attack on one foe. 50% chance of inflicting Crystallization.",
+   "desc_pt": "Ataque de Trevas extremamente forte que ignora INT, em um inimigo. 50% de chance de cristalizar."
+  },
+  "1253": {
+   "name": "Fenrir Sword",
+   "kind": "water",
+   "sp": 15,
+   "desc": "Physical attack, 130 Water damage to one foe. 15% chance of instantly killing target.",
+   "desc_pt": "Ataque físico, 130 de dano de Água em um inimigo. 15% de chance de matar o alvo instantaneamente."
+  },
+  "1254": {
+   "name": "Final Shining Burst",
+   "kind": "fire",
+   "sp": 50,
+   "desc": "Physical attack, 200 Fire damage to all foes. Decreases ATK by 50%. 90% accuracy.",
+   "desc_pt": "Ataque físico, 200 de dano de Fogo em todos os inimigos. Diminui o ATK em 50%. 90% de precisão."
+  },
+  "1255": {
+   "name": "Full Moon Meteor Impact",
+   "kind": "light",
+   "sp": 20,
+   "desc": "Physical attack, 120 Light damage to one foe. 30% chance of stunning and tends to critical.",
+   "desc_pt": "Ataque físico, 120 de dano de Luz em um inimigo. 30% de chance de atordoar e costuma dar crítico."
+  },
+  "1256": {
+   "name": "Mourning Dance",
+   "kind": "dark",
+   "sp": 20,
+   "desc": "8 physical attacks, 20 Dark damage to one foe. Damage tends to fluctuate.",
+   "desc_pt": "8 ataques físicos, 20 de dano de Trevas em um inimigo. O dano costuma variar."
+  },
+  "1257": {
+   "name": "Aguichant Lèvres",
+   "kind": "light",
+   "sp": 40,
+   "desc": "INT-penetrating strong Light attack on one foe. Absorbs 50% of the damage as HP.",
+   "desc_pt": "Ataque de Luz forte que ignora INT, em um inimigo. Absorve 50% do dano como HP."
+  },
+  "1258": {
+   "name": "Data Drain",
+   "kind": "dark",
+   "sp": 5,
+   "desc": "Physical attack, 35 Dark damage to one foe, with 30% of damage restored as HP.",
+   "desc_pt": "Ataque físico, 35 de dano de Trevas em um inimigo, e 30% do dano volta como HP."
+  },
+  "1259": {
+   "name": "Soul Absorption",
+   "kind": "dark",
+   "sp": 5,
+   "desc": "Physical attack, 70 Dark damage to one foe, with 30% of damage restored as HP.",
+   "desc_pt": "Ataque físico, 70 de dano de Trevas em um inimigo, e 30% do dano volta como HP."
+  },
+  "1260": {
+   "name": "Eye of Nightmares",
+   "kind": "dark",
+   "sp": 5,
+   "desc": "Magic attack, 50 Dark damage to one foe, 10% of damage restored as HP. Confuses target.",
+   "desc_pt": "Ataque mágico, 50 de dano de Trevas em um inimigo, 10% do dano volta como HP. Confunde o alvo."
+  },
+  "1261": {
+   "name": "Gear Stinger",
+   "kind": "electric",
+   "sp": 5,
+   "desc": "3 physical attacks, 25 Electric damage to one foe.",
+   "desc_pt": "3 ataques físicos, 25 de dano de Elétrico em um inimigo."
+  },
+  "1262": {
+   "name": "Knuckle Beater",
+   "kind": "neutral",
+   "sp": 5,
+   "desc": "Physical attack, 75 Neutral damage to one foe.",
+   "desc_pt": "Ataque físico, 75 de dano de Neutro em um inimigo."
+  },
+  "1263": {
+   "name": "Tearing Shot",
+   "kind": "water",
+   "sp": 5,
+   "desc": "Magic attack, 65 Water damage to one foe.",
+   "desc_pt": "Ataque mágico, 65 de dano de Água em um inimigo."
+  },
+  "1264": {
+   "name": "Pyro Punch",
+   "kind": "fire",
+   "sp": 10,
+   "desc": "2 physical attacks, 45 Fire damage to one foe.",
+   "desc_pt": "2 ataques físicos, 45 de dano de Fogo em um inimigo."
+  },
+  "1265": {
+   "name": "Prison Fist",
+   "kind": "dark",
+   "sp": 10,
+   "desc": "3-5 physical attacks, 20 Dark damage to one foe, with 30% of damage restored as HP.",
+   "desc_pt": "3 a 5 ataques físicos, 20 de dano de Trevas em um inimigo, e 30% do dano volta como HP."
+  },
+  "1266": {
+   "name": "Zwei Sieger",
+   "kind": "light",
+   "sp": 10,
+   "desc": "Physical attack, 90 Light damage to one foe. Tends to critical more often.",
+   "desc_pt": "Ataque físico, 90 de dano de Luz em um inimigo. Dá crítico com mais frequência."
+  },
+  "1267": {
+   "name": "Spinning Needle",
+   "kind": "wind",
+   "sp": 10,
+   "desc": "Physical attack, 45 Wind damage to all foes.",
+   "desc_pt": "Ataque físico, 45 de dano de Vento em todos os inimigos."
+  },
+  "1268": {
+   "name": "Crimson Curse",
+   "kind": "fire",
+   "sp": 10,
+   "desc": "Physical attack, 45 Fire damage to all foes.",
+   "desc_pt": "Ataque físico, 45 de dano de Fogo em todos os inimigos."
+  },
+  "1269": {
+   "name": "Sticker Blade",
+   "kind": "dark",
+   "sp": 10,
+   "desc": "3-5 physical attacks, 25 Dark damage to one foe, with 10% of damage restored as HP.",
+   "desc_pt": "3 a 5 ataques físicos, 25 de dano de Trevas em um inimigo, e 10% do dano volta como HP."
+  },
+  "1270": {
+   "name": "Fossil Bite",
+   "kind": "water",
+   "sp": 10,
+   "desc": "3 physical attacks, 30 Water damage to one foe.",
+   "desc_pt": "3 ataques físicos, 30 de dano de Água em um inimigo."
+  },
+  "1271": {
+   "name": "Fang Strike",
+   "kind": "fire",
+   "sp": 10,
+   "desc": "Physical attack, 90 Fire damage to one foe. 10% chance to stun.",
+   "desc_pt": "Ataque físico, 90 de dano de Fogo em um inimigo. 10% de chance de atordoar."
+  },
+  "1272": {
+   "name": "Fif Cross",
+   "kind": "earth",
+   "sp": 10,
+   "desc": "2 physical attacks, 55 Earth damage to one foe. 90% accuracy.",
+   "desc_pt": "2 ataques físicos, 55 de dano de Terra em um inimigo. 90% de precisão."
+  },
+  "1273": {
+   "name": "Volcanic Strike",
+   "kind": "fire",
+   "sp": 10,
+   "desc": "Physical attack, 95 Fire damage to one foe.",
+   "desc_pt": "Ataque físico, 95 de dano de Fogo em um inimigo."
+  },
+  "1274": {
+   "name": "Ambush Crunch",
+   "kind": "neutral",
+   "sp": 10,
+   "desc": "Physical attack, 90 Neutral damage to one foe. Tends to critical more often.",
+   "desc_pt": "Ataque físico, 90 de dano de Neutro em um inimigo. Dá crítico com mais frequência."
+  },
+  "1275": {
+   "name": "Sludge",
+   "kind": "earth",
+   "sp": 10,
+   "desc": "Physical attack, 40 Earth damage to all foes. 10% chance to poison.",
+   "desc_pt": "Ataque físico, 40 de dano de Terra em todos os inimigos. 10% de chance de envenenar."
+  },
+  "1276": {
+   "name": "Moon Night Bomb",
+   "kind": "water",
+   "sp": 10,
+   "desc": "Magic attack, 60 Water damage to one foe. 50% chance of putting target to sleep.",
+   "desc_pt": "Ataque mágico, 60 de dano de Água em um inimigo. 50% de chance de fazer o alvo dormir."
+  },
+  "1277": {
+   "name": "Dot Matrix",
+   "kind": "neutral",
+   "sp": 30,
+   "desc": "DEF-penetrating strong Neutral attack on one foe. Absorbs 30% of the damage as HP.",
+   "desc_pt": "Ataque de Neutro forte que ignora DEF, em um inimigo. Absorve 30% do dano como HP."
+  },
+  "1278": {
+   "name": "Corona Blaster",
+   "kind": "fire",
+   "sp": 15,
+   "desc": "3-6 physical attacks, 30 Fire damage to one foe.",
+   "desc_pt": "3 a 6 ataques físicos, 30 de dano de Fogo em um inimigo."
+  },
+  "1279": {
+   "name": "Speed Star",
+   "kind": "light",
+   "sp": 15,
+   "desc": "Physical attack, 90 Light damage to one foe. Increases SPD by 20%.",
+   "desc_pt": "Ataque físico, 90 de dano de Luz em um inimigo. Aumenta o SPD em 20%."
+  },
+  "1280": {
+   "name": "Miracle Bomb",
+   "kind": "fire",
+   "sp": 15,
+   "desc": "Physical attack, 130 Fire damage to one foe. Crystallizing attack occurs at random.",
+   "desc_pt": "Ataque físico, 130 de dano de Fogo em um inimigo. Às vezes cristaliza o alvo."
+  },
+  "1281": {
+   "name": "Cross Blade",
+   "kind": "light",
+   "sp": 15,
+   "desc": "Physical attack, 110 Light damage to one foe. Tends to critical more often.",
+   "desc_pt": "Ataque físico, 110 de dano de Luz em um inimigo. Dá crítico com mais frequência."
+  },
+  "1282": {
+   "name": "Lunatic Dance",
+   "kind": "water",
+   "sp": 15,
+   "desc": "Physical attack, 100 Water damage to one foe. 50% chance of confusing target.",
+   "desc_pt": "Ataque físico, 100 de dano de Água em um inimigo. 50% de chance de confundir o alvo."
+  },
+  "1283": {
+   "name": "Nail Bone",
+   "kind": "dark",
+   "sp": 15,
+   "desc": "Reduce HP of one foe by 20%. 50% chance of crystallizing target.",
+   "desc_pt": "Reduz o HP de um inimigo em 20%. 50% de chance de cristalizar o alvo."
+  },
+  "1284": {
+   "name": "Trident Saber",
+   "kind": "neutral",
+   "sp": 15,
+   "desc": "3 physical attacks, 40 Neutral damage to one foe.",
+   "desc_pt": "3 ataques físicos, 40 de dano de Neutro em um inimigo."
+  },
+  "1285": {
+   "name": "Forbidden Trident",
+   "kind": "water",
+   "sp": 15,
+   "desc": "Physical attack, 115 Water damage to one foe.",
+   "desc_pt": "Ataque físico, 115 de dano de Água em um inimigo."
+  },
+  "1286": {
+   "name": "Hell Masquerade",
+   "kind": "plant",
+   "sp": 15,
+   "desc": "3 physical attacks, 35 Plant damage to one foe. Tends to critical often.",
+   "desc_pt": "3 ataques físicos, 35 de dano de Planta em um inimigo. Costuma dar crítico."
+  },
+  "1287": {
+   "name": "Tri-Horn Attack",
+   "kind": "earth",
+   "sp": 15,
+   "desc": "Physical attack, 150 Earth damage to one foe. Stuns target. 50% accuracy.",
+   "desc_pt": "Ataque físico, 150 de dano de Terra em um inimigo. Atordoa o alvo. 50% de precisão."
+  },
+  "1288": {
+   "name": "Heat Wave",
+   "kind": "fire",
+   "sp": 15,
+   "desc": "Magic attack, 75 Fire damage to all foes.",
+   "desc_pt": "Ataque mágico, 75 de dano de Fogo em todos os inimigos."
+  },
+  "1289": {
+   "name": "Big Bang Voice",
+   "kind": "neutral",
+   "sp": 30,
+   "desc": "DEF-penetrating medium Neutral attack on all foes. 20% chance of inflicting Paralysis.",
+   "desc_pt": "Ataque de Neutro médio que ignora DEF, em todos os inimigos. 20% de chance de paralisar."
+  },
+  "1290": {
+   "name": "Earth-Shattering Stomp",
+   "kind": "dark",
+   "sp": 15,
+   "desc": "3-5 physical attacks, 30 Dark damage to one foe, with 20% of damage restored as HP.",
+   "desc_pt": "3 a 5 ataques físicos, 30 de dano de Trevas em um inimigo, e 20% do dano volta como HP."
+  },
+  "1291": {
+   "name": "Dot Matrix",
+   "kind": "neutral",
+   "sp": 35,
+   "desc": "DEF-penetrating strong Neutral attack on one foe. Absorbs 30% damage as HP. Always hits.",
+   "desc_pt": "Ataque de Neutro forte que ignora DEF, em um inimigo. Absorve 30% do dano como HP. Sempre acerta."
+  },
+  "1293": {
+   "name": "Aurora Undulation ",
+   "kind": "light",
+   "sp": 20,
+   "desc": "Magic attack, 80 Light damage to all foes. Always hits. Removes all abnormal statuses.",
+   "desc_pt": "Ataque mágico, 80 de dano de Luz em todos os inimigos. Sempre acerta. Remove todos os status anormais."
+  },
+  "1294": {
+   "name": "Firedrake Strike",
+   "kind": "fire",
+   "sp": 25,
+   "desc": "Physical attack, 140 Fire damage to one foe.",
+   "desc_pt": "Ataque físico, 140 de dano de Fogo em um inimigo."
+  },
+  "1295": {
+   "name": "Crystal Revolution",
+   "kind": "water",
+   "sp": 25,
+   "desc": "Magic attack, 90 Water damage to all foes. 20% of damage restored as HP.",
+   "desc_pt": "Ataque mágico, 90 de dano de Água em todos os inimigos. 20% do dano volta como HP."
+  },
+  "1296": {
+   "name": "Supersonic Voice",
+   "kind": "wind",
+   "sp": 30,
+   "desc": "INT-penetrating extra strong Wind attack on one foe. 20% chance of inflicting Bug.",
+   "desc_pt": "Ataque de Vento extremamente forte que ignora INT, em um inimigo. 20% de chance de aplicar Bug."
+  },
+  "1297": {
+   "name": "God Flame",
+   "kind": "light",
+   "sp": 20,
+   "desc": "Physical attack, 100 Light damage to all foes.",
+   "desc_pt": "Ataque físico, 100 de dano de Luz em todos os inimigos."
+  },
+  "1298": {
+   "name": "Shine of Bee",
+   "kind": "fire",
+   "sp": 35,
+   "desc": "DEF-penetrating strong Fire attack on all foes. Cannot move from recoil for one turn.",
+   "desc_pt": "Ataque de Fogo forte que ignora DEF, em todos os inimigos. Fica um turno sem agir por causa do recuo."
+  },
+  "1300": {
+   "name": "Quo Vadis",
+   "kind": "light",
+   "sp": 40,
+   "desc": "DEF-penetrating strong Light attack on one foe. Always hits. 10% chance of Instant Death.",
+   "desc_pt": "Ataque de Luz forte que ignora DEF, em um inimigo. Sempre acerta. 10% de chance de morte instantânea."
+  },
+  "1301": {
+   "name": "Brave Metal",
+   "kind": "dark",
+   "sp": 20,
+   "desc": "Physical attack, 200 Dark damage to one foe. Cannot move from recoil for one turn.",
+   "desc_pt": "Ataque físico, 200 de dano de Trevas em um inimigo. Fica um turno sem agir por causa do recuo."
+  },
+  "1302": {
+   "name": "Vortex Penetration",
+   "kind": "water",
+   "sp": 35,
+   "desc": "DEF-penetrating strong Water attack on one foe. Always hits.",
+   "desc_pt": "Ataque de Água forte que ignora DEF, em um inimigo. Sempre acerta."
+  },
+  "1303": {
+   "name": "Volcanic Driver",
+   "kind": "fire",
+   "sp": 20,
+   "desc": "Physical attack, 130 Fire damage to one foe. Tends to critical more often.",
+   "desc_pt": "Ataque físico, 130 de dano de Fogo em um inimigo. Dá crítico com mais frequência."
+  },
+  "1304": {
+   "name": "Machinegun Destroyer",
+   "kind": "fire",
+   "sp": 20,
+   "desc": "Physical attack, 150 Fire damage to one foe. Decreases DEF by 10%.",
+   "desc_pt": "Ataque físico, 150 de dano de Fogo em um inimigo. Diminui o DEF em 10%."
+  },
+  "1305": {
+   "name": "Megiddo Flame",
+   "kind": "fire",
+   "sp": 20,
+   "desc": "Physical attack, 130 Fire damage to one foe.",
+   "desc_pt": "Ataque físico, 130 de dano de Fogo em um inimigo."
+  },
+  "1306": {
+   "name": "Thousand Fists",
+   "kind": "wind",
+   "sp": 25,
+   "desc": "8 physical attacks, 15 Wind damage to one foe. Tends to critical more often.",
+   "desc_pt": "8 ataques físicos, 15 de dano de Vento em um inimigo. Dá crítico com mais frequência."
+  },
+  "1307": {
+   "name": "Black Rain",
+   "kind": "dark",
+   "sp": 25,
+   "desc": "Physical attack, 110 Dark damage to all foes. 20% chance of confusing target.",
+   "desc_pt": "Ataque físico, 110 de dano de Trevas em todos os inimigos. 20% de chance de confundir o alvo."
+  },
+  "1308": {
+   "name": "Ultimate Flare",
+   "kind": "fire",
+   "sp": 20,
+   "desc": "3 physical attacks, 90 Fire damage to one foe. Cannot move from recoil for one turn.",
+   "desc_pt": "3 ataques físicos, 90 de dano de Fogo em um inimigo. Fica um turno sem agir por causa do recuo."
+  },
+  "1309": {
+   "name": "God Matrix",
+   "kind": "neutral",
+   "sp": 50,
+   "desc": "DEF-penetrating strong Neutral attack on all foes. Absorbs 10% damage as HP.",
+   "desc_pt": "Ataque de Neutro forte que ignora DEF, em todos os inimigos. Absorve 10% do dano como HP."
+  },
+  "1311": {
+   "name": "Aurora Blaster",
+   "kind": "light",
+   "sp": 25,
+   "desc": "Magic attack, 120 Light damage to one foe. Undoes stat boosts on target.",
+   "desc_pt": "Ataque mágico, 120 de dano de Luz em um inimigo. Desfaz aumentos de stats do alvo."
+  },
+  "1312": {
+   "name": "Celestial Blade",
+   "kind": "light",
+   "sp": 30,
+   "desc": "Physical attack, 110 Light damage to all foes. Always hits.",
+   "desc_pt": "Ataque físico, 110 de dano de Luz em todos os inimigos. Sempre acerta."
+  },
+  "1313": {
+   "name": "Heaven's Thunder",
+   "kind": "electric",
+   "sp": 25,
+   "desc": "8 magic attacks, 20 Electric damage to one foe. 30% chance of paralyzing target.",
+   "desc_pt": "8 ataques mágicos, 20 de dano de Elétrico em um inimigo. 30% de chance de paralisar o alvo."
+  },
+  "1314": {
+   "name": "Baby Breath",
+   "kind": "fire",
+   "sp": 5,
+   "desc": "Physical attack, 75 Fire damage to one foe.",
+   "desc_pt": "Ataque físico, 75 de dano de Fogo em um inimigo."
+  },
+  "1315": {
+   "name": "Fungus Crusher",
+   "kind": "plant",
+   "sp": 10,
+   "desc": "Physical attack, 60 Plant damage to one foe. 10% chance to inflict each abnormal status.",
+   "desc_pt": "Ataque físico, 60 de dano de Planta em um inimigo. 10% de chance de aplicar cada status anormal."
+  },
+  "1316": {
+   "name": "Iceball Bomb",
+   "kind": "water",
+   "sp": 10,
+   "desc": "Physical attack, 80 Water damage to one foe. Tends to critical more often.",
+   "desc_pt": "Ataque físico, 80 de dano de Água em um inimigo. Dá crítico com mais frequência."
+  },
+  "1317": {
+   "name": "D-Grenade",
+   "kind": "fire",
+   "sp": 10,
+   "desc": "2 physical attacks, 25 Fire damage to all foes. Tends to critical more often",
+   "desc_pt": "2 ataques físicos, 25 de dano de Fogo em todos os inimigos. Dá crítico com mais frequência."
+  },
+  "1318": {
+   "name": "Blue Flare Breath",
+   "kind": "fire",
+   "sp": 10,
+   "desc": "Physical attack, 85 Fire damage to one foe. Always hits. Reduces target's DEF by 10%.",
+   "desc_pt": "Ataque físico, 85 de dano de Fogo em um inimigo. Sempre acerta. Reduz o DEF do alvo em 10%."
+  },
+  "1319": {
+   "name": "Green Flare Breath",
+   "kind": "fire",
+   "sp": 20,
+   "desc": "DEF-penetrating medium Fire attack on one foe. Tends to critical more often.",
+   "desc_pt": "Ataque de Fogo médio que ignora DEF, em um inimigo. Dá crítico com mais frequência."
+  },
+  "1320": {
+   "name": "Great Weight",
+   "kind": "earth",
+   "sp": 10,
+   "desc": "Physical attack, 85 Earth damage to one foe. 10% chance of reducing target's DEF by 10%.",
+   "desc_pt": "Ataque físico, 85 de dano de Terra em um inimigo. 10% de chance de reduzir o DEF do alvo em 10%."
+  },
+  "1321": {
+   "name": "Holy Shot",
+   "kind": "light",
+   "sp": 10,
+   "desc": "Magic attack, 75 Light damage to one foe. 10% chance of increasing INT by 10%.",
+   "desc_pt": "Ataque mágico, 75 de dano de Luz em um inimigo. 10% de chance de aumentar o INT em 10%."
+  },
+  "1322": {
+   "name": "Blaze Sonic Breath",
+   "kind": "fire",
+   "sp": 15,
+   "desc": "Physical attack, 100 Fire damage to one foe. Increases SPD by 10%.",
+   "desc_pt": "Ataque físico, 100 de dano de Fogo em um inimigo. Aumenta o SPD em 10%."
+  },
+  "1323": {
+   "name": "Scrapless Claw",
+   "kind": "earth",
+   "sp": 15,
+   "desc": "Physical attack, 110 Earth damage to one foe. Tends to critical more often.",
+   "desc_pt": "Ataque físico, 110 de dano de Terra em um inimigo. Dá crítico com mais frequência."
+  },
+  "1324": {
+   "name": "Animal Nail",
+   "kind": "earth",
+   "sp": 15,
+   "desc": "Physical attack, 115 Earth damage to one foe.",
+   "desc_pt": "Ataque físico, 115 de dano de Terra em um inimigo."
+  },
+  "1325": {
+   "name": "Soul Chopper",
+   "kind": "dark",
+   "sp": 30,
+   "desc": "INT-penetrating extra strong dark attack on one foe. 10% chance of Instant Death.",
+   "desc_pt": "Ataque de Trevas extremamente forte que ignora INT, em um inimigo. 10% de chance de morte instantânea."
+  },
+  "1326": {
+   "name": "Hyper Infinity Cannon",
+   "kind": "electric",
+   "sp": 25,
+   "desc": "Physical attack, 115 Electric damage to all foes.",
+   "desc_pt": "Ataque físico, 115 de dano de Elétrico em todos os inimigos."
+  },
+  "1327": {
+   "name": "Destroyed Hook",
+   "kind": "electric",
+   "sp": 35,
+   "desc": "DEF-penetrating strong Electric attack on one foe. 80% accuracy. Inflicts Poison.",
+   "desc_pt": "Ataque de Elétrico forte que ignora DEF, em um inimigo. 80% de precisão. Envenena."
+  },
+  "1328": {
+   "name": "Monkey Wrench",
+   "kind": "debuff",
+   "sp": 40,
+   "desc": "Reduces all stats of one foe by 30% and decreases combo rate.",
+   "desc_pt": "Reduz todos os stats de um inimigo em 30% e diminui a chance de combo."
+  },
+  "1329": {
+   "name": "Divine Dragon Slash",
+   "kind": "neutral",
+   "sp": 35,
+   "desc": "DEF-penetrating strong Neutral attack on one foe. Increases SPD by 10%.",
+   "desc_pt": "Ataque de Neutro forte que ignora DEF, em um inimigo. Aumenta o SPD em 10%."
+  },
+  "1330": {
+   "name": "Destroyed Rush",
+   "kind": "earth",
+   "sp": 20,
+   "desc": "5 physical attacks, 25 Earth damage to one foe. Tends to critical often.",
+   "desc_pt": "5 ataques físicos, 25 de dano de Terra em um inimigo. Costuma dar crítico."
+  },
+  "1331": {
+   "name": "Ultimate Ouryuken",
+   "kind": "neutral",
+   "sp": 50,
+   "desc": "DEF-penetrating extra strong Neutral attack on one foe.",
+   "desc_pt": "Ataque de Neutro extremamente forte que ignora DEF, em um inimigo."
+  },
+  "1333": {
+   "name": "Mickey Bullet",
+   "kind": "dark",
+   "sp": 10,
+   "desc": "2-4 physical attacks, 15 Dark damage to all foes.",
+   "desc_pt": "2 a 4 ataques físicos, 15 de dano de Trevas em todos os inimigos."
+  },
+  "1334": {
+   "name": "Bless Fire",
+   "kind": "light",
+   "sp": 10,
+   "desc": "Two physical attacks, 40 Light damage to one foe. Tends to critical more often.",
+   "desc_pt": "Dois ataques físicos, 40 de dano de Luz em um inimigo. Dá crítico com mais frequência."
+  },
+  "1335": {
+   "name": "Divine Pierce",
+   "kind": "light",
+   "sp": 5,
+   "desc": "Magic attack, 65 Light damage to one foe.",
+   "desc_pt": "Ataque mágico, 65 de dano de Luz em um inimigo."
+  },
+  "1336": {
+   "name": "Protect Wave",
+   "kind": "buff",
+   "sp": 30,
+   "desc": "Prevents any abnormal statuses in all allies.",
+   "desc_pt": "Impede status anormais em todos os aliados."
+  },
+  "1337": {
+   "name": "Divine Pierce (Awake)",
+   "kind": "light",
+   "sp": 20,
+   "desc": "Magic attack, 90 Light damage to one foe.",
+   "desc_pt": "Ataque mágico, 90 de dano de Luz em um inimigo."
+  },
+  "1338": {
+   "name": "Protect Wave (Awake)",
+   "kind": "buff",
+   "sp": 99,
+   "desc": "Nullifies damage received to all allies until next turn and prevents any abnormal statuses.",
+   "desc_pt": "Anula o dano recebido por todos os aliados até o próximo turno e impede status anormais."
+  },
+  "1339": {
+   "name": "Mickey Bullet (Awake)",
+   "kind": "dark",
+   "sp": 20,
+   "desc": "2-4 physical attacks, 30 Dark damage to all foes.",
+   "desc_pt": "2 a 4 ataques físicos, 30 de dano de Trevas em todos os inimigos."
+  },
+  "1340": {
+   "name": "Bless Fire (Awake)",
+   "kind": "light",
+   "sp": 20,
+   "desc": "2 physical attacks, 60 Light damage to one foe. Tends to critical more often.",
+   "desc_pt": "2 ataques físicos, 60 de dano de Luz em um inimigo. Dá crítico com mais frequência."
+  },
+  "1341": {
+   "name": "Fiery Fastball",
+   "kind": "fire",
+   "sp": 5,
+   "desc": "Physical attack, 70 Fire damage to one foe.",
+   "desc_pt": "Ataque físico, 70 de dano de Fogo em um inimigo."
+  },
+  "1342": {
+   "name": "Hard Rock Spirit",
+   "kind": "fire",
+   "sp": 20,
+   "desc": "2 physical attacks, 65 Fire damage to one foe.",
+   "desc_pt": "2 ataques físicos, 65 de dano de Fogo em um inimigo."
+  },
+  "1343": {
+   "name": "Flame Cannon",
+   "kind": "fire",
+   "sp": 20,
+   "desc": "Physical attack, 100 Fire damage to all foes.",
+   "desc_pt": "Ataque físico, 100 de dano de Fogo em todos os inimigos."
+  },
+  "1344": {
+   "name": "Transcendent Sword",
+   "kind": "fire",
+   "sp": 30,
+   "desc": "Physical attack, 130 Fire damage to one foe.",
+   "desc_pt": "Ataque físico, 130 de dano de Fogo em um inimigo."
+  },
+  "1345": {
+   "name": "Supreme Cannon",
+   "kind": "water",
+   "sp": 30,
+   "desc": "Magic attack, 95 Water damage to all foes.",
+   "desc_pt": "Ataque mágico, 95 de dano de Água em todos os inimigos."
+  },
+  "1346": {
+   "name": "Infinity Dream",
+   "kind": "buff",
+   "sp": 30,
+   "desc": "Has a 50% chance to inflict Poison, Confusion and Paralysis on all foes.",
+   "desc_pt": "50% de chance de envenenar, confundir e paralisar todos os inimigos."
+  },
+  "1348": {
+   "name": "Twenty Dive",
+   "kind": "neutral",
+   "sp": 5,
+   "desc": "Physical attack, 75 Neutral damage to one foe.",
+   "desc_pt": "Ataque físico, 75 de dano de Neutro em um inimigo."
+  },
+  "1349": {
+   "name": "Vantheon",
+   "kind": "neutral",
+   "sp": 10,
+   "desc": "4-8 physical attacks, 15 Neutral damage to one foe. 20% chance of increasing ATK by 10%.",
+   "desc_pt": "4 a 8 ataques físicos, 15 de dano de Neutro em um inimigo. 20% de chance de aumentar o ATK em 10%."
+  },
+  "1350": {
+   "name": "Blinded",
+   "kind": "neutral",
+   "sp": 15,
+   "desc": "Physical attack, 115 Neutral damage to one foe. Tends to critical more often.",
+   "desc_pt": "Ataque físico, 115 de dano de Neutro em um inimigo. Dá crítico com mais frequência."
+  },
+  "1351": {
+   "name": "Zwei Glänze",
+   "kind": "neutral",
+   "sp": 20,
+   "desc": "Physical attack, 150 Neutral damage to one",
+   "desc_pt": "Ataque físico, 150 de dano de Neutro em um inimigo."
+  },
+  "1352": {
+   "name": "Starlight Velocity",
+   "kind": "light",
+   "sp": 20,
+   "desc": "Physical attack, 130 Light damage to one foe. Increases SPD by 10%.",
+   "desc_pt": "Ataque físico, 130 de dano de Luz em um inimigo. Aumenta o SPD em 10%."
+  },
+  "1353": {
+   "name": "Blade of the Dragon King",
+   "kind": "light",
+   "sp": 25,
+   "desc": "Physical attack, 120 Light damage to one foe.",
+   "desc_pt": "Ataque físico, 120 de dano de Luz em um inimigo."
+  },
+  "1354": {
+   "name": "Bubble Blow",
+   "kind": "water",
+   "sp": 2,
+   "desc": "Magic attack, 30 Water damage to one foe.",
+   "desc_pt": "Ataque mágico, 30 de dano de Água em um inimigo."
+  },
+  "1355": {
+   "name": "Super Bubble Blow",
+   "kind": "water",
+   "sp": 2,
+   "desc": "Magic attack, 35 Water damage to one foe.",
+   "desc_pt": "Ataque mágico, 35 de dano de Água em um inimigo."
+  },
+  "1356": {
+   "name": "Adhesive Bubble Blow",
+   "kind": "plant",
+   "sp": 2,
+   "desc": "Physical attack, 25 Plant damage to one foe. 10% chance of reducing target's SPD by 10%.",
+   "desc_pt": "Ataque físico, 25 de dano de Planta em um inimigo. 10% de chance de reduzir o SPD do alvo em 10%."
+  },
+  "1357": {
+   "name": "Glare Eye",
+   "kind": "dark",
+   "sp": 2,
+   "desc": "Magic attack, 30 Dark damage to one foe.",
+   "desc_pt": "Ataque mágico, 30 de dano de Trevas em um inimigo."
+  },
+  "1358": {
+   "name": "Smile Fang",
+   "kind": "neutral",
+   "sp": 2,
+   "desc": "Physical attack, 40 Neutral damage to one foe.",
+   "desc_pt": "Ataque físico, 40 de dano de Neutro em um inimigo."
+  },
+  "1359": {
+   "name": "Bubbles",
+   "kind": "water",
+   "sp": 2,
+   "desc": "Magic attack, 30 Water damage to one foe.",
+   "desc_pt": "Ataque mágico, 30 de dano de Água em um inimigo."
+  },
+  "1360": {
+   "name": "Bite",
+   "kind": "neutral",
+   "sp": 2,
+   "desc": "Physical attack, 40 Neutral damage to one foe.",
+   "desc_pt": "Ataque físico, 40 de dano de Neutro em um inimigo."
+  },
+  "1361": {
+   "name": "Elastic Bubbles",
+   "kind": "water",
+   "sp": 2,
+   "desc": "Magic attack, 30 Water damage to one foe.",
+   "desc_pt": "Ataque mágico, 30 de dano de Água em um inimigo."
+  },
+  "1362": {
+   "name": "Soap Flower",
+   "kind": "water",
+   "sp": 2,
+   "desc": "Magic attack, 30 Water damage to one foe.",
+   "desc_pt": "Ataque mágico, 30 de dano de Água em um inimigo."
+  },
+  "1363": {
+   "name": "Air Bubbles",
+   "kind": "water",
+   "sp": 2,
+   "desc": "Magic attack, 30 Water damage to one foe.",
+   "desc_pt": "Ataque mágico, 30 de dano de Água em um inimigo."
+  },
+  "1364": {
+   "name": "Fox Tail",
+   "kind": "light",
+   "sp": 2,
+   "desc": "Physical attack, 35 Light damage to one foe.",
+   "desc_pt": "Ataque físico, 35 de dano de Luz em um inimigo."
+  },
+  "1365": {
+   "name": "Poison Bubbles",
+   "kind": "dark",
+   "sp": 2,
+   "desc": "Magic attack, 25 Dark damage to one foe. 10% chance of poisoning target.",
+   "desc_pt": "Ataque mágico, 25 de dano de Trevas em um inimigo. 10% de chance de envenenar o alvo."
+  },
+  "1366": {
+   "name": "Nail Scratch",
+   "kind": "dark",
+   "sp": 2,
+   "desc": "Physical attack, 40 Dark damage to one foe.",
+   "desc_pt": "Ataque físico, 40 de dano de Trevas em um inimigo."
+  },
+  "1367": {
+   "name": "Cheese Bomb",
+   "kind": "fire",
+   "sp": 5,
+   "desc": "Physical attack, 70 Fire damage to one foe.",
+   "desc_pt": "Ataque físico, 70 de dano de Fogo em um inimigo."
+  },
+  "1368": {
+   "name": "Ninja Claw",
+   "kind": "neutral",
+   "sp": 10,
+   "desc": "3 physical attacks, 30 Neutral damage to one foe. Tends to critical more often.",
+   "desc_pt": "3 ataques físicos, 30 de dano de Neutro em um inimigo. Dá crítico com mais frequência."
+  },
+  "1369": {
+   "name": "Freezing Breath",
+   "kind": "water",
+   "sp": 20,
+   "desc": "Magic attack, 120 Water damage to one foe. 25% chance of paralyzing target.",
+   "desc_pt": "Ataque mágico, 120 de dano de Água em um inimigo. 25% de chance de paralisar o alvo."
+  },
+  "1370": {
+   "name": "Eye of the Gorgon",
+   "kind": "debuff",
+   "sp": 20,
+   "desc": "Decreases one foe's DEF by 30% and inflicts Confusion.",
+   "desc_pt": "Diminui o DEF de um inimigo em 30% e o confunde."
+  },
+  "1371": {
+   "name": "Flying Kick",
+   "kind": "plant",
+   "sp": 10,
+   "desc": "Physical attack, 95 Plant damage to one foe.",
+   "desc_pt": "Ataque físico, 95 de dano de Planta em um inimigo."
+  },
+  "1372": {
+   "name": "Bubble Blow",
+   "kind": "water",
+   "sp": 2,
+   "desc": "Magic attack, 30 Water damage to one foe.",
+   "desc_pt": "Ataque mágico, 30 de dano de Água em um inimigo."
+  },
+  "1373": {
+   "name": "Adhesive Bubble Blow",
+   "kind": "plant",
+   "sp": 2,
+   "desc": "Physical attack, 25 Plant damage to one foe. 10% chance of reducing target's SPD by 10%.",
+   "desc_pt": "Ataque físico, 25 de dano de Planta em um inimigo. 10% de chance de reduzir o SPD do alvo em 10%."
+  },
+  "1374": {
+   "name": "Lightning Joust",
+   "kind": "light",
+   "sp": 25,
+   "desc": "Physical attack, 135 Light damage to one foe. 50% chance of increasing DEF by 10%.",
+   "desc_pt": "Ataque físico, 135 de dano de Luz em um inimigo. 50% de chance de aumentar o DEF em 10%."
+  },
+  "1375": {
+   "name": "Shield of the Just",
+   "kind": "light",
+   "sp": 25,
+   "desc": "Magic attack, 110 Light damage to one foe. Always hits. Removes basic status debuffs.",
+   "desc_pt": "Ataque mágico, 110 de dano de Luz em um inimigo. Sempre acerta. Remove as reduções dos stats básicos."
+  },
+  "1376": {
+   "name": "Soul Digitalization",
+   "kind": "neutral",
+   "sp": 25,
+   "desc": "Magic attack, 90 Neutral damage to all foes.",
+   "desc_pt": "Ataque mágico, 90 de dano de Neutro em todos os inimigos."
+  },
+  "1377": {
+   "name": "Spiral Masquerade",
+   "kind": "dark",
+   "sp": 25,
+   "desc": "4 physical attacks, 30 Dark damage to one foe.",
+   "desc_pt": "4 ataques físicos, 30 de dano de Trevas em um inimigo."
+  },
+  "1378": {
+   "name": "Fist of Athena",
+   "kind": "fire",
+   "sp": 40,
+   "desc": "DEF-penetrating extra strong Fire attack on one foe.",
+   "desc_pt": "Ataque de Fogo extremamente forte que ignora DEF, em um inimigo."
+  },
+  "1379": {
+   "name": "Katana Attack",
+   "kind": "neutral",
+   "sp": 10,
+   "desc": "DEF-penetrating medium Neutral attack on one foe.",
+   "desc_pt": "Ataque de Neutro médio que ignora DEF, em um inimigo."
+  },
+  "1380": {
+   "name": "Metal Armor Blade",
+   "kind": "neutral",
+   "sp": 20,
+   "desc": "DEF-penetrating medium Neutral attack on one foe. Tends to critical more often.",
+   "desc_pt": "Ataque de Neutro médio que ignora DEF, em um inimigo. Dá crítico com mais frequência."
+  },
+  "1381": {
+   "name": "Legendary Dragon Blade",
+   "kind": "earth",
+   "sp": 30,
+   "desc": "DEF-penetrating strong Earth attack on one foe.",
+   "desc_pt": "Ataque de Terra forte que ignora DEF, em um inimigo."
+  },
+  "1382": {
+   "name": "Eiseiryuoujin",
+   "kind": "electric",
+   "sp": 35,
+   "desc": "DEF-penetrating strong Electric attack on one foe. Tends to critical more often.",
+   "desc_pt": "Ataque de Elétrico forte que ignora DEF, em um inimigo. Dá crítico com mais frequência."
+  },
+  "1383": {
+   "name": "Darkness Zone",
+   "kind": "neutral",
+   "sp": 40,
+   "desc": "Fixed damage of 444 to all foes.",
+   "desc_pt": "Dano fixo de 444 em todos os inimigos."
+  }
+ },
  "species": {
   "2": {
    "name": "Lunamon",
@@ -1105,6 +4248,10 @@
    ],
    "growth_type": "1",
    "signature_skills": 1,
+   "signature_moves": {
+    "1263": 1
+   },
+   "support_skill": "77",
    "memory": 5,
    "attribute": "water",
    "type": "data",
@@ -1143,6 +4290,10 @@
    ],
    "growth_type": "8",
    "signature_skills": 1,
+   "signature_moves": {
+    "1276": 1
+   },
+   "support_skill": "77",
    "memory": 6,
    "attribute": "water",
    "type": "data",
@@ -1183,6 +4334,10 @@
    ],
    "growth_type": "5",
    "signature_skills": 1,
+   "signature_moves": {
+    "1282": 1
+   },
+   "support_skill": "77",
    "memory": 12,
    "attribute": "water",
    "type": "data",
@@ -1225,6 +4380,10 @@
    ],
    "growth_type": "2",
    "signature_skills": 1,
+   "signature_moves": {
+    "1268": 1
+   },
+   "support_skill": "2",
    "memory": 6,
    "attribute": "earth",
    "type": "virus",
@@ -1265,6 +4424,10 @@
    ],
    "growth_type": "9",
    "signature_skills": 1,
+   "signature_moves": {
+    "1283": 1
+   },
+   "support_skill": "16",
    "memory": 12,
    "attribute": "dark",
    "type": "virus",
@@ -1307,6 +4470,10 @@
    ],
    "growth_type": "5",
    "signature_skills": 1,
+   "signature_moves": {
+    "1021": 1
+   },
+   "support_skill": "12",
    "memory": 4,
    "attribute": "electric",
    "type": "virus",
@@ -1346,6 +4513,10 @@
    ],
    "growth_type": "2",
    "signature_skills": 1,
+   "signature_moves": {
+    "1082": 1
+   },
+   "support_skill": "9",
    "memory": 6,
    "attribute": "fire",
    "type": "data",
@@ -1394,6 +4565,10 @@
    ],
    "growth_type": "2",
    "signature_skills": 1,
+   "signature_moves": {
+    "1267": 1
+   },
+   "support_skill": "14",
    "memory": 6,
    "attribute": "wind",
    "type": "vaccine",
@@ -1435,6 +4610,10 @@
    ],
    "growth_type": "8",
    "signature_skills": 1,
+   "signature_moves": {
+    "1050": 1
+   },
+   "support_skill": "4",
    "memory": 8,
    "attribute": "fire",
    "type": "vaccine",
@@ -1476,6 +4655,10 @@
    ],
    "growth_type": "6",
    "signature_skills": 1,
+   "signature_moves": {
+    "1076": 1
+   },
+   "support_skill": "25",
    "memory": 6,
    "attribute": "dark",
    "type": "virus",
@@ -1519,6 +4702,10 @@
    ],
    "growth_type": "9",
    "signature_skills": 1,
+   "signature_moves": {
+    "1064": 1
+   },
+   "support_skill": "31",
    "memory": 6,
    "attribute": "neutral",
    "type": "data",
@@ -1562,6 +4749,10 @@
    ],
    "growth_type": "8",
    "signature_skills": 1,
+   "signature_moves": {
+    "1037": 1
+   },
+   "support_skill": "14",
    "memory": 8,
    "attribute": "wind",
    "type": "free",
@@ -1603,6 +4794,10 @@
    ],
    "growth_type": "3",
    "signature_skills": 1,
+   "signature_moves": {
+    "1271": 1
+   },
+   "support_skill": "31",
    "memory": 6,
    "attribute": "earth",
    "type": "vaccine",
@@ -1643,6 +4838,10 @@
    ],
    "growth_type": "10",
    "signature_skills": 1,
+   "signature_moves": {
+    "1301": 1
+   },
+   "support_skill": "7",
    "memory": 18,
    "attribute": "dark",
    "type": "data",
@@ -1682,6 +4881,10 @@
    ],
    "growth_type": "8",
    "signature_skills": 1,
+   "signature_moves": {
+    "1367": 1
+   },
+   "support_skill": "32",
    "memory": 4,
    "attribute": "earth",
    "type": "virus",
@@ -1719,6 +4922,10 @@
    ],
    "growth_type": "1",
    "signature_skills": 1,
+   "signature_moves": {
+    "1123": 1
+   },
+   "support_skill": "40",
    "memory": 12,
    "attribute": "water",
    "type": "vaccine",
@@ -1762,6 +4969,11 @@
    ],
    "growth_type": "9",
    "signature_skills": 2,
+   "signature_moves": {
+    "1346": 1,
+    "1371": 1
+   },
+   "support_skill": "103",
    "memory": 8,
    "attribute": "plant",
    "type": "free",
@@ -1801,6 +5013,10 @@
    ],
    "growth_type": "3",
    "signature_skills": 1,
+   "signature_moves": {
+    "1286": 1
+   },
+   "support_skill": "42",
    "memory": 14,
    "attribute": "plant",
    "type": "free",
@@ -1842,6 +5058,10 @@
    ],
    "growth_type": "6",
    "signature_skills": 1,
+   "signature_moves": {
+    "1193": 1
+   },
+   "support_skill": "40",
    "memory": 18,
    "attribute": "water",
    "type": "vaccine",
@@ -1882,6 +5102,10 @@
    ],
    "growth_type": "7",
    "signature_skills": 1,
+   "signature_moves": {
+    "1274": 1
+   },
+   "support_skill": "7",
    "memory": 6,
    "attribute": "neutral",
    "type": "vaccine",
@@ -1924,6 +5148,10 @@
    ],
    "growth_type": "10",
    "signature_skills": 1,
+   "signature_moves": {
+    "1281": 1
+   },
+   "support_skill": "7",
    "memory": 12,
    "attribute": "neutral",
    "type": "vaccine",
@@ -1969,6 +5197,11 @@
    ],
    "growth_type": "2",
    "signature_skills": 2,
+   "signature_moves": {
+    "1151": 1,
+    "1236": 1
+   },
+   "support_skill": "9",
    "memory": 20,
    "attribute": "fire",
    "type": "vaccine",
@@ -2012,6 +5245,10 @@
    ],
    "growth_type": "1",
    "signature_skills": 1,
+   "signature_moves": {
+    "1269": 1
+   },
+   "support_skill": "88",
    "memory": 6,
    "attribute": "dark",
    "type": "virus",
@@ -2053,6 +5290,10 @@
    ],
    "growth_type": "1",
    "signature_skills": 1,
+   "signature_moves": {
+    "1290": 1
+   },
+   "support_skill": "88",
    "memory": 12,
    "attribute": "dark",
    "type": "virus",
@@ -2094,6 +5335,11 @@
    ],
    "growth_type": "8",
    "signature_skills": 2,
+   "signature_moves": {
+    "1295": 1,
+    "1370": 1
+   },
+   "support_skill": "105",
    "memory": 20,
    "attribute": "dark",
    "type": "virus",
@@ -2134,6 +5380,10 @@
    ],
    "growth_type": "2",
    "signature_skills": 1,
+   "signature_moves": {
+    "1287": 1
+   },
+   "support_skill": "2",
    "memory": 12,
    "attribute": "earth",
    "type": "data",
@@ -2176,6 +5426,10 @@
    ],
    "growth_type": "6",
    "signature_skills": 1,
+   "signature_moves": {
+    "1203": 1
+   },
+   "support_skill": "67",
    "memory": 22,
    "attribute": "dark",
    "type": "virus",
@@ -2215,6 +5469,10 @@
    ],
    "growth_type": "3",
    "signature_skills": 1,
+   "signature_moves": {
+    "1187": 1
+   },
+   "support_skill": "63",
    "memory": 22,
    "attribute": "dark",
    "type": "virus",
@@ -2256,6 +5514,10 @@
    ],
    "growth_type": "7",
    "signature_skills": 1,
+   "signature_moves": {
+    "1178": 1
+   },
+   "support_skill": "62",
    "memory": 22,
    "attribute": "dark",
    "type": "virus",
@@ -2296,6 +5558,10 @@
    ],
    "growth_type": "1",
    "signature_skills": 1,
+   "signature_moves": {
+    "1202": 1
+   },
+   "support_skill": "66",
    "memory": 22,
    "attribute": "water",
    "type": "virus",
@@ -2338,6 +5604,10 @@
    ],
    "growth_type": "10",
    "signature_skills": 1,
+   "signature_moves": {
+    "1172": 1
+   },
+   "support_skill": "61",
    "memory": 22,
    "attribute": "dark",
    "type": "virus",
@@ -2379,6 +5649,10 @@
    ],
    "growth_type": "10",
    "signature_skills": 1,
+   "signature_moves": {
+    "1140": 1
+   },
+   "support_skill": "68",
    "memory": 22,
    "attribute": "neutral",
    "type": "virus",
@@ -2419,6 +5693,10 @@
    ],
    "growth_type": "2",
    "signature_skills": 1,
+   "signature_moves": {
+    "1212": 1
+   },
+   "support_skill": "65",
    "memory": 25,
    "attribute": "dark",
    "type": "virus",
@@ -2453,6 +5731,10 @@
    ],
    "growth_type": "4",
    "signature_skills": 1,
+   "signature_moves": {
+    "1324": 1
+   },
+   "support_skill": "13",
    "memory": 12,
    "attribute": "earth",
    "type": "data",
@@ -2495,6 +5777,10 @@
    ],
    "growth_type": "2",
    "signature_skills": 1,
+   "signature_moves": {
+    "1261": 1
+   },
+   "support_skill": "26",
    "memory": 4,
    "attribute": "plant",
    "type": "virus",
@@ -2533,6 +5819,10 @@
    ],
    "growth_type": "6",
    "signature_skills": 1,
+   "signature_moves": {
+    "1079": 1
+   },
+   "support_skill": "16",
    "memory": 8,
    "attribute": "dark",
    "type": "virus",
@@ -2575,6 +5865,10 @@
    ],
    "growth_type": "10",
    "signature_skills": 1,
+   "signature_moves": {
+    "1280": 1
+   },
+   "support_skill": "20",
    "memory": 10,
    "attribute": "electric",
    "type": "data",
@@ -2616,6 +5910,10 @@
    ],
    "growth_type": "8",
    "signature_skills": 1,
+   "signature_moves": {
+    "1305": 1
+   },
+   "support_skill": "107",
    "memory": 20,
    "attribute": "fire",
    "type": "virus",
@@ -2656,6 +5954,10 @@
    ],
    "growth_type": "3",
    "signature_skills": 1,
+   "signature_moves": {
+    "1297": 1
+   },
+   "support_skill": "15",
    "memory": 20,
    "attribute": "light",
    "type": "vaccine",
@@ -2697,6 +5999,10 @@
    ],
    "growth_type": "2",
    "signature_skills": 1,
+   "signature_moves": {
+    "1179": 1
+   },
+   "support_skill": "42",
    "memory": 18,
    "attribute": "earth",
    "type": "vaccine",
@@ -2741,6 +6047,10 @@
    ],
    "growth_type": "2",
    "signature_skills": 1,
+   "signature_moves": {
+    "1001": 1
+   },
+   "support_skill": "9",
    "memory": 5,
    "attribute": "fire",
    "type": "vaccine",
@@ -2781,6 +6091,10 @@
    ],
    "growth_type": "6",
    "signature_skills": 1,
+   "signature_moves": {
+    "1011": 1
+   },
+   "support_skill": "52",
    "memory": 5,
    "attribute": "light",
    "type": "vaccine",
@@ -2820,6 +6134,10 @@
    ],
    "growth_type": "3",
    "signature_skills": 1,
+   "signature_moves": {
+    "1062": 1
+   },
+   "support_skill": "43",
    "memory": 8,
    "attribute": "fire",
    "type": "vaccine",
@@ -2866,6 +6184,10 @@
    ],
    "growth_type": "3",
    "signature_skills": 1,
+   "signature_moves": {
+    "1007": 1
+   },
+   "support_skill": "6",
    "memory": 5,
    "attribute": "neutral",
    "type": "data",
@@ -2907,6 +6229,10 @@
    ],
    "growth_type": "1",
    "signature_skills": 1,
+   "signature_moves": {
+    "1032": 1
+   },
+   "support_skill": "17",
    "memory": 4,
    "attribute": "plant",
    "type": "data",
@@ -2944,6 +6270,10 @@
    ],
    "growth_type": "9",
    "signature_skills": 1,
+   "signature_moves": {
+    "1206": 1
+   },
+   "support_skill": "24",
    "memory": 18,
    "attribute": "plant",
    "type": "data",
@@ -2985,6 +6315,10 @@
    ],
    "growth_type": "7",
    "signature_skills": 1,
+   "signature_moves": {
+    "1060": 1
+   },
+   "support_skill": "17",
    "memory": 6,
    "attribute": "plant",
    "type": "data",
@@ -3026,6 +6360,10 @@
    ],
    "growth_type": "3",
    "signature_skills": 1,
+   "signature_moves": {
+    "1289": 1
+   },
+   "support_skill": "108",
    "memory": 12,
    "attribute": "fire",
    "type": "data",
@@ -3067,6 +6405,10 @@
    ],
    "growth_type": "2",
    "signature_skills": 1,
+   "signature_moves": {
+    "1303": 1
+   },
+   "support_skill": "108",
    "memory": 18,
    "attribute": "fire",
    "type": "data",
@@ -3106,6 +6448,10 @@
    ],
    "growth_type": "1",
    "signature_skills": 1,
+   "signature_moves": {
+    "1134": 1
+   },
+   "support_skill": "8",
    "memory": 12,
    "attribute": "neutral",
    "type": "vaccine",
@@ -3148,6 +6494,10 @@
    ],
    "growth_type": "6",
    "signature_skills": 1,
+   "signature_moves": {
+    "1258": 1
+   },
+   "support_skill": "87",
    "memory": 3,
    "attribute": "dark",
    "type": "free",
@@ -3182,6 +6532,10 @@
    ],
    "growth_type": "9",
    "signature_skills": 1,
+   "signature_moves": {
+    "1259": 1
+   },
+   "support_skill": "87",
    "memory": 5,
    "attribute": "dark",
    "type": "virus",
@@ -3219,6 +6573,10 @@
    ],
    "growth_type": "9",
    "signature_skills": 1,
+   "signature_moves": {
+    "1265": 1
+   },
+   "support_skill": "87",
    "memory": 8,
    "attribute": "dark",
    "type": "virus",
@@ -3259,6 +6617,10 @@
    ],
    "growth_type": "9",
    "signature_skills": 1,
+   "signature_moves": {
+    "1277": 1
+   },
+   "support_skill": "87",
    "memory": 14,
    "attribute": "dark",
    "type": "virus",
@@ -3300,6 +6662,10 @@
    ],
    "growth_type": "9",
    "signature_skills": 1,
+   "signature_moves": {
+    "1291": 1
+   },
+   "support_skill": "87",
    "memory": 20,
    "attribute": "dark",
    "type": "virus",
@@ -3342,6 +6708,10 @@
    ],
    "growth_type": "9",
    "signature_skills": 1,
+   "signature_moves": {
+    "1309": 1
+   },
+   "support_skill": "87",
    "memory": 25,
    "attribute": "dark",
    "type": "virus",
@@ -3381,6 +6751,10 @@
    ],
    "growth_type": "8",
    "signature_skills": 1,
+   "signature_moves": {
+    "1046": 1
+   },
+   "support_skill": "6",
    "memory": 8,
    "attribute": "wind",
    "type": "data",
@@ -3420,6 +6794,10 @@
    ],
    "growth_type": "8",
    "signature_skills": 1,
+   "signature_moves": {
+    "1182": 1
+   },
+   "support_skill": "33",
    "memory": 16,
    "attribute": "neutral",
    "type": "virus",
@@ -3458,6 +6836,10 @@
    ],
    "growth_type": "5",
    "signature_skills": 1,
+   "signature_moves": {
+    "1074": 1
+   },
+   "support_skill": "35",
    "memory": 6,
    "attribute": "earth",
    "type": "virus",
@@ -3498,6 +6880,10 @@
    ],
    "growth_type": "3",
    "signature_skills": 1,
+   "signature_moves": {
+    "1136": 1
+   },
+   "support_skill": "43",
    "memory": 14,
    "attribute": "fire",
    "type": "vaccine",
@@ -3543,6 +6929,10 @@
    ],
    "growth_type": "2",
    "signature_skills": 1,
+   "signature_moves": {
+    "1084": 1
+   },
+   "support_skill": "13",
    "memory": 8,
    "attribute": "earth",
    "type": "vaccine",
@@ -3585,6 +6975,10 @@
    ],
    "growth_type": "7",
    "signature_skills": 1,
+   "signature_moves": {
+    "1137": 1
+   },
+   "support_skill": "17",
    "memory": 12,
    "attribute": "plant",
    "type": "data",
@@ -3627,6 +7021,10 @@
    ],
    "growth_type": "3",
    "signature_skills": 1,
+   "signature_moves": {
+    "1125": 1
+   },
+   "support_skill": "6",
    "memory": 12,
    "attribute": "wind",
    "type": "data",
@@ -3671,6 +7069,10 @@
    ],
    "growth_type": "4",
    "signature_skills": 1,
+   "signature_moves": {
+    "1302": 1
+   },
+   "support_skill": "10",
    "memory": 20,
    "attribute": "water",
    "type": "vaccine",
@@ -3711,6 +7113,10 @@
    ],
    "growth_type": "8",
    "signature_skills": 1,
+   "signature_moves": {
+    "1085": 1
+   },
+   "support_skill": "52",
    "memory": 8,
    "attribute": "light",
    "type": "vaccine",
@@ -3753,6 +7159,10 @@
    ],
    "growth_type": "2",
    "signature_skills": 1,
+   "signature_moves": {
+    "1052": 1
+   },
+   "support_skill": "53",
    "memory": 8,
    "attribute": "fire",
    "type": "virus",
@@ -3795,6 +7205,10 @@
    ],
    "growth_type": "9",
    "signature_skills": 1,
+   "signature_moves": {
+    "1105": 1
+   },
+   "support_skill": "31",
    "memory": 12,
    "attribute": "light",
    "type": "data",
@@ -3838,6 +7252,10 @@
    ],
    "growth_type": "4",
    "signature_skills": 1,
+   "signature_moves": {
+    "1306": 1
+   },
+   "support_skill": "4",
    "memory": 20,
    "attribute": "wind",
    "type": "virus",
@@ -3877,6 +7295,10 @@
    ],
    "growth_type": "6",
    "signature_skills": 1,
+   "signature_moves": {
+    "1004": 1
+   },
+   "support_skill": "3",
    "memory": 5,
    "attribute": "dark",
    "type": "virus",
@@ -3917,6 +7339,10 @@
    ],
    "growth_type": "8",
    "signature_skills": 1,
+   "signature_moves": {
+    "1288": 1
+   },
+   "support_skill": "14",
    "memory": 12,
    "attribute": "wind",
    "type": "data",
@@ -3959,6 +7385,10 @@
    ],
    "growth_type": "3",
    "signature_skills": 1,
+   "signature_moves": {
+    "1296": 1
+   },
+   "support_skill": "14",
    "memory": 18,
    "attribute": "wind",
    "type": "data",
@@ -3998,6 +7428,10 @@
    ],
    "growth_type": "8",
    "signature_skills": 1,
+   "signature_moves": {
+    "1109": 1
+   },
+   "support_skill": "52",
    "memory": 14,
    "attribute": "light",
    "type": "vaccine",
@@ -4040,6 +7474,10 @@
    ],
    "growth_type": "10",
    "signature_skills": 1,
+   "signature_moves": {
+    "1092": 1
+   },
+   "support_skill": "16",
    "memory": 14,
    "attribute": "dark",
    "type": "virus",
@@ -4086,6 +7524,11 @@
    ],
    "growth_type": "8",
    "signature_skills": 2,
+   "signature_moves": {
+    "1166": 1,
+    "1229": 1
+   },
+   "support_skill": "52",
    "memory": 22,
    "attribute": "light",
    "type": "vaccine",
@@ -4126,6 +7569,10 @@
    ],
    "growth_type": "10",
    "signature_skills": 1,
+   "signature_moves": {
+    "1043": 1
+   },
+   "support_skill": "15",
    "memory": 8,
    "attribute": "light",
    "type": "vaccine",
@@ -4168,6 +7615,11 @@
    ],
    "growth_type": "2",
    "signature_skills": 2,
+   "signature_moves": {
+    "1209": 1,
+    "1210": 1
+   },
+   "support_skill": "48",
    "memory": 25,
    "attribute": "light",
    "type": "vaccine",
@@ -4208,6 +7660,10 @@
    ],
    "growth_type": "3",
    "signature_skills": 1,
+   "signature_moves": {
+    "1010": 1
+   },
+   "support_skill": "53",
    "memory": 5,
    "attribute": "fire",
    "type": "virus",
@@ -4248,6 +7704,10 @@
    ],
    "growth_type": "3",
    "signature_skills": 1,
+   "signature_moves": {
+    "1065": 1
+   },
+   "support_skill": "11",
    "memory": 8,
    "attribute": "plant",
    "type": "free",
@@ -4290,6 +7750,10 @@
    ],
    "growth_type": "6",
    "signature_skills": 1,
+   "signature_moves": {
+    "1069": 1
+   },
+   "support_skill": "41",
    "memory": 8,
    "attribute": "light",
    "type": "vaccine",
@@ -4332,6 +7796,10 @@
    ],
    "growth_type": "10",
    "signature_skills": 1,
+   "signature_moves": {
+    "1070": 1
+   },
+   "support_skill": "16",
    "memory": 8,
    "attribute": "dark",
    "type": "virus",
@@ -4375,6 +7843,10 @@
    ],
    "growth_type": "3",
    "signature_skills": 1,
+   "signature_moves": {
+    "1164": 1
+   },
+   "support_skill": "43",
    "memory": 20,
    "attribute": "light",
    "type": "vaccine",
@@ -4417,6 +7889,10 @@
    ],
    "growth_type": "3",
    "signature_skills": 1,
+   "signature_moves": {
+    "1195": 1
+   },
+   "support_skill": "6",
    "memory": 18,
    "attribute": "wind",
    "type": "data",
@@ -4458,6 +7934,10 @@
    ],
    "growth_type": "9",
    "signature_skills": 1,
+   "signature_moves": {
+    "1022": 1
+   },
+   "support_skill": "15",
    "memory": 4,
    "attribute": "wind",
    "type": "data",
@@ -4499,6 +7979,10 @@
    ],
    "growth_type": "8",
    "signature_skills": 1,
+   "signature_moves": {
+    "1025": 1
+   },
+   "support_skill": "16",
    "memory": 4,
    "attribute": "dark",
    "type": "virus",
@@ -4537,6 +8021,10 @@
    ],
    "growth_type": "7",
    "signature_skills": 1,
+   "signature_moves": {
+    "1124": 1
+   },
+   "support_skill": "15",
    "memory": 14,
    "attribute": "light",
    "type": "vaccine",
@@ -4582,6 +8070,10 @@
    ],
    "growth_type": "3",
    "signature_skills": 1,
+   "signature_moves": {
+    "1368": 1
+   },
+   "support_skill": "13",
    "memory": 6,
    "attribute": "earth",
    "type": "data",
@@ -4621,6 +8113,11 @@
    ],
    "growth_type": "2",
    "signature_skills": 2,
+   "signature_moves": {
+    "1312": 1,
+    "1313": 1
+   },
+   "support_skill": "95",
    "memory": 25,
    "attribute": "light",
    "type": "vaccine",
@@ -4661,6 +8158,10 @@
    ],
    "growth_type": "3",
    "signature_skills": 1,
+   "signature_moves": {
+    "1300": 1
+   },
+   "support_skill": "90",
    "memory": 25,
    "attribute": "light",
    "type": "virus",
@@ -4700,6 +8201,11 @@
    ],
    "growth_type": "2",
    "signature_skills": 2,
+   "signature_moves": {
+    "1307": 1,
+    "1308": 1
+   },
+   "support_skill": "112",
    "memory": 25,
    "attribute": "dark",
    "type": "free",
@@ -4738,6 +8244,10 @@
    ],
    "growth_type": "6",
    "signature_skills": 1,
+   "signature_moves": {
+    "1141": 1
+   },
+   "support_skill": "16",
    "memory": 14,
    "attribute": "dark",
    "type": "virus",
@@ -4782,6 +8292,10 @@
    ],
    "growth_type": "2",
    "signature_skills": 1,
+   "signature_moves": {
+    "1014": 1
+   },
+   "support_skill": "7",
    "memory": 4,
    "attribute": "earth",
    "type": "virus",
@@ -4821,6 +8335,10 @@
    ],
    "growth_type": "3",
    "signature_skills": 1,
+   "signature_moves": {
+    "1020": 1
+   },
+   "support_skill": "7",
    "memory": 5,
    "attribute": "neutral",
    "type": "data",
@@ -4860,6 +8378,10 @@
    ],
    "growth_type": "7",
    "signature_skills": 1,
+   "signature_moves": {
+    "1058": 1
+   },
+   "support_skill": "34",
    "memory": 6,
    "attribute": "light",
    "type": "virus",
@@ -4900,6 +8422,10 @@
    ],
    "growth_type": "3",
    "signature_skills": 1,
+   "signature_moves": {
+    "1028": 1
+   },
+   "support_skill": "1",
    "memory": 5,
    "attribute": "neutral",
    "type": "free",
@@ -4939,6 +8465,10 @@
    ],
    "growth_type": "6",
    "signature_skills": 1,
+   "signature_moves": {
+    "1272": 1
+   },
+   "support_skill": "58",
    "memory": 8,
    "attribute": "fire",
    "type": "data",
@@ -4979,6 +8509,10 @@
    ],
    "growth_type": "2",
    "signature_skills": 1,
+   "signature_moves": {
+    "1284": 1
+   },
+   "support_skill": "58",
    "memory": 14,
    "attribute": "fire",
    "type": "data",
@@ -5020,6 +8554,10 @@
    ],
    "growth_type": "3",
    "signature_skills": 1,
+   "signature_moves": {
+    "1293": 1
+   },
+   "support_skill": "89",
    "memory": 20,
    "attribute": "light",
    "type": "vaccine",
@@ -5062,6 +8600,11 @@
    ],
    "growth_type": "8",
    "signature_skills": 2,
+   "signature_moves": {
+    "1251": 1,
+    "1311": 1
+   },
+   "support_skill": "81",
    "memory": 25,
    "attribute": "light",
    "type": "vaccine",
@@ -5101,6 +8644,11 @@
    ],
    "growth_type": "9",
    "signature_skills": 2,
+   "signature_moves": {
+    "1173": 1,
+    "1224": 1
+   },
+   "support_skill": "53",
    "memory": 22,
    "attribute": "light",
    "type": "virus",
@@ -5143,6 +8691,10 @@
    ],
    "growth_type": "4",
    "signature_skills": 1,
+   "signature_moves": {
+    "1328": 1
+   },
+   "support_skill": "44",
    "memory": 18,
    "attribute": "earth",
    "type": "virus",
@@ -5183,6 +8735,10 @@
    ],
    "growth_type": "7",
    "signature_skills": 1,
+   "signature_moves": {
+    "1298": 1
+   },
+   "support_skill": "11",
    "memory": 20,
    "attribute": "plant",
    "type": "virus",
@@ -5221,6 +8777,10 @@
    ],
    "growth_type": "2",
    "signature_skills": 1,
+   "signature_moves": {
+    "1285": 1
+   },
+   "support_skill": "27",
    "memory": 12,
    "attribute": "water",
    "type": "virus",
@@ -5262,6 +8822,10 @@
    ],
    "growth_type": "10",
    "signature_skills": 1,
+   "signature_moves": {
+    "1270": 1
+   },
+   "support_skill": "10",
    "memory": 6,
    "attribute": "water",
    "type": "data",
@@ -5302,6 +8866,10 @@
    ],
    "growth_type": "7",
    "signature_skills": 1,
+   "signature_moves": {
+    "1127": 1
+   },
+   "support_skill": "38",
    "memory": 12,
    "attribute": "water",
    "type": "data",
@@ -5348,6 +8916,10 @@
    ],
    "growth_type": "2",
    "signature_skills": 1,
+   "signature_moves": {
+    "1129": 1
+   },
+   "support_skill": "53",
    "memory": 14,
    "attribute": "fire",
    "type": "virus",
@@ -5392,6 +8964,11 @@
    ],
    "growth_type": "8",
    "signature_skills": 2,
+   "signature_moves": {
+    "1198": 1,
+    "1369": 1
+   },
+   "support_skill": "4",
    "memory": 18,
    "attribute": "water",
    "type": "data",
@@ -5435,6 +9012,10 @@
    ],
    "growth_type": "3",
    "signature_skills": 1,
+   "signature_moves": {
+    "1142": 1
+   },
+   "support_skill": "4",
    "memory": 12,
    "attribute": "earth",
    "type": "vaccine",
@@ -5479,6 +9060,10 @@
    ],
    "growth_type": "2",
    "signature_skills": 1,
+   "signature_moves": {
+    "1002": 1
+   },
+   "support_skill": "1",
    "memory": 5,
    "attribute": "fire",
    "type": "virus",
@@ -5518,6 +9103,10 @@
    ],
    "growth_type": "6",
    "signature_skills": 1,
+   "signature_moves": {
+    "1095": 1
+   },
+   "support_skill": "41",
    "memory": 14,
    "attribute": "light",
    "type": "vaccine",
@@ -5561,6 +9150,11 @@
    ],
    "growth_type": "10",
    "signature_skills": 2,
+   "signature_moves": {
+    "1155": 1,
+    "1238": 1
+   },
+   "support_skill": "54",
    "memory": 22,
    "attribute": "dark",
    "type": "virus",
@@ -5600,6 +9194,10 @@
    ],
    "growth_type": "9",
    "signature_skills": 1,
+   "signature_moves": {
+    "1009": 1
+   },
+   "support_skill": "4",
    "memory": 5,
    "attribute": "fire",
    "type": "data",
@@ -5641,6 +9239,11 @@
    ],
    "growth_type": "2",
    "signature_skills": 2,
+   "signature_moves": {
+    "1183": 1,
+    "1237": 1
+   },
+   "support_skill": "1",
    "memory": 20,
    "attribute": "fire",
    "type": "virus",
@@ -5683,6 +9286,10 @@
    ],
    "growth_type": "10",
    "signature_skills": 1,
+   "signature_moves": {
+    "1121": 1
+   },
+   "support_skill": "9",
    "memory": 12,
    "attribute": "fire",
    "type": "virus",
@@ -5728,6 +9335,11 @@
    ],
    "growth_type": "4",
    "signature_skills": 2,
+   "signature_moves": {
+    "1198": 1,
+    "1199": 1
+   },
+   "support_skill": "28",
    "memory": 18,
    "attribute": "electric",
    "type": "virus",
@@ -5770,6 +9382,10 @@
    ],
    "growth_type": "3",
    "signature_skills": 1,
+   "signature_moves": {
+    "1379": 1
+   },
+   "support_skill": "115",
    "memory": 5,
    "attribute": "neutral",
    "type": "vaccine",
@@ -5807,6 +9423,10 @@
    ],
    "growth_type": "3",
    "signature_skills": 1,
+   "signature_moves": {
+    "1380": 1
+   },
+   "support_skill": "115",
    "memory": 8,
    "attribute": "neutral",
    "type": "vaccine",
@@ -5847,6 +9467,10 @@
    ],
    "growth_type": "3",
    "signature_skills": 1,
+   "signature_moves": {
+    "1381": 1
+   },
+   "support_skill": "115",
    "memory": 14,
    "attribute": "neutral",
    "type": "vaccine",
@@ -5890,6 +9514,10 @@
    ],
    "growth_type": "3",
    "signature_skills": 1,
+   "signature_moves": {
+    "1382": 1
+   },
+   "support_skill": "115",
    "memory": 20,
    "attribute": "neutral",
    "type": "vaccine",
@@ -5931,6 +9559,10 @@
    ],
    "growth_type": "2",
    "signature_skills": 1,
+   "signature_moves": {
+    "1314": 1
+   },
+   "support_skill": "96",
    "memory": 5,
    "attribute": "fire",
    "type": "data",
@@ -5970,6 +9602,10 @@
    ],
    "growth_type": "3",
    "signature_skills": 1,
+   "signature_moves": {
+    "1319": 1
+   },
+   "support_skill": "96",
    "memory": 8,
    "attribute": "earth",
    "type": "virus",
@@ -6010,6 +9646,10 @@
    ],
    "growth_type": "3",
    "signature_skills": 1,
+   "signature_moves": {
+    "1322": 1
+   },
+   "support_skill": "97",
    "memory": 14,
    "attribute": "wind",
    "type": "vaccine",
@@ -6052,6 +9692,10 @@
    ],
    "growth_type": "2",
    "signature_skills": 1,
+   "signature_moves": {
+    "1323": 1
+   },
+   "support_skill": "98",
    "memory": 14,
    "attribute": "earth",
    "type": "virus",
@@ -6094,6 +9738,10 @@
    ],
    "growth_type": "9",
    "signature_skills": 1,
+   "signature_moves": {
+    "1329": 1
+   },
+   "support_skill": "97",
    "memory": 20,
    "attribute": "wind",
    "type": "vaccine",
@@ -6136,6 +9784,10 @@
    ],
    "growth_type": "2",
    "signature_skills": 1,
+   "signature_moves": {
+    "1330": 1
+   },
+   "support_skill": "98",
    "memory": 20,
    "attribute": "earth",
    "type": "virus",
@@ -6179,6 +9831,11 @@
    ],
    "growth_type": "9",
    "signature_skills": 2,
+   "signature_moves": {
+    "1152": 1,
+    "1233": 1
+   },
+   "support_skill": "47",
    "memory": 25,
    "attribute": "wind",
    "type": "data",
@@ -6219,6 +9876,10 @@
    ],
    "growth_type": "2",
    "signature_skills": 1,
+   "signature_moves": {
+    "1318": 1
+   },
+   "support_skill": "96",
    "memory": 8,
    "attribute": "wind",
    "type": "vaccine",
@@ -6258,6 +9919,10 @@
    ],
    "growth_type": "2",
    "signature_skills": 1,
+   "signature_moves": {
+    "1128": 1
+   },
+   "support_skill": "5",
    "memory": 12,
    "attribute": "wind",
    "type": "virus",
@@ -6303,6 +9968,10 @@
    ],
    "growth_type": "2",
    "signature_skills": 1,
+   "signature_moves": {
+    "1130": 1
+   },
+   "support_skill": "9",
    "memory": 14,
    "attribute": "fire",
    "type": "vaccine",
@@ -6346,6 +10015,10 @@
    ],
    "growth_type": "4",
    "signature_skills": 1,
+   "signature_moves": {
+    "1018": 1
+   },
+   "support_skill": "19",
    "memory": 4,
    "attribute": "plant",
    "type": "vaccine",
@@ -6385,6 +10058,10 @@
    ],
    "growth_type": "4",
    "signature_skills": 1,
+   "signature_moves": {
+    "1047": 1
+   },
+   "support_skill": "19",
    "memory": 6,
    "attribute": "plant",
    "type": "vaccine",
@@ -6425,6 +10102,10 @@
    ],
    "growth_type": "5",
    "signature_skills": 1,
+   "signature_moves": {
+    "1087": 1
+   },
+   "support_skill": "19",
    "memory": 12,
    "attribute": "plant",
    "type": "vaccine",
@@ -6466,6 +10147,10 @@
    ],
    "growth_type": "5",
    "signature_skills": 1,
+   "signature_moves": {
+    "1186": 1
+   },
+   "support_skill": "19",
    "memory": 18,
    "attribute": "plant",
    "type": "vaccine",
@@ -6508,6 +10193,10 @@
    ],
    "growth_type": "9",
    "signature_skills": 1,
+   "signature_moves": {
+    "1026": 1
+   },
+   "support_skill": "23",
    "memory": 4,
    "attribute": "wind",
    "type": "vaccine",
@@ -6548,6 +10237,10 @@
    ],
    "growth_type": "8",
    "signature_skills": 1,
+   "signature_moves": {
+    "1075": 1
+   },
+   "support_skill": "23",
    "memory": 8,
    "attribute": "fire",
    "type": "vaccine",
@@ -6592,6 +10285,10 @@
    ],
    "growth_type": "8",
    "signature_skills": 1,
+   "signature_moves": {
+    "1097": 1
+   },
+   "support_skill": "23",
    "memory": 12,
    "attribute": "fire",
    "type": "vaccine",
@@ -6635,6 +10332,10 @@
    ],
    "growth_type": "6",
    "signature_skills": 1,
+   "signature_moves": {
+    "1189": 1
+   },
+   "support_skill": "23",
    "memory": 18,
    "attribute": "fire",
    "type": "vaccine",
@@ -6674,6 +10375,10 @@
    ],
    "growth_type": "9",
    "signature_skills": 1,
+   "signature_moves": {
+    "1094": 1
+   },
+   "support_skill": "44",
    "memory": 12,
    "attribute": "dark",
    "type": "virus",
@@ -6719,6 +10424,10 @@
    ],
    "growth_type": "5",
    "signature_skills": 1,
+   "signature_moves": {
+    "1197": 1
+   },
+   "support_skill": "44",
    "memory": 18,
    "attribute": "earth",
    "type": "virus",
@@ -6760,6 +10469,10 @@
    ],
    "growth_type": "5",
    "signature_skills": 1,
+   "signature_moves": {
+    "1063": 1
+   },
+   "support_skill": "32",
    "memory": 6,
    "attribute": "earth",
    "type": "virus",
@@ -6806,6 +10519,10 @@
    ],
    "growth_type": "1",
    "signature_skills": 1,
+   "signature_moves": {
+    "1080": 1
+   },
+   "support_skill": "11",
    "memory": 6,
    "attribute": "plant",
    "type": "virus",
@@ -6847,6 +10564,10 @@
    ],
    "growth_type": "7",
    "signature_skills": 1,
+   "signature_moves": {
+    "1167": 1
+   },
+   "support_skill": "15",
    "memory": 20,
    "attribute": "light",
    "type": "vaccine",
@@ -6888,6 +10609,10 @@
    ],
    "growth_type": "4",
    "signature_skills": 1,
+   "signature_moves": {
+    "1354": 1
+   },
+   "support_skill": "75",
    "memory": 2,
    "attribute": "neutral",
    "type": "free",
@@ -6915,6 +10640,10 @@
    ],
    "growth_type": "6",
    "signature_skills": 1,
+   "signature_moves": {
+    "1355": 1
+   },
+   "support_skill": "75",
    "memory": 2,
    "attribute": "neutral",
    "type": "free",
@@ -6942,6 +10671,10 @@
    ],
    "growth_type": "9",
    "signature_skills": 1,
+   "signature_moves": {
+    "1358": 1
+   },
+   "support_skill": "75",
    "memory": 3,
    "attribute": "wind",
    "type": "free",
@@ -6977,6 +10710,10 @@
    ],
    "growth_type": "2",
    "signature_skills": 1,
+   "signature_moves": {
+    "1359": 1
+   },
+   "support_skill": "75",
    "memory": 3,
    "attribute": "fire",
    "type": "free",
@@ -7015,6 +10752,10 @@
    ],
    "growth_type": "8",
    "signature_skills": 1,
+   "signature_moves": {
+    "1360": 1
+   },
+   "support_skill": "75",
    "memory": 3,
    "attribute": "neutral",
    "type": "free",
@@ -7051,6 +10792,10 @@
    ],
    "growth_type": "2",
    "signature_skills": 1,
+   "signature_moves": {
+    "1054": 1
+   },
+   "support_skill": "9",
    "memory": 8,
    "attribute": "fire",
    "type": "vaccine",
@@ -7097,6 +10842,10 @@
    ],
    "growth_type": "2",
    "signature_skills": 1,
+   "signature_moves": {
+    "1131": 1
+   },
+   "support_skill": "1",
    "memory": 14,
    "attribute": "fire",
    "type": "virus",
@@ -7141,6 +10890,10 @@
    ],
    "growth_type": "6",
    "signature_skills": 1,
+   "signature_moves": {
+    "1383": 1
+   },
+   "support_skill": "116",
    "memory": 25,
    "attribute": "neutral",
    "type": "free",
@@ -7179,6 +10932,10 @@
    ],
    "growth_type": "4",
    "signature_skills": 1,
+   "signature_moves": {
+    "1045": 1
+   },
+   "support_skill": "12",
    "memory": 6,
    "attribute": "electric",
    "type": "virus",
@@ -7220,6 +10977,10 @@
    ],
    "growth_type": "4",
    "signature_skills": 1,
+   "signature_moves": {
+    "1089": 1
+   },
+   "support_skill": "12",
    "memory": 12,
    "attribute": "electric",
    "type": "vaccine",
@@ -7264,6 +11025,10 @@
    ],
    "growth_type": "1",
    "signature_skills": 1,
+   "signature_moves": {
+    "1015": 1
+   },
+   "support_skill": "10",
    "memory": 5,
    "attribute": "water",
    "type": "vaccine",
@@ -7304,6 +11069,10 @@
    ],
    "growth_type": "1",
    "signature_skills": 1,
+   "signature_moves": {
+    "1039": 1
+   },
+   "support_skill": "10",
    "memory": 8,
    "attribute": "water",
    "type": "vaccine",
@@ -7345,6 +11114,10 @@
    ],
    "growth_type": "1",
    "signature_skills": 1,
+   "signature_moves": {
+    "1107": 1
+   },
+   "support_skill": "10",
    "memory": 12,
    "attribute": "water",
    "type": "vaccine",
@@ -7389,6 +11162,10 @@
    ],
    "growth_type": "1",
    "signature_skills": 1,
+   "signature_moves": {
+    "1149": 1
+   },
+   "support_skill": "10",
    "memory": 18,
    "attribute": "water",
    "type": "free",
@@ -7431,6 +11208,10 @@
    ],
    "growth_type": "7",
    "signature_skills": 1,
+   "signature_moves": {
+    "1061": 1
+   },
+   "support_skill": "38",
    "memory": 6,
    "attribute": "water",
    "type": "data",
@@ -7472,6 +11253,10 @@
    ],
    "growth_type": "1",
    "signature_skills": 1,
+   "signature_moves": {
+    "1024": 1
+   },
+   "support_skill": "24",
    "memory": 5,
    "attribute": "plant",
    "type": "data",
@@ -7512,6 +11297,10 @@
    ],
    "growth_type": "1",
    "signature_skills": 1,
+   "signature_moves": {
+    "1071": 1
+   },
+   "support_skill": "24",
    "memory": 8,
    "attribute": "plant",
    "type": "data",
@@ -7554,6 +11343,10 @@
    ],
    "growth_type": "6",
    "signature_skills": 1,
+   "signature_moves": {
+    "1139": 1
+   },
+   "support_skill": "24",
    "memory": 12,
    "attribute": "plant",
    "type": "data",
@@ -7597,6 +11390,10 @@
    ],
    "growth_type": "6",
    "signature_skills": 1,
+   "signature_moves": {
+    "1029": 1
+   },
+   "support_skill": "41",
    "memory": 4,
    "attribute": "light",
    "type": "vaccine",
@@ -7638,6 +11435,10 @@
    ],
    "growth_type": "2",
    "signature_skills": 1,
+   "signature_moves": {
+    "1068": 1
+   },
+   "support_skill": "28",
    "memory": 6,
    "attribute": "fire",
    "type": "data",
@@ -7684,6 +11485,10 @@
    ],
    "growth_type": "4",
    "signature_skills": 1,
+   "signature_moves": {
+    "1132": 1
+   },
+   "support_skill": "28",
    "memory": 12,
    "attribute": "electric",
    "type": "virus",
@@ -7727,6 +11532,10 @@
    ],
    "growth_type": "9",
    "signature_skills": 1,
+   "signature_moves": {
+    "1042": 1
+   },
+   "support_skill": "1",
    "memory": 8,
    "attribute": "neutral",
    "type": "free",
@@ -7770,6 +11579,10 @@
    ],
    "growth_type": "2",
    "signature_skills": 1,
+   "signature_moves": {
+    "1056": 1
+   },
+   "support_skill": "11",
    "memory": 6,
    "attribute": "plant",
    "type": "virus",
@@ -7809,6 +11622,10 @@
    ],
    "growth_type": "2",
    "signature_skills": 1,
+   "signature_moves": {
+    "1273": 1
+   },
+   "support_skill": "2",
    "memory": 6,
    "attribute": "earth",
    "type": "data",
@@ -7848,6 +11665,10 @@
    ],
    "growth_type": "1",
    "signature_skills": 1,
+   "signature_moves": {
+    "1083": 1
+   },
+   "support_skill": "10",
    "memory": 6,
    "attribute": "water",
    "type": "vaccine",
@@ -7890,6 +11711,10 @@
    ],
    "growth_type": "1",
    "signature_skills": 1,
+   "signature_moves": {
+    "1110": 1
+   },
+   "support_skill": "7",
    "memory": 12,
    "attribute": "neutral",
    "type": "data",
@@ -7931,6 +11756,10 @@
    ],
    "growth_type": "4",
    "signature_skills": 1,
+   "signature_moves": {
+    "1073": 1
+   },
+   "support_skill": "21",
    "memory": 6,
    "attribute": "earth",
    "type": "virus",
@@ -7972,6 +11801,10 @@
    ],
    "growth_type": "1",
    "signature_skills": 1,
+   "signature_moves": {
+    "1112": 1
+   },
+   "support_skill": "27",
    "memory": 12,
    "attribute": "water",
    "type": "virus",
@@ -8013,6 +11846,10 @@
    ],
    "growth_type": "6",
    "signature_skills": 1,
+   "signature_moves": {
+    "1040": 1
+   },
+   "support_skill": "3",
    "memory": 8,
    "attribute": "dark",
    "type": "data",
@@ -8054,6 +11891,10 @@
    ],
    "growth_type": "1",
    "signature_skills": 1,
+   "signature_moves": {
+    "1103": 1
+   },
+   "support_skill": "25",
    "memory": 12,
    "attribute": "plant",
    "type": "virus",
@@ -8096,6 +11937,10 @@
    ],
    "growth_type": "2",
    "signature_skills": 1,
+   "signature_moves": {
+    "1201": 1
+   },
+   "support_skill": "28",
    "memory": 18,
    "attribute": "electric",
    "type": "virus",
@@ -8136,6 +11981,10 @@
    ],
    "growth_type": "4",
    "signature_skills": 1,
+   "signature_moves": {
+    "1196": 1
+   },
+   "support_skill": "20",
    "memory": 18,
    "attribute": "electric",
    "type": "virus",
@@ -8179,6 +12028,10 @@
    ],
    "growth_type": "1",
    "signature_skills": 1,
+   "signature_moves": {
+    "1356": 1
+   },
+   "support_skill": "75",
    "memory": 2,
    "attribute": "neutral",
    "type": "free",
@@ -8207,6 +12060,10 @@
    ],
    "growth_type": "1",
    "signature_skills": 1,
+   "signature_moves": {
+    "1361": 1
+   },
+   "support_skill": "75",
    "memory": 3,
    "attribute": "neutral",
    "type": "free",
@@ -8243,6 +12100,10 @@
    ],
    "growth_type": "7",
    "signature_skills": 1,
+   "signature_moves": {
+    "1030": 1
+   },
+   "support_skill": "38",
    "memory": 4,
    "attribute": "water",
    "type": "virus",
@@ -8282,6 +12143,10 @@
    ],
    "growth_type": "7",
    "signature_skills": 1,
+   "signature_moves": {
+    "1033": 1
+   },
+   "support_skill": "15",
    "memory": 14,
    "attribute": "light",
    "type": "vaccine",
@@ -8322,6 +12187,10 @@
    ],
    "growth_type": "9",
    "signature_skills": 1,
+   "signature_moves": {
+    "1034": 1
+   },
+   "support_skill": "3",
    "memory": 5,
    "attribute": "plant",
    "type": "data",
@@ -8363,6 +12232,10 @@
    ],
    "growth_type": "4",
    "signature_skills": 1,
+   "signature_moves": {
+    "1036": 1
+   },
+   "support_skill": "11",
    "memory": 4,
    "attribute": "plant",
    "type": "free",
@@ -8403,6 +12276,10 @@
    ],
    "growth_type": "1",
    "signature_skills": 1,
+   "signature_moves": {
+    "1041": 1
+   },
+   "support_skill": "25",
    "memory": 6,
    "attribute": "plant",
    "type": "virus",
@@ -8443,6 +12320,10 @@
    ],
    "growth_type": "2",
    "signature_skills": 1,
+   "signature_moves": {
+    "1044": 1
+   },
+   "support_skill": "7",
    "memory": 8,
    "attribute": "earth",
    "type": "virus",
@@ -8483,6 +12364,10 @@
    ],
    "growth_type": "6",
    "signature_skills": 1,
+   "signature_moves": {
+    "1051": 1
+   },
+   "support_skill": "3",
    "memory": 8,
    "attribute": "fire",
    "type": "data",
@@ -8524,6 +12409,10 @@
    ],
    "growth_type": "3",
    "signature_skills": 1,
+   "signature_moves": {
+    "1072": 1
+   },
+   "support_skill": "7",
    "memory": 8,
    "attribute": "earth",
    "type": "data",
@@ -8566,6 +12455,10 @@
    ],
    "growth_type": "2",
    "signature_skills": 1,
+   "signature_moves": {
+    "1077": 1
+   },
+   "support_skill": "1",
    "memory": 8,
    "attribute": "wind",
    "type": "vaccine",
@@ -8608,6 +12501,10 @@
    ],
    "growth_type": "7",
    "signature_skills": 1,
+   "signature_moves": {
+    "1055": 1
+   },
+   "support_skill": "12",
    "memory": 6,
    "attribute": "electric",
    "type": "data",
@@ -8649,6 +12546,10 @@
    ],
    "growth_type": "7",
    "signature_skills": 1,
+   "signature_moves": {
+    "1057": 1
+   },
+   "support_skill": "27",
    "memory": 6,
    "attribute": "water",
    "type": "virus",
@@ -8689,6 +12590,10 @@
    ],
    "growth_type": "3",
    "signature_skills": 1,
+   "signature_moves": {
+    "1093": 1
+   },
+   "support_skill": "46",
    "memory": 14,
    "attribute": "wind",
    "type": "vaccine",
@@ -8733,6 +12638,10 @@
    ],
    "growth_type": "2",
    "signature_skills": 1,
+   "signature_moves": {
+    "1096": 1
+   },
+   "support_skill": "11",
    "memory": 12,
    "attribute": "plant",
    "type": "virus",
@@ -8774,6 +12683,10 @@
    ],
    "growth_type": "4",
    "signature_skills": 1,
+   "signature_moves": {
+    "1098": 1
+   },
+   "support_skill": "2",
    "memory": 12,
    "attribute": "wind",
    "type": "virus",
@@ -8820,6 +12733,10 @@
    ],
    "growth_type": "3",
    "signature_skills": 1,
+   "signature_moves": {
+    "1100": 1
+   },
+   "support_skill": "4",
    "memory": 12,
    "attribute": "electric",
    "type": "vaccine",
@@ -8862,6 +12779,10 @@
    ],
    "growth_type": "2",
    "signature_skills": 1,
+   "signature_moves": {
+    "1106": 1
+   },
+   "support_skill": "1",
    "memory": 14,
    "attribute": "dark",
    "type": "virus",
@@ -8905,6 +12826,10 @@
    ],
    "growth_type": "6",
    "signature_skills": 1,
+   "signature_moves": {
+    "1108": 1
+   },
+   "support_skill": "3",
    "memory": 12,
    "attribute": "dark",
    "type": "data",
@@ -8947,6 +12872,10 @@
    ],
    "growth_type": "2",
    "signature_skills": 1,
+   "signature_moves": {
+    "1111": 1
+   },
+   "support_skill": "21",
    "memory": 12,
    "attribute": "fire",
    "type": "data",
@@ -8989,6 +12918,10 @@
    ],
    "growth_type": "2",
    "signature_skills": 1,
+   "signature_moves": {
+    "1113": 1
+   },
+   "support_skill": "7",
    "memory": 14,
    "attribute": "fire",
    "type": "data",
@@ -9034,6 +12967,10 @@
    ],
    "growth_type": "9",
    "signature_skills": 1,
+   "signature_moves": {
+    "1116": 1
+   },
+   "support_skill": "42",
    "memory": 14,
    "attribute": "neutral",
    "type": "free",
@@ -9074,6 +13011,10 @@
    ],
    "growth_type": "9",
    "signature_skills": 1,
+   "signature_moves": {
+    "1117": 1
+   },
+   "support_skill": "13",
    "memory": 12,
    "attribute": "water",
    "type": "vaccine",
@@ -9117,6 +13058,10 @@
    ],
    "growth_type": "8",
    "signature_skills": 1,
+   "signature_moves": {
+    "1119": 1
+   },
+   "support_skill": "37",
    "memory": 12,
    "attribute": "light",
    "type": "data",
@@ -9160,6 +13105,10 @@
    ],
    "growth_type": "7",
    "signature_skills": 1,
+   "signature_moves": {
+    "1122": 1
+   },
+   "support_skill": "22",
    "memory": 10,
    "attribute": "dark",
    "type": "virus",
@@ -9200,6 +13149,10 @@
    ],
    "growth_type": "5",
    "signature_skills": 1,
+   "signature_moves": {
+    "1126": 1
+   },
+   "support_skill": "21",
    "memory": 10,
    "attribute": "earth",
    "type": "data",
@@ -9241,6 +13194,10 @@
    ],
    "growth_type": "4",
    "signature_skills": 1,
+   "signature_moves": {
+    "1133": 1
+   },
+   "support_skill": "20",
    "memory": 10,
    "attribute": "electric",
    "type": "data",
@@ -9283,6 +13240,11 @@
    ],
    "growth_type": "4",
    "signature_skills": 2,
+   "signature_moves": {
+    "1144": 1,
+    "1227": 1
+   },
+   "support_skill": "45",
    "memory": 22,
    "attribute": "neutral",
    "type": "vaccine",
@@ -9325,6 +13287,11 @@
    ],
    "growth_type": "3",
    "signature_skills": 2,
+   "signature_moves": {
+    "1145": 1,
+    "1226": 1
+   },
+   "support_skill": "46",
    "memory": 22,
    "attribute": "wind",
    "type": "vaccine",
@@ -9364,6 +13331,10 @@
    ],
    "growth_type": "3",
    "signature_skills": 1,
+   "signature_moves": {
+    "1148": 1
+   },
+   "support_skill": "71",
    "memory": 20,
    "attribute": "neutral",
    "type": "free",
@@ -9398,6 +13369,10 @@
    ],
    "growth_type": "9",
    "signature_skills": 1,
+   "signature_moves": {
+    "1208": 1
+   },
+   "support_skill": "72",
    "memory": 25,
    "attribute": "light",
    "type": "vaccine",
@@ -9437,6 +13412,10 @@
    ],
    "growth_type": "6",
    "signature_skills": 1,
+   "signature_moves": {
+    "1153": 1
+   },
+   "support_skill": "41",
    "memory": 20,
    "attribute": "light",
    "type": "vaccine",
@@ -9476,6 +13455,11 @@
    ],
    "growth_type": "2",
    "signature_skills": 2,
+   "signature_moves": {
+    "1326": 1,
+    "1327": 1
+   },
+   "support_skill": "42",
    "memory": 20,
    "attribute": "electric",
    "type": "virus",
@@ -9514,6 +13498,10 @@
    ],
    "growth_type": "2",
    "signature_skills": 1,
+   "signature_moves": {
+    "1158": 1
+   },
+   "support_skill": "11",
    "memory": 18,
    "attribute": "plant",
    "type": "virus",
@@ -9556,6 +13544,10 @@
    ],
    "growth_type": "3",
    "signature_skills": 1,
+   "signature_moves": {
+    "1162": 1
+   },
+   "support_skill": "13",
    "memory": 18,
    "attribute": "wind",
    "type": "data",
@@ -9596,6 +13588,10 @@
    ],
    "growth_type": "6",
    "signature_skills": 1,
+   "signature_moves": {
+    "1163": 1
+   },
+   "support_skill": "3",
    "memory": 18,
    "attribute": "light",
    "type": "data",
@@ -9636,6 +13632,10 @@
    ],
    "growth_type": "4",
    "signature_skills": 1,
+   "signature_moves": {
+    "1176": 1
+   },
+   "support_skill": "12",
    "memory": 18,
    "attribute": "electric",
    "type": "vaccine",
@@ -9676,6 +13676,10 @@
    ],
    "growth_type": "6",
    "signature_skills": 1,
+   "signature_moves": {
+    "1180": 1
+   },
+   "support_skill": "29",
    "memory": 18,
    "attribute": "dark",
    "type": "virus",
@@ -9719,6 +13723,10 @@
    ],
    "growth_type": "4",
    "signature_skills": 1,
+   "signature_moves": {
+    "1181": 1
+   },
+   "support_skill": "25",
    "memory": 18,
    "attribute": "plant",
    "type": "virus",
@@ -9762,6 +13770,10 @@
    ],
    "growth_type": "5",
    "signature_skills": 1,
+   "signature_moves": {
+    "1184": 1
+   },
+   "support_skill": "34",
    "memory": 16,
    "attribute": "neutral",
    "type": "data",
@@ -9801,6 +13813,10 @@
    ],
    "growth_type": "2",
    "signature_skills": 1,
+   "signature_moves": {
+    "1191": 1
+   },
+   "support_skill": "21",
    "memory": 18,
    "attribute": "electric",
    "type": "data",
@@ -9840,6 +13856,10 @@
    ],
    "growth_type": "7",
    "signature_skills": 1,
+   "signature_moves": {
+    "1200": 1
+   },
+   "support_skill": "38",
    "memory": 18,
    "attribute": "water",
    "type": "data",
@@ -9882,6 +13902,10 @@
    ],
    "growth_type": "6",
    "signature_skills": 1,
+   "signature_moves": {
+    "1213": 1
+   },
+   "support_skill": "69",
    "memory": 25,
    "attribute": "dark",
    "type": "virus",
@@ -9922,6 +13946,10 @@
    ],
    "growth_type": "2",
    "signature_skills": 1,
+   "signature_moves": {
+    "1372": 1
+   },
+   "support_skill": "75",
    "memory": 2,
    "attribute": "neutral",
    "type": "free",
@@ -9949,6 +13977,10 @@
    ],
    "growth_type": "2",
    "signature_skills": 1,
+   "signature_moves": {
+    "1240": 1
+   },
+   "support_skill": "75",
    "memory": 3,
    "attribute": "earth",
    "type": "free",
@@ -9986,6 +14018,10 @@
    ],
    "growth_type": "7",
    "signature_skills": 1,
+   "signature_moves": {
+    "1188": 1
+   },
+   "support_skill": "64",
    "memory": 22,
    "attribute": "dark",
    "type": "virus",
@@ -10028,6 +14064,10 @@
    ],
    "growth_type": "1",
    "signature_skills": 1,
+   "signature_moves": {
+    "1170": 1
+   },
+   "support_skill": "7",
    "memory": 18,
    "attribute": "earth",
    "type": "virus",
@@ -10069,6 +14109,10 @@
    ],
    "growth_type": "7",
    "signature_skills": 1,
+   "signature_moves": {
+    "1185": 1
+   },
+   "support_skill": "27",
    "memory": 18,
    "attribute": "water",
    "type": "data",
@@ -10110,6 +14154,10 @@
    ],
    "growth_type": "7",
    "signature_skills": 1,
+   "signature_moves": {
+    "1146": 1
+   },
+   "support_skill": "22",
    "memory": 16,
    "attribute": "electric",
    "type": "virus",
@@ -10150,6 +14198,10 @@
    ],
    "growth_type": "4",
    "signature_skills": 1,
+   "signature_moves": {
+    "1059": 1
+   },
+   "support_skill": "43",
    "memory": 6,
    "attribute": "earth",
    "type": "virus",
@@ -10190,6 +14242,10 @@
    ],
    "growth_type": "7",
    "signature_skills": 1,
+   "signature_moves": {
+    "1190": 1
+   },
+   "support_skill": "37",
    "memory": 20,
    "attribute": "light",
    "type": "vaccine",
@@ -10230,6 +14286,10 @@
    ],
    "growth_type": "3",
    "signature_skills": 1,
+   "signature_moves": {
+    "1086": 1
+   },
+   "support_skill": "26",
    "memory": 6,
    "attribute": "electric",
    "type": "virus",
@@ -10272,6 +14332,10 @@
    ],
    "growth_type": "5",
    "signature_skills": 1,
+   "signature_moves": {
+    "1048": 1
+   },
+   "support_skill": "35",
    "memory": 6,
    "attribute": "water",
    "type": "virus",
@@ -10312,6 +14376,10 @@
    ],
    "growth_type": "4",
    "signature_skills": 1,
+   "signature_moves": {
+    "1260": 1
+   },
+   "support_skill": "88",
    "memory": 5,
    "attribute": "dark",
    "type": "virus",
@@ -10351,6 +14419,10 @@
    ],
    "growth_type": "2",
    "signature_skills": 1,
+   "signature_moves": {
+    "1262": 1
+   },
+   "support_skill": "31",
    "memory": 4,
    "attribute": "neutral",
    "type": "vaccine",
@@ -10390,6 +14462,10 @@
    ],
    "growth_type": "1",
    "signature_skills": 1,
+   "signature_moves": {
+    "1362": 1
+   },
+   "support_skill": "75",
    "memory": 3,
    "attribute": "plant",
    "type": "free",
@@ -10426,6 +14502,10 @@
    ],
    "growth_type": "1",
    "signature_skills": 1,
+   "signature_moves": {
+    "1373": 1
+   },
+   "support_skill": "75",
    "memory": 3,
    "attribute": "plant",
    "type": "free",
@@ -10461,6 +14541,10 @@
    ],
    "growth_type": "7",
    "signature_skills": 1,
+   "signature_moves": {
+    "1363": 1
+   },
+   "support_skill": "75",
    "memory": 3,
    "attribute": "water",
    "type": "free",
@@ -10497,6 +14581,10 @@
    ],
    "growth_type": "6",
    "signature_skills": 1,
+   "signature_moves": {
+    "1364": 1
+   },
+   "support_skill": "75",
    "memory": 3,
    "attribute": "light",
    "type": "free",
@@ -10533,6 +14621,10 @@
    ],
    "growth_type": "6",
    "signature_skills": 1,
+   "signature_moves": {
+    "1321": 1
+   },
+   "support_skill": "15",
    "memory": 6,
    "attribute": "wind",
    "type": "vaccine",
@@ -10573,6 +14665,10 @@
    ],
    "growth_type": "9",
    "signature_skills": 1,
+   "signature_moves": {
+    "1005": 1
+   },
+   "support_skill": "12",
    "memory": 4,
    "attribute": "electric",
    "type": "data",
@@ -10614,6 +14710,10 @@
    ],
    "growth_type": "6",
    "signature_skills": 1,
+   "signature_moves": {
+    "1365": 1
+   },
+   "support_skill": "75",
    "memory": 3,
    "attribute": "dark",
    "type": "free",
@@ -10649,6 +14749,10 @@
    ],
    "growth_type": "3",
    "signature_skills": 1,
+   "signature_moves": {
+    "1008": 1
+   },
+   "support_skill": "16",
    "memory": 4,
    "attribute": "dark",
    "type": "virus",
@@ -10689,6 +14793,10 @@
    ],
    "growth_type": "7",
    "signature_skills": 1,
+   "signature_moves": {
+    "1115": 1
+   },
+   "support_skill": "36",
    "memory": 12,
    "attribute": "electric",
    "type": "virus",
@@ -10730,6 +14838,10 @@
    ],
    "growth_type": "7",
    "signature_skills": 1,
+   "signature_moves": {
+    "1006": 1
+   },
+   "support_skill": "27",
    "memory": 4,
    "attribute": "water",
    "type": "virus",
@@ -10769,6 +14881,10 @@
    ],
    "growth_type": "6",
    "signature_skills": 1,
+   "signature_moves": {
+    "1325": 1
+   },
+   "support_skill": "16",
    "memory": 12,
    "attribute": "dark",
    "type": "virus",
@@ -10811,6 +14927,10 @@
    ],
    "growth_type": "8",
    "signature_skills": 1,
+   "signature_moves": {
+    "1275": 1
+   },
+   "support_skill": "35",
    "memory": 6,
    "attribute": "earth",
    "type": "virus",
@@ -10853,6 +14973,10 @@
    ],
    "growth_type": "4",
    "signature_skills": 1,
+   "signature_moves": {
+    "1013": 1
+   },
+   "support_skill": "13",
    "memory": 5,
    "attribute": "earth",
    "type": "data",
@@ -10892,6 +15016,10 @@
    ],
    "growth_type": "1",
    "signature_skills": 1,
+   "signature_moves": {
+    "1118": 1
+   },
+   "support_skill": "25",
    "memory": 10,
    "attribute": "earth",
    "type": "data",
@@ -10936,6 +15064,10 @@
    ],
    "growth_type": "10",
    "signature_skills": 1,
+   "signature_moves": {
+    "1150": 1
+   },
+   "support_skill": "16",
    "memory": 20,
    "attribute": "dark",
    "type": "virus",
@@ -10979,6 +15111,10 @@
    ],
    "growth_type": "1",
    "signature_skills": 1,
+   "signature_moves": {
+    "1315": 1
+   },
+   "support_skill": "11",
    "memory": 4,
    "attribute": "plant",
    "type": "virus",
@@ -11017,6 +15153,10 @@
    ],
    "growth_type": "4",
    "signature_skills": 1,
+   "signature_moves": {
+    "1067": 1
+   },
+   "support_skill": "2",
    "memory": 6,
    "attribute": "electric",
    "type": "data",
@@ -11058,6 +15198,10 @@
    ],
    "growth_type": "3",
    "signature_skills": 1,
+   "signature_moves": {
+    "1012": 1
+   },
+   "support_skill": "30",
    "memory": 5,
    "attribute": "dark",
    "type": "free",
@@ -11097,6 +15241,10 @@
    ],
    "growth_type": "3",
    "signature_skills": 1,
+   "signature_moves": {
+    "1091": 1
+   },
+   "support_skill": "30",
    "memory": 14,
    "attribute": "dark",
    "type": "free",
@@ -11140,6 +15288,10 @@
    ],
    "growth_type": "8",
    "signature_skills": 1,
+   "signature_moves": {
+    "1357": 1
+   },
+   "support_skill": "75",
    "memory": 2,
    "attribute": "neutral",
    "type": "free",
@@ -11168,6 +15320,10 @@
    ],
    "growth_type": "3",
    "signature_skills": 1,
+   "signature_moves": {
+    "1053": 1
+   },
+   "support_skill": "30",
    "memory": 8,
    "attribute": "dark",
    "type": "free",
@@ -11211,6 +15367,10 @@
    ],
    "growth_type": "3",
    "signature_skills": 1,
+   "signature_moves": {
+    "1366": 1
+   },
+   "support_skill": "75",
    "memory": 3,
    "attribute": "dark",
    "type": "free",
@@ -11246,6 +15406,10 @@
    ],
    "growth_type": "3",
    "signature_skills": 1,
+   "signature_moves": {
+    "1171": 1
+   },
+   "support_skill": "30",
    "memory": 20,
    "attribute": "dark",
    "type": "free",
@@ -11290,6 +15454,10 @@
    ],
    "growth_type": "8",
    "signature_skills": 1,
+   "signature_moves": {
+    "1352": 1
+   },
+   "support_skill": "94",
    "memory": 18,
    "attribute": "light",
    "type": "free",
@@ -11324,6 +15492,10 @@
    ],
    "growth_type": "9",
    "signature_skills": 1,
+   "signature_moves": {
+    "1264": 1
+   },
+   "support_skill": "91",
    "memory": 8,
    "attribute": "fire",
    "type": "free",
@@ -11364,6 +15536,10 @@
    ],
    "growth_type": "10",
    "signature_skills": 1,
+   "signature_moves": {
+    "1294": 1
+   },
+   "support_skill": "93",
    "memory": 20,
    "attribute": "fire",
    "type": "free",
@@ -11405,6 +15581,10 @@
    ],
    "growth_type": "3",
    "signature_skills": 1,
+   "signature_moves": {
+    "1304": 1
+   },
+   "support_skill": "94",
    "memory": 18,
    "attribute": "light",
    "type": "free",
@@ -11447,6 +15627,10 @@
    ],
    "growth_type": "8",
    "signature_skills": 1,
+   "signature_moves": {
+    "1278": 1
+   },
+   "support_skill": "92",
    "memory": 14,
    "attribute": "fire",
    "type": "free",
@@ -11488,6 +15672,10 @@
    ],
    "growth_type": "2",
    "signature_skills": 1,
+   "signature_moves": {
+    "1266": 1
+   },
+   "support_skill": "91",
    "memory": 8,
    "attribute": "light",
    "type": "free",
@@ -11528,6 +15716,10 @@
    ],
    "growth_type": "5",
    "signature_skills": 1,
+   "signature_moves": {
+    "1279": 1
+   },
+   "support_skill": "92",
    "memory": 14,
    "attribute": "light",
    "type": "free",
@@ -11569,6 +15761,10 @@
    ],
    "growth_type": "2",
    "signature_skills": 1,
+   "signature_moves": {
+    "1341": 1
+   },
+   "support_skill": "102",
    "memory": 5,
    "attribute": "fire",
    "type": "free",
@@ -11605,6 +15801,11 @@
    ],
    "growth_type": "9",
    "signature_skills": 2,
+   "signature_moves": {
+    "1342": 1,
+    "1343": 1
+   },
+   "support_skill": "102",
    "memory": 20,
    "attribute": "fire",
    "type": "free",
@@ -11643,6 +15844,10 @@
    ],
    "growth_type": "2",
    "signature_skills": 1,
+   "signature_moves": {
+    "1023": 1
+   },
+   "support_skill": "58",
    "memory": 5,
    "attribute": "fire",
    "type": "data",
@@ -11683,6 +15888,11 @@
    ],
    "growth_type": "2",
    "signature_skills": 2,
+   "signature_moves": {
+    "1156": 1,
+    "1225": 1
+   },
+   "support_skill": "50",
    "memory": 22,
    "attribute": "fire",
    "type": "data",
@@ -11723,6 +15933,10 @@
    ],
    "growth_type": "2",
    "signature_skills": 1,
+   "signature_moves": {
+    "1348": 1
+   },
+   "support_skill": "104",
    "memory": 5,
    "attribute": "neutral",
    "type": "vaccine",
@@ -11761,6 +15975,10 @@
    ],
    "growth_type": "2",
    "signature_skills": 1,
+   "signature_moves": {
+    "1349": 1
+   },
+   "support_skill": "104",
    "memory": 8,
    "attribute": "neutral",
    "type": "vaccine",
@@ -11800,6 +16018,10 @@
    ],
    "growth_type": "2",
    "signature_skills": 1,
+   "signature_moves": {
+    "1350": 1
+   },
+   "support_skill": "104",
    "memory": 14,
    "attribute": "neutral",
    "type": "vaccine",
@@ -11842,6 +16064,10 @@
    ],
    "growth_type": "2",
    "signature_skills": 1,
+   "signature_moves": {
+    "1351": 1
+   },
+   "support_skill": "104",
    "memory": 20,
    "attribute": "neutral",
    "type": "vaccine",
@@ -11882,6 +16108,10 @@
    ],
    "growth_type": "8",
    "signature_skills": 1,
+   "signature_moves": {
+    "1017": 1
+   },
+   "support_skill": "5",
    "memory": 4,
    "attribute": "wind",
    "type": "vaccine",
@@ -11920,6 +16150,10 @@
    ],
    "growth_type": "8",
    "signature_skills": 1,
+   "signature_moves": {
+    "1081": 1
+   },
+   "support_skill": "14",
    "memory": 8,
    "attribute": "wind",
    "type": "vaccine",
@@ -11959,6 +16193,11 @@
    ],
    "growth_type": "8",
    "signature_skills": 2,
+   "signature_moves": {
+    "1205": 1,
+    "1232": 1
+   },
+   "support_skill": "60",
    "memory": 22,
    "attribute": "dark",
    "type": "virus",
@@ -11999,6 +16238,10 @@
    ],
    "growth_type": "4",
    "signature_skills": 1,
+   "signature_moves": {
+    "1159": 1
+   },
+   "support_skill": "2",
    "memory": 18,
    "attribute": "electric",
    "type": "data",
@@ -12038,6 +16281,10 @@
    ],
    "growth_type": "8",
    "signature_skills": 1,
+   "signature_moves": {
+    "1027": 1
+   },
+   "support_skill": "14",
    "memory": 5,
    "attribute": "wind",
    "type": "vaccine",
@@ -12075,6 +16322,10 @@
    ],
    "growth_type": "8",
    "signature_skills": 1,
+   "signature_moves": {
+    "1031": 1
+   },
+   "support_skill": "14",
    "memory": 5,
    "attribute": "wind",
    "type": "free",
@@ -12114,6 +16365,10 @@
    ],
    "growth_type": "5",
    "signature_skills": 1,
+   "signature_moves": {
+    "1003": 1
+   },
+   "support_skill": "2",
    "memory": 4,
    "attribute": "earth",
    "type": "free",
@@ -12155,6 +16410,10 @@
    ],
    "growth_type": "5",
    "signature_skills": 1,
+   "signature_moves": {
+    "1019": 1
+   },
+   "support_skill": "2",
    "memory": 4,
    "attribute": "neutral",
    "type": "vaccine",
@@ -12195,6 +16454,10 @@
    ],
    "growth_type": "7",
    "signature_skills": 1,
+   "signature_moves": {
+    "1016": 1
+   },
+   "support_skill": "10",
    "memory": 4,
    "attribute": "water",
    "type": "virus",
@@ -12234,6 +16497,10 @@
    ],
    "growth_type": "9",
    "signature_skills": 1,
+   "signature_moves": {
+    "1049": 1
+   },
+   "support_skill": "5",
    "memory": 6,
    "attribute": "electric",
    "type": "vaccine",
@@ -12275,6 +16542,10 @@
    ],
    "growth_type": "5",
    "signature_skills": 1,
+   "signature_moves": {
+    "1038": 1
+   },
+   "support_skill": "2",
    "memory": 6,
    "attribute": "earth",
    "type": "free",
@@ -12317,6 +16588,10 @@
    ],
    "growth_type": "2",
    "signature_skills": 1,
+   "signature_moves": {
+    "1241": 1
+   },
+   "support_skill": "1",
    "memory": 8,
    "attribute": "fire",
    "type": "virus",
@@ -12358,6 +16633,10 @@
    ],
    "growth_type": "9",
    "signature_skills": 1,
+   "signature_moves": {
+    "1242": 1
+   },
+   "support_skill": "28",
    "memory": 5,
    "attribute": "fire",
    "type": "virus",
@@ -12397,6 +16676,10 @@
    ],
    "growth_type": "8",
    "signature_skills": 1,
+   "signature_moves": {
+    "1243": 1
+   },
+   "support_skill": "28",
    "memory": 8,
    "attribute": "fire",
    "type": "virus",
@@ -12438,6 +16721,10 @@
    ],
    "growth_type": "3",
    "signature_skills": 1,
+   "signature_moves": {
+    "1244": 1
+   },
+   "support_skill": "28",
    "memory": 12,
    "attribute": "earth",
    "type": "virus",
@@ -12481,6 +16768,10 @@
    ],
    "growth_type": "4",
    "signature_skills": 1,
+   "signature_moves": {
+    "1114": 1
+   },
+   "support_skill": "2",
    "memory": 12,
    "attribute": "neutral",
    "type": "data",
@@ -12525,6 +16816,10 @@
    ],
    "growth_type": "2",
    "signature_skills": 1,
+   "signature_moves": {
+    "1101": 1
+   },
+   "support_skill": "31",
    "memory": 14,
    "attribute": "dark",
    "type": "vaccine",
@@ -12569,6 +16864,10 @@
    ],
    "growth_type": "8",
    "signature_skills": 1,
+   "signature_moves": {
+    "1104": 1
+   },
+   "support_skill": "14",
    "memory": 14,
    "attribute": "wind",
    "type": "free",
@@ -12613,6 +16912,10 @@
    ],
    "growth_type": "8",
    "signature_skills": 1,
+   "signature_moves": {
+    "1135": 1
+   },
+   "support_skill": "14",
    "memory": 12,
    "attribute": "wind",
    "type": "vaccine",
@@ -12656,6 +16959,10 @@
    ],
    "growth_type": "9",
    "signature_skills": 1,
+   "signature_moves": {
+    "1138": 1
+   },
+   "support_skill": "5",
    "memory": 12,
    "attribute": "electric",
    "type": "vaccine",
@@ -12698,6 +17005,10 @@
    ],
    "growth_type": "5",
    "signature_skills": 1,
+   "signature_moves": {
+    "1102": 1
+   },
+   "support_skill": "15",
    "memory": 14,
    "attribute": "light",
    "type": "free",
@@ -12739,6 +17050,10 @@
    ],
    "growth_type": "6",
    "signature_skills": 1,
+   "signature_moves": {
+    "1143": 1
+   },
+   "support_skill": "29",
    "memory": 12,
    "attribute": "dark",
    "type": "virus",
@@ -12780,6 +17095,10 @@
    ],
    "growth_type": "8",
    "signature_skills": 1,
+   "signature_moves": {
+    "1099": 1
+   },
+   "support_skill": "26",
    "memory": 12,
    "attribute": "electric",
    "type": "virus",
@@ -12823,6 +17142,10 @@
    ],
    "growth_type": "5",
    "signature_skills": 1,
+   "signature_moves": {
+    "1245": 1
+   },
+   "support_skill": "20",
    "memory": 4,
    "attribute": "light",
    "type": "vaccine",
@@ -12863,6 +17186,10 @@
    ],
    "growth_type": "5",
    "signature_skills": 1,
+   "signature_moves": {
+    "1246": 1
+   },
+   "support_skill": "32",
    "memory": 6,
    "attribute": "electric",
    "type": "virus",
@@ -12904,6 +17231,10 @@
    ],
    "growth_type": "10",
    "signature_skills": 1,
+   "signature_moves": {
+    "1247": 1
+   },
+   "support_skill": "18",
    "memory": 8,
    "attribute": "water",
    "type": "virus",
@@ -12946,6 +17277,10 @@
    ],
    "growth_type": "8",
    "signature_skills": 1,
+   "signature_moves": {
+    "1088": 1
+   },
+   "support_skill": "39",
    "memory": 12,
    "attribute": "neutral",
    "type": "data",
@@ -12991,6 +17326,10 @@
    ],
    "growth_type": "9",
    "signature_skills": 1,
+   "signature_moves": {
+    "1147": 1
+   },
+   "support_skill": "70",
    "memory": 20,
    "attribute": "fire",
    "type": "free",
@@ -13034,6 +17373,10 @@
    ],
    "growth_type": "6",
    "signature_skills": 1,
+   "signature_moves": {
+    "1239": 1
+   },
+   "support_skill": "77",
    "memory": 20,
    "attribute": "water",
    "type": "data",
@@ -13075,6 +17418,11 @@
    ],
    "growth_type": "5",
    "signature_skills": 2,
+   "signature_moves": {
+    "1160": 1,
+    "1230": 1
+   },
+   "support_skill": "51",
    "memory": 22,
    "attribute": "earth",
    "type": "vaccine",
@@ -13114,6 +17462,10 @@
    ],
    "growth_type": "6",
    "signature_skills": 1,
+   "signature_moves": {
+    "1161": 1
+   },
+   "support_skill": "39",
    "memory": 20,
    "attribute": "light",
    "type": "vaccine",
@@ -13154,6 +17506,10 @@
    ],
    "growth_type": "2",
    "signature_skills": 1,
+   "signature_moves": {
+    "1165": 1
+   },
+   "support_skill": "31",
    "memory": 18,
    "attribute": "light",
    "type": "vaccine",
@@ -13197,6 +17553,11 @@
    ],
    "growth_type": "3",
    "signature_skills": 2,
+   "signature_moves": {
+    "1174": 1,
+    "1231": 1
+   },
+   "support_skill": "55",
    "memory": 22,
    "attribute": "wind",
    "type": "data",
@@ -13238,6 +17599,11 @@
    ],
    "growth_type": "6",
    "signature_skills": 2,
+   "signature_moves": {
+    "1175": 1,
+    "1234": 1
+   },
+   "support_skill": "56",
    "memory": 22,
    "attribute": "light",
    "type": "data",
@@ -13280,6 +17646,10 @@
    ],
    "growth_type": "8",
    "signature_skills": 1,
+   "signature_moves": {
+    "1204": 1
+   },
+   "support_skill": "14",
    "memory": 18,
    "attribute": "wind",
    "type": "vaccine",
@@ -13321,6 +17691,10 @@
    ],
    "growth_type": "9",
    "signature_skills": 1,
+   "signature_moves": {
+    "1168": 1
+   },
+   "support_skill": "5",
    "memory": 18,
    "attribute": "electric",
    "type": "vaccine",
@@ -13360,6 +17734,10 @@
    ],
    "growth_type": "6",
    "signature_skills": 1,
+   "signature_moves": {
+    "1207": 1
+   },
+   "support_skill": "17",
    "memory": 18,
    "attribute": "plant",
    "type": "data",
@@ -13399,6 +17777,10 @@
    ],
    "growth_type": "8",
    "signature_skills": 1,
+   "signature_moves": {
+    "1211": 1
+   },
+   "support_skill": "57",
    "memory": 25,
    "attribute": "earth",
    "type": "data",
@@ -13433,6 +17815,10 @@
    ],
    "growth_type": "3",
    "signature_skills": 1,
+   "signature_moves": {
+    "1154": 1
+   },
+   "support_skill": "42",
    "memory": 18,
    "attribute": "fire",
    "type": "virus",
@@ -13474,6 +17860,10 @@
    ],
    "growth_type": "3",
    "signature_skills": 1,
+   "signature_moves": {
+    "1169": 1
+   },
+   "support_skill": "26",
    "memory": 18,
    "attribute": "electric",
    "type": "virus",
@@ -13516,6 +17906,10 @@
    ],
    "growth_type": "3",
    "signature_skills": 1,
+   "signature_moves": {
+    "1194": 1
+   },
+   "support_skill": "8",
    "memory": 20,
    "attribute": "neutral",
    "type": "virus",
@@ -13557,6 +17951,10 @@
    ],
    "growth_type": "10",
    "signature_skills": 1,
+   "signature_moves": {
+    "1192": 1
+   },
+   "support_skill": "73",
    "memory": 22,
    "attribute": "neutral",
    "type": "vaccine",
@@ -13597,6 +17995,11 @@
    ],
    "growth_type": "3",
    "signature_skills": 2,
+   "signature_moves": {
+    "1177": 1,
+    "1235": 1
+   },
+   "support_skill": "76",
    "memory": 22,
    "attribute": "neutral",
    "type": "data",
@@ -13636,6 +18039,10 @@
    ],
    "growth_type": "10",
    "signature_skills": 1,
+   "signature_moves": {
+    "1035": 1
+   },
+   "support_skill": "13",
    "memory": 4,
    "attribute": "earth",
    "type": "data",
@@ -13676,6 +18083,10 @@
    ],
    "growth_type": "8",
    "signature_skills": 1,
+   "signature_moves": {
+    "1078": 1
+   },
+   "support_skill": "106",
    "memory": 6,
    "attribute": "neutral",
    "type": "virus",
@@ -13715,6 +18126,10 @@
    ],
    "growth_type": "5",
    "signature_skills": 1,
+   "signature_moves": {
+    "1120": 1
+   },
+   "support_skill": "35",
    "memory": 10,
    "attribute": "dark",
    "type": "virus",
@@ -13755,6 +18170,10 @@
    ],
    "growth_type": "7",
    "signature_skills": 1,
+   "signature_moves": {
+    "1157": 1
+   },
+   "support_skill": "18",
    "memory": 18,
    "attribute": "dark",
    "type": "data",
@@ -13795,6 +18214,10 @@
    ],
    "growth_type": "7",
    "signature_skills": 1,
+   "signature_moves": {
+    "1066": 1
+   },
+   "support_skill": "18",
    "memory": 8,
    "attribute": "water",
    "type": "vaccine",
@@ -13835,6 +18258,10 @@
    ],
    "growth_type": "4",
    "signature_skills": 1,
+   "signature_moves": {
+    "1090": 1
+   },
+   "support_skill": "13",
    "memory": 12,
    "attribute": "earth",
    "type": "data",
@@ -13878,6 +18305,11 @@
    ],
    "growth_type": "4",
    "signature_skills": 2,
+   "signature_moves": {
+    "1209": 1,
+    "1210": 1
+   },
+   "support_skill": "49",
    "memory": 25,
    "attribute": "dark",
    "type": "vaccine",
@@ -13918,6 +18350,10 @@
    ],
    "growth_type": "4",
    "signature_skills": 1,
+   "signature_moves": {
+    "1316": 1
+   },
+   "support_skill": "10",
    "memory": 6,
    "attribute": "water",
    "type": "data",
@@ -13957,6 +18393,10 @@
    ],
    "growth_type": "9",
    "signature_skills": 1,
+   "signature_moves": {
+    "1320": 1
+   },
+   "support_skill": "13",
    "memory": 6,
    "attribute": "earth",
    "type": "data",
@@ -13997,6 +18437,10 @@
    ],
    "growth_type": "5",
    "signature_skills": 1,
+   "signature_moves": {
+    "1317": 1
+   },
+   "support_skill": "2",
    "memory": 6,
    "attribute": "electric",
    "type": "free",
@@ -14037,6 +18481,10 @@
    ],
    "growth_type": "2",
    "signature_skills": 1,
+   "signature_moves": {
+    "1001": 1
+   },
+   "support_skill": "9",
    "memory": 5,
    "attribute": "fire",
    "type": "vaccine",
@@ -14070,6 +18518,10 @@
    ],
    "growth_type": "2",
    "signature_skills": 1,
+   "signature_moves": {
+    "1001": 1
+   },
+   "support_skill": "9",
    "memory": 5,
    "attribute": "fire",
    "type": "vaccine",
@@ -14103,6 +18555,10 @@
    ],
    "growth_type": "2",
    "signature_skills": 1,
+   "signature_moves": {
+    "1001": 1
+   },
+   "support_skill": "9",
    "memory": 5,
    "attribute": "fire",
    "type": "vaccine",
@@ -14136,6 +18592,10 @@
    ],
    "growth_type": "2",
    "signature_skills": 1,
+   "signature_moves": {
+    "1001": 1
+   },
+   "support_skill": "9",
    "memory": 5,
    "attribute": "fire",
    "type": "vaccine",
@@ -14169,6 +18629,10 @@
    ],
    "growth_type": "2",
    "signature_skills": 1,
+   "signature_moves": {
+    "1001": 1
+   },
+   "support_skill": "9",
    "memory": 5,
    "attribute": "fire",
    "type": "vaccine",
@@ -14202,6 +18666,10 @@
    ],
    "growth_type": "9",
    "signature_skills": 1,
+   "signature_moves": {
+    "1331": 1
+   },
+   "support_skill": "99",
    "memory": 25,
    "attribute": "neutral",
    "type": "vaccine",
@@ -14242,6 +18710,10 @@
    ],
    "growth_type": "2",
    "signature_skills": 1,
+   "signature_moves": {
+    "1250": 1
+   },
+   "support_skill": "80",
    "memory": 18,
    "attribute": "electric",
    "type": "virus",
@@ -14283,6 +18755,11 @@
    ],
    "growth_type": "3",
    "signature_skills": 2,
+   "signature_moves": {
+    "1251": 1,
+    "1252": 1
+   },
+   "support_skill": "81",
    "memory": 25,
    "attribute": "neutral",
    "type": "vaccine",
@@ -14321,6 +18798,10 @@
    ],
    "growth_type": "3",
    "signature_skills": 1,
+   "signature_moves": {
+    "1253": 1
+   },
+   "support_skill": "82",
    "memory": 18,
    "attribute": "wind",
    "type": "free",
@@ -14362,6 +18843,10 @@
    ],
    "growth_type": "6",
    "signature_skills": 1,
+   "signature_moves": {
+    "1248": 1
+   },
+   "support_skill": "78",
    "memory": 20,
    "attribute": "dark",
    "type": "virus",
@@ -14401,6 +18886,10 @@
    ],
    "growth_type": "3",
    "signature_skills": 1,
+   "signature_moves": {
+    "1249": 1
+   },
+   "support_skill": "79",
    "memory": 25,
    "attribute": "dark",
    "type": "virus",
@@ -14440,6 +18929,10 @@
    ],
    "growth_type": "3",
    "signature_skills": 1,
+   "signature_moves": {
+    "1254": 1
+   },
+   "support_skill": "83",
    "memory": 22,
    "attribute": "fire",
    "type": "vaccine",
@@ -14478,6 +18971,10 @@
    ],
    "growth_type": "10",
    "signature_skills": 1,
+   "signature_moves": {
+    "1255": 1
+   },
+   "support_skill": "84",
    "memory": 20,
    "attribute": "light",
    "type": "data",
@@ -14516,6 +19013,10 @@
    ],
    "growth_type": "8",
    "signature_skills": 1,
+   "signature_moves": {
+    "1256": 1
+   },
+   "support_skill": "85",
    "memory": 20,
    "attribute": "wind",
    "type": "vaccine",
@@ -14554,6 +19055,10 @@
    ],
    "growth_type": "9",
    "signature_skills": 1,
+   "signature_moves": {
+    "1257": 1
+   },
+   "support_skill": "86",
    "memory": 20,
    "attribute": "plant",
    "type": "data",
@@ -14592,6 +19097,11 @@
    ],
    "growth_type": "7",
    "signature_skills": 2,
+   "signature_moves": {
+    "1335": 1,
+    "1336": 1
+   },
+   "support_skill": "101",
    "memory": 4,
    "attribute": "light",
    "type": "vaccine",
@@ -14631,6 +19141,11 @@
    ],
    "growth_type": "6",
    "signature_skills": 2,
+   "signature_moves": {
+    "1337": 1,
+    "1338": 1
+   },
+   "support_skill": "100",
    "memory": 18,
    "attribute": "light",
    "type": "vaccine",
@@ -14669,6 +19184,11 @@
    ],
    "growth_type": "8",
    "signature_skills": 2,
+   "signature_moves": {
+    "1333": 1,
+    "1334": 1
+   },
+   "support_skill": "101",
    "memory": 6,
    "attribute": "light",
    "type": "virus",
@@ -14709,6 +19229,11 @@
    ],
    "growth_type": "3",
    "signature_skills": 2,
+   "signature_moves": {
+    "1339": 1,
+    "1340": 1
+   },
+   "support_skill": "100",
    "memory": 18,
    "attribute": "light",
    "type": "virus",
@@ -14747,6 +19272,11 @@
    ],
    "growth_type": "11",
    "signature_skills": 2,
+   "signature_moves": {
+    "1353": 1,
+    "1376": 1
+   },
+   "support_skill": "109",
    "memory": 6,
    "attribute": "neutral",
    "type": "vaccine",
@@ -14777,6 +19307,11 @@
    ],
    "growth_type": "11",
    "signature_skills": 2,
+   "signature_moves": {
+    "1377": 1,
+    "1378": 1
+   },
+   "support_skill": "113",
    "memory": 6,
    "attribute": "dark",
    "type": "virus",
@@ -14807,6 +19342,11 @@
    ],
    "growth_type": "11",
    "signature_skills": 2,
+   "signature_moves": {
+    "1175": 1,
+    "1234": 1
+   },
+   "support_skill": "114",
    "memory": 6,
    "attribute": "light",
    "type": "data",
@@ -14837,6 +19377,11 @@
    ],
    "growth_type": "11",
    "signature_skills": 2,
+   "signature_moves": {
+    "1344": 1,
+    "1345": 1
+   },
+   "support_skill": "110",
    "memory": 6,
    "attribute": "light",
    "type": "vaccine",
@@ -14867,6 +19412,11 @@
    ],
    "growth_type": "11",
    "signature_skills": 2,
+   "signature_moves": {
+    "1374": 1,
+    "1375": 1
+   },
+   "support_skill": "111",
    "memory": 6,
    "attribute": "light",
    "type": "virus",
