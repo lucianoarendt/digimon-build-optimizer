@@ -392,6 +392,16 @@ function setFullscreen(on) {
   $("tz-fs").title = $("tz-fs").ariaLabel = t(on ? "fs_exit" : "fs_enter");
   requestAnimationFrame(() => centerSelected());
 }
+// em tela cheia dá para minimizar o painel de detalhes (fica guardado no navegador)
+const DET_KEY = "dbo:tree:details-min";
+function setDetailsMin(min) {
+  $("tree-box").classList.toggle("det-min", min);
+  $("tz-det").setAttribute("aria-pressed", String(!min));
+  $("tz-det").title = $("tz-det").ariaLabel = t(min ? "det_show" : "det_hide");
+  try { localStorage.setItem(DET_KEY, min ? "1" : ""); } catch { /* sem localStorage */ }
+}
+$("tz-det").addEventListener("click", () => { setDetailsMin(!$("tree-box").classList.contains("det-min")); requestAnimationFrame(() => centerSelected(true)); });
+try { if (localStorage.getItem(DET_KEY)) setDetailsMin(true); } catch { /* sem localStorage */ }
 $("tz-fs").addEventListener("click", () => setFullscreen(!$("tree-box").classList.contains("fs")));
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape") return;
