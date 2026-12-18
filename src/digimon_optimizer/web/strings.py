@@ -241,6 +241,7 @@ S: dict[str, tuple[str, str]] = {
                       "<b>→</b> Digivolves · <b>←</b> De-Digivolves, no requirements"),
     "tree.leg_special": ("item, DNA, Mode Change ou HM", "item, DNA, Mode Change or HM"),
     "tree.det_hide": ("Esconder os detalhes", "Hide the details"),
+    "tree.det_label": ("Detalhes", "Details"),
     "tree.recenter": ("Centralizar no selecionado", "Center on the selected one"),
     "tree.hint": ("Arraste para andar, use dois dedos para aproximar e toque num Digimon para ir até ele. "
                   "Os detalhes ficam logo abaixo da árvore.",

@@ -50,7 +50,6 @@
           <span class="sep" aria-hidden="true"></span>
           <button type="button" id="tz-center" title="{{tree.recenter}}" aria-label="{{tree.recenter}}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
           <button type="button" id="tz-fit" title="{{opt.zoom_fit}}" aria-label="{{opt.zoom_fit}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4"/><rect x="8" y="9" width="8" height="6" rx="1"/></svg></button>
-          <button type="button" id="tz-det" title="{{tree.det_hide}}" aria-label="{{tree.det_hide}}" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></svg></button>
           <button type="button" id="tz-fs" title="{{opt.fs_enter}}" aria-label="{{opt.fs_enter}}" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fs-on" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fs-off" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>
         </div>
       </div>
@@ -64,6 +63,9 @@
       </div>
       <p class="mobile-hint tree-hint">{{tree.hint}}</p>
     </div>
+    <button type="button" class="det-tab" id="tz-det" title="{{tree.det_hide}}" aria-label="{{tree.det_hide}}" aria-expanded="true" aria-controls="tree-detail">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg><span>{{tree.det_label}}</span>
+    </button>
   </section>
 
   <section class="card" id="tree-detail" hidden></section>
@@ -71,6 +73,6 @@
 
 <datalist id="species-list"></datalist>
 {{@footer}}
-<script src="/static/tree.js?v=20"></script>
+<script src="/static/tree.js?v=21"></script>
 </body>
 </html>

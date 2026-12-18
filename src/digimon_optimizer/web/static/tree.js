@@ -396,7 +396,7 @@ function setFullscreen(on) {
 const DET_KEY = "dbo:tree:details-min";
 function setDetailsMin(min) {
   $("tree-box").classList.toggle("det-min", min);
-  $("tz-det").setAttribute("aria-pressed", String(!min));
+  $("tz-det").setAttribute("aria-expanded", String(!min));
   $("tz-det").title = $("tz-det").ariaLabel = t(min ? "det_show" : "det_hide");
   try { localStorage.setItem(DET_KEY, min ? "1" : ""); } catch { /* sem localStorage */ }
 }
