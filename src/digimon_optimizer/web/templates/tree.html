@@ -13,20 +13,21 @@
 <div class="tree-page">
   <p id="tree-back" class="jump tree-back" hidden></p>
   <form id="tree-form" class="card tree-controls" autocomplete="off">
-    <label>Digimon
+    <label class="tree-search">Digimon
       <div class="row">
         <input id="tree-search" list="species-list" placeholder="{{ph.lilithmon}}" aria-label="Digimon">
         <button type="submit">{{tree.view}}</button>
       </div>
     </label>
-    <label>{{tree.depth}}
-      <select id="tree-depth">
-        <option value="1">1</option>
-        <option value="2" selected>2</option>
-        <option value="3">3</option>
-      </select>
-    </label>
-    <div class="tree-hist">
+    <fieldset class="seg tree-depth">
+      <legend>{{tree.depth}}</legend>
+      <div class="seg-opts" id="tree-depth">
+        <label class="inline"><input type="radio" name="depth" value="1"> 1</label>
+        <label class="inline"><input type="radio" name="depth" value="2" checked> 2</label>
+        <label class="inline"><input type="radio" name="depth" value="3"> 3</label>
+      </div>
+    </fieldset>
+    <div class="tree-hist" hidden>
       <span class="muted">{{tree.visited}}</span>
       <span id="tree-history"></span>
     </div>
@@ -34,17 +35,33 @@
 
   <p id="tree-status" class="muted" aria-live="polite"></p>
 
-  <section class="card" id="tree-card" hidden>
-    <p class="legend">
-      <span>{{tree.leg_from}}</span>
-      <span>{{tree.leg_to}}</span>
-      <span class="cam-badge">CAM</span>
-      <span class="badge">★ item / quest / DNA</span>
-    </p>
-    <p class="mobile-hint">{{tree.hint}}</p>
-    <div class="tree-wrap" id="tree-wrap">
-      <svg id="tree-lines" aria-hidden="true"></svg>
-      <div id="tree-cols" class="tree-cols"></div>
+  <section class="tree-box" id="tree-box" hidden>
+    <div class="tree-view">
+      <div class="tree-bar">
+        <p class="legend tree-legend">
+          <span>{{tree.leg_line}}</span>
+          <span class="cam-badge">CAM</span>
+          <span class="badge">★ {{tree.leg_special}}</span>
+        </p>
+        <div class="graph-tools" role="toolbar" aria-label="{{opt.zoom_bar}}">
+          <button type="button" id="tz-out" title="{{opt.zoom_out}}" aria-label="{{opt.zoom_out}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+          <button type="button" id="tz-pct" class="pct" title="{{opt.zoom_reset}}">100%</button>
+          <button type="button" id="tz-in" title="{{opt.zoom_in}}" aria-label="{{opt.zoom_in}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+          <span class="sep" aria-hidden="true"></span>
+          <button type="button" id="tz-center" title="{{tree.recenter}}" aria-label="{{tree.recenter}}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
+          <button type="button" id="tz-fit" title="{{opt.zoom_fit}}" aria-label="{{opt.zoom_fit}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4"/><rect x="8" y="9" width="8" height="6" rx="1"/></svg></button>
+          <button type="button" id="tz-fs" title="{{opt.fs_enter}}" aria-label="{{opt.fs_enter}}" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fs-on" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fs-off" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>
+        </div>
+      </div>
+      <div class="tree-wrap" id="tree-wrap">
+        <div class="tree-stage" id="tree-stage">
+          <div class="tree-canvas" id="tree-canvas">
+            <svg id="tree-lines" aria-hidden="true"></svg>
+            <div id="tree-cols" class="tree-cols"></div>
+          </div>
+        </div>
+      </div>
+      <p class="mobile-hint tree-hint">{{tree.hint}}</p>
     </div>
   </section>
 
@@ -53,6 +70,6 @@
 
 <datalist id="species-list"></datalist>
 {{@footer}}
-<script src="/static/tree.js?v=16"></script>
+<script src="/static/tree.js?v=18"></script>
 </body>
 </html>
