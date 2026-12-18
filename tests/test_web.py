@@ -179,6 +179,13 @@ HM_LINE = {"Arcadiamon In-Tr.", "Arcadiamon Rookie", "Arcadiamon Champion", "Arc
 
 
 def test_hackers_memory_option():
+    import pytest
+
+    from digimon_optimizer.core.fast import find_binary
+
+    # com exp_per_battle a busca é só no Rust: sem o binário a API devolve erro em vez do caminho
+    if not find_binary():
+        pytest.skip("binário Rust não compilado")
     # Rosemon BM com Acceleration Boost: com tudo liberado o caminho passa pela Arcadiamon Rookie
     # (devolvendo de Leomon); sem o Hacker's Memory ela não pode aparecer.
     body = {"target": "Rosemon BM", "skills": ["Acceleration Boost"], "step_cost": 0, "exp_per_battle": 45000}
