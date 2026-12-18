@@ -776,9 +776,20 @@ $("steps").addEventListener("click", (e) => {
   li.classList.add("pinned");
   clearTimeout(hoverT); hoverKey = ""; waitMove = true;
   focusGraph(null);
-  $("graph-box").scrollIntoView({ block: "start", behavior: "smooth" });
-  revealNode(pinned.nodes[0]);
+  // a página ancora no card do caminho e o mapa centraliza o Digimon do passo
+  $("path-card").scrollIntoView({ block: "start", behavior: "smooth" });
+  centerNode(pinned.nodes[0]);
 });
+function centerNode(id) {
+  const n = graph?.svg.querySelector(`.node[data-id="${CSS.escape(id)}"] .nbox`);
+  if (!n) return;
+  const w = wrapEl.getBoundingClientRect(), r = n.getBoundingClientRect();
+  wrapEl.scrollTo({
+    left: wrapEl.scrollLeft + (r.left + r.width / 2) - (w.left + w.width / 2),
+    top: wrapEl.scrollTop + (r.top + r.height / 2) - (w.top + w.height / 2),
+    behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+  });
+}
 
 // ---------- navegação no mapa: zoom, ajustar, tela cheia, arrastar ----------
 // O zoom muda só o tamanho em que o SVG é mostrado (o desenho é o mesmo); a caixa rola por cima dele.
