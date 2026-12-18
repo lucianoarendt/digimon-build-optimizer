@@ -566,8 +566,8 @@ function drawGraph(g) {
   }
   svg.querySelectorAll(".col-band").forEach((b) => b.setAttribute("height", H - 16));
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-  svg.setAttribute("width", W);
-  svg.setAttribute("height", H);
+  graph.W = W; graph.H = H;
+  initZoom();
   focusGraph(null);
 }
 
@@ -670,7 +670,10 @@ function revealNode(id) {
   if (r.left < w.left || r.right > w.right) wrap.scrollLeft += (r.left + r.width / 2) - (w.left + w.width / 2);
   if (r.top < w.top || r.bottom > w.bottom) wrap.scrollTop += (r.top + r.height / 2) - (w.top + w.height / 2);
   // no celular a folha ocupa a metade de baixo da tela: o Digimon tem que ficar na metade de cima
-  if (sheet.matches) {
+  if (sheet.matches && $("graph-box").classList.contains("fs")) {
+    const r2 = n.getBoundingClientRect();
+    wrap.scrollTop += r2.top - innerHeight * 0.2;
+  } else if (sheet.matches) {
     const r2 = n.getBoundingClientRect();
     if (r2.top < 70 || r2.bottom > innerHeight * 0.45) window.scrollBy({ top: r2.top - 90, behavior: "smooth" });
   }
@@ -776,6 +779,102 @@ $("steps").addEventListener("click", (e) => {
   $("graph-box").scrollIntoView({ block: "start", behavior: "smooth" });
   revealNode(pinned.nodes[0]);
 });
+
+// ---------- navegação no mapa: zoom, ajustar, tela cheia, arrastar ----------
+// O zoom muda só o tamanho em que o SVG é mostrado (o desenho é o mesmo); a caixa rola por cima dele.
+let zoom = 1;
+const ZMIN = 0.25, ZMAX = 2.5;
+const wrapEl = $("graph-wrap");
+function setZoom(z, cx, cy) {
+  if (!graph?.W) return;
+  z = Math.min(ZMAX, Math.max(ZMIN, Math.round(z * 100) / 100));
+  const r = wrapEl.getBoundingClientRect();
+  // ponto da tela que deve ficar parado (centro da caixa, a pinça ou o mouse)
+  const px = cx ?? r.width / 2, py = cy ?? r.height / 2;
+  const ux = (wrapEl.scrollLeft + px) / zoom, uy = (wrapEl.scrollTop + py) / zoom;
+  zoom = z;
+  graph.svg.setAttribute("width", graph.W * z);
+  graph.svg.setAttribute("height", graph.H * z);
+  wrapEl.scrollLeft = ux * z - px;
+  wrapEl.scrollTop = uy * z - py;
+  $("zoom-pct").textContent = `${Math.round(z * 100)}%`;
+}
+// cabe na largura da caixa (e na altura, em tela cheia), sem passar de 100%
+function fitZoom() {
+  if (!graph?.W) return;
+  const r = wrapEl.getBoundingClientRect();
+  const wz = (r.width - 4) / graph.W, hz = (r.height - 4) / graph.H;
+  let z = wz;
+  if ($("graph-box").classList.contains("fs")) {
+    // celular em pé: ocupa a altura toda e o dedo rola para o lado; no resto, o mapa inteiro na tela
+    z = sheet.matches ? Math.max(wz, hz) : Math.min(wz, hz);
+  }
+  setZoom(Math.min(1, z));
+  wrapEl.scrollLeft = wrapEl.scrollTop = 0;
+}
+// tamanho inicial de cada grafo novo: no celular começa menor para mostrar mais do caminho
+function initZoom() {
+  zoom = 1;
+  if (sheet.matches) setZoom(0.6); else setZoom(1);
+}
+$("zoom-in").addEventListener("click", () => setZoom(zoom * 1.25));
+$("zoom-out").addEventListener("click", () => setZoom(zoom / 1.25));
+$("zoom-pct").addEventListener("click", () => setZoom(1));
+$("zoom-fit").addEventListener("click", fitZoom);
+
+function setFullscreen(on) {
+  $("graph-box").classList.toggle("fs", on);
+  document.documentElement.classList.toggle("graph-fs", on);
+  $("zoom-fs").setAttribute("aria-pressed", String(on));
+  $("zoom-fs").title = $("zoom-fs").ariaLabel = t(on ? "fs_exit" : "fs_enter");
+  requestAnimationFrame(fitZoom);
+}
+$("zoom-fs").addEventListener("click", () => setFullscreen(!$("graph-box").classList.contains("fs")));
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !openNode && $("graph-box").classList.contains("fs")) setFullscreen(false);
+});
+
+// Ctrl + roda (ou pinça no touchpad) aproxima no ponto do mouse
+wrapEl.addEventListener("wheel", (e) => {
+  if (!e.ctrlKey && !e.metaKey) return;
+  e.preventDefault();
+  const r = wrapEl.getBoundingClientRect();
+  setZoom(zoom * Math.exp(-e.deltaY * 0.0025), e.clientX - r.left, e.clientY - r.top);
+}, { passive: false });
+
+// pinça com dois dedos no celular (um dedo continua rolando normalmente)
+let pinch = null;
+const dist = (a, b) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+wrapEl.addEventListener("touchstart", (e) => {
+  if (e.touches.length === 2) pinch = { d: dist(e.touches[0], e.touches[1]), z: zoom };
+}, { passive: true });
+wrapEl.addEventListener("touchmove", (e) => {
+  if (!pinch || e.touches.length !== 2) return;
+  e.preventDefault();
+  const [a, b] = e.touches, r = wrapEl.getBoundingClientRect();
+  setZoom(pinch.z * dist(a, b) / pinch.d, (a.clientX + b.clientX) / 2 - r.left, (a.clientY + b.clientY) / 2 - r.top);
+}, { passive: false });
+wrapEl.addEventListener("touchend", (e) => { if (e.touches.length < 2) pinch = null; });
+
+// arrastar com o mouse pelo fundo move o mapa (no celular o dedo já faz isso)
+let drag = null, dragged = false;
+wrapEl.addEventListener("pointerdown", (e) => {
+  if (e.pointerType !== "mouse" || e.button !== 0 || e.target.closest(".node")) return;
+  drag = { x: e.clientX, y: e.clientY, l: wrapEl.scrollLeft, t: wrapEl.scrollTop };
+  dragged = false;
+});
+window.addEventListener("pointermove", (e) => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if (!dragged && Math.hypot(dx, dy) < 4) return;
+  dragged = true;
+  wrapEl.classList.add("dragging");
+  wrapEl.scrollLeft = drag.l - dx;
+  wrapEl.scrollTop = drag.t - dy;
+});
+window.addEventListener("pointerup", () => { drag = null; wrapEl.classList.remove("dragging"); });
+// um arrasto não conta como clique no fundo (que limparia o destaque)
+wrapEl.addEventListener("click", (e) => { if (dragged) { e.stopPropagation(); dragged = false; } }, true);
 
 // ---------- builds salvas (localStorage) ----------
 const STORE = `dbo:builds:${GAME}`;
