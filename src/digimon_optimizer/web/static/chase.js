@@ -5,7 +5,7 @@ window.Perseguicao = (() => {
   const ARQ = { ciel: "ciel-lado.svg", blanc: "blanc-lado.svg", huckmon: "huckmon-lado.svg" };
   const svgs = {};
   const carregar = () => Promise.all(Object.entries(ARQ).map(async ([nome, arq]) => {
-    if (!svgs[nome]) svgs[nome] = await (await fetch(`/static/icons/${arq}?v=1`)).text();
+    if (!svgs[nome]) svgs[nome] = await (await fetch(`/static/icons/${arq}?v=3`)).text();
   }));
 
   // quadril e ombro (em coordenadas do SVG) de cada personagem

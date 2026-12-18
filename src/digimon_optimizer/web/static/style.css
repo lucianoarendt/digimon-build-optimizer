@@ -782,3 +782,30 @@ html.graph-fs, html.graph-fs body { overflow: hidden; }
   .tnode, .tedge { transition: none !important; }
   .tree-canvas.enter .tree-cols, .tree-canvas.enter #tree-lines { animation: none; }
 }
+
+/* Easter egg da árvore (espiar.js): Sistermon/Huckmon espiando do canto da tela */
+.espiao { position: fixed; z-index: 60; width: 140px; cursor: pointer; transform: translateX(-100%); }
+.espiao.esq { left: 0; }
+.espiao.dir { right: 0; transform: translateX(100%); }
+.espiao.dir .espiao-fig { transform: scaleX(-1); }
+.espiao-fig { position: relative; }
+.espiao svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .25)); }
+.espiao .cabeca { transform-box: fill-box; transform-origin: 30% 90%; }
+.espiao .olho { transform-box: fill-box; transform-origin: 50% 50%; }
+.espiao-balao { position: absolute; top: 10px; right: -10px; min-width: 26px; padding: 1px 7px; border-radius: 12px; border: 1.5px solid var(--line, #4a5570); background: var(--card, #fff); color: var(--ink, #1b1d26); font: 700 17px/22px system-ui, sans-serif; text-align: center; opacity: 0; transform: scale(.4); transition: opacity .15s, transform .2s cubic-bezier(.2, 1.6, .4, 1); pointer-events: none; }
+.espiao.dir .espiao-balao { transform: scale(.4) scaleX(-1); }
+.espiao-balao.on { opacity: 1; transform: scale(1); }
+.espiao.dir .espiao-balao.on { transform: scaleX(-1); }
+@media (max-width: 640px) { .espiao { width: 104px; } }
+/* variante de frente: sobe do canto de baixo, inclinada */
+.espiao-frente { position: fixed; z-index: 60; bottom: 0; width: 136px; cursor: pointer; pointer-events: none; }
+.espiao-frente.esq { left: 0; }
+.espiao-frente.dir { right: 0; }
+.espiao-frente .espiao-fig { pointer-events: auto; }
+.espiao-frente.esq .espiao-fig { transform-origin: 30% 125%; }
+.espiao-frente.dir .espiao-fig { transform-origin: 70% 125%; }
+.espiao-frente svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 2px 5px rgba(0, 0, 0, .3)); }
+.espiao-frente .olhos { transform-box: fill-box; transform-origin: 50% 50%; transition: opacity .12s; }
+.espiao-frente .feliz { transition: opacity .12s; }
+.espiao-coracao { position: fixed; z-index: 61; color: #ff7fa6; font: 700 20px/1 system-ui, sans-serif; text-shadow: 0 1px 2px rgba(0, 0, 0, .25); pointer-events: none; }
+@media (max-width: 640px) { .espiao-frente { width: 100px; } }

@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 92">
+  <title>Sistermon Ciel espiando de frente</title>
+  <!-- corpinho: vestido e bracinhos (atrás da cabeça) -->
+  <g class="corpo" stroke="#10202e" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M25 54 H39 C42 64 46 76 49 88 C40 91 24 91 15 88 C18 76 22 64 25 54 Z" fill="#f4f6fb"/>
+    <path d="M19.4 80 C27 82.6 37 82.6 44.6 80" fill="none" stroke="#b9c2d6" stroke-width="1.1"/>
+    <path class="braco braco-a" d="M25.4 60 C21 63 17.6 67 15.6 72 L19.6 74 C21 69.6 23.6 66.4 26.6 64 Z" fill="#f4f6fb"/>
+    <path class="braco braco-b" d="M38.6 60 C43 63 46.4 67 48.4 72 L44.4 74 C43 69.6 40.4 66.4 37.4 64 Z" fill="#f4f6fb"/>
+  </g>
+  <g stroke="#10202e" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
+    <!-- véu comprido que desce dos lados -->
+    <path d="M12 27 C9 42 8 52 7 62 H18 C18 52 19 42 21 33 Z" fill="#6fd0d0"/>
+    <path d="M52 27 C55 42 56 52 57 62 H46 C46 52 45 42 43 33 Z" fill="#6fd0d0"/>
+    <!-- cabelo atrás do rosto -->
+    <ellipse cx="32" cy="43" rx="17" ry="17" fill="#1d2b5a"/>
+    <!-- rosto -->
+    <ellipse class="rosto" cx="32" cy="45" rx="13.5" ry="13.5" fill="#fde9de"/>
+    <!-- orelhas de rato do chapéu -->
+    <circle cx="14.6" cy="21" r="7.6" fill="#8ee3e0"/>
+    <circle cx="49.4" cy="21" r="7.6" fill="#8ee3e0"/>
+  </g>
+  <circle cx="14.6" cy="21" r="4.2" fill="#e9b6d6"/>
+  <circle cx="49.4" cy="21" r="4.2" fill="#e9b6d6"/>
+  <!-- franja: cobre o olho direito -->
+  <path d="M18.5 31 H45.5 C47.5 40 47 48 44 53 C42.5 49 39.5 46 35 44.6 C35.6 41.6 34.8 39.4 33 37.6 C30.6 40.4 26.4 41.6 22.6 41.4 C21.6 43.2 21 45.4 20.8 47.6 C18.2 43.4 17.6 37 18.5 31 Z" fill="#1d2b5a" stroke="#10202e" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M38 38.5 C40.5 41 42.4 44.6 43.2 48.6" fill="none" stroke="#3b5aa8" stroke-width="1.1" stroke-linecap="round"/>
+  <!-- capuz de rato, abraçando a cabeça; a "boca" com dentinhos emoldura o rosto -->
+  <path d="M11.2 47 V38 A20.8 20.8 0 0 1 52.8 38 V47 H46.4 L45.6 45 A13.6 13.6 0 0 0 18.4 45 L17.6 47 Z" fill="#8ee3e0" stroke="#10202e" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M18.2 45.0 L21.6 43.2 L19.0 40.3 Z M19.0 40.3 L22.8 39.7 L21.4 36.1 Z M21.4 36.1 L25.2 36.9 L25.1 33.0 Z M25.1 33.0 L28.4 35.0 L29.6 31.4 Z M29.6 31.4 L32.0 34.4 L34.4 31.4 Z M34.4 31.4 L35.6 35.0 L38.9 33.0 Z M38.9 33.0 L38.8 36.9 L42.6 36.1 Z M42.6 36.1 L41.2 39.7 L45.0 40.3 Z M45.0 40.3 L42.4 43.2 L45.8 45.0 Z" fill="#fff" stroke="#10202e" stroke-width=".8" stroke-linejoin="round"/>
+  <!-- cara do rato no alto do capuz -->
+  <circle cx="26" cy="23.8" r="1.8" fill="#10202e"/>
+  <circle cx="38" cy="23.8" r="1.8" fill="#10202e"/>
+  <circle cx="25.5" cy="23.3" r=".55" fill="#fff"/>
+  <circle cx="37.5" cy="23.3" r=".55" fill="#fff"/>
+  <g stroke="#10202e" stroke-width="1" stroke-linecap="round">
+    <path d="M13.8 28.4 L8.4 27.2 M13.8 30.8 L8.6 31.4"/>
+    <path d="M50.2 28.4 L55.6 27.2 M50.2 30.8 L55.4 31.4"/>
+  </g>
+  <g class="olhos">
+  <!-- olho visível (verde-água) -->
+  <ellipse cx="27" cy="47" rx="3.4" ry="4.4" fill="#10202e"/>
+  <ellipse cx="27" cy="48.2" rx="2.3" ry="2.8" fill="#2fb9b0"/>
+  <circle cx="25.8" cy="45.6" r="1.3" fill="#fff"/>
+  </g>
+  <path class="feliz" d="M23.6 48.2 q3.4 -4 6.8 0" fill="none" stroke="#10202e" stroke-width="1.7" stroke-linecap="round" opacity="0"/>
+  <!-- bochecha e sorriso -->
+  <ellipse class="bochecha" cx="22.6" cy="52.4" rx="2.2" ry="1.3" fill="#ffa8b8" opacity=".7"/>
+  <path d="M29.4 53.6 q2.6 1.8 5 -.4" fill="none" stroke="#7a3340" stroke-width="1.1" stroke-linecap="round"/>
+  <!-- mãozinhas de bolinha -->
+  <g stroke="#10202e" stroke-width="1.3" fill="#fde9de">
+    <circle class="mao mao-a" cx="17" cy="74.6" r="3.2"/>
+    <circle class="mao mao-b" cx="47" cy="74.6" r="3.2"/>
+  </g>
+</svg>
