@@ -1,5 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 66">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 92">
   <title>Sistermon Ciel espiando de frente</title>
+  <!-- corpinho: vestido e bracinhos (atrás da cabeça) -->
+  <g class="corpo" stroke="#10202e" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M25 54 H39 C42 64 46 76 49 88 C40 91 24 91 15 88 C18 76 22 64 25 54 Z" fill="#f4f6fb"/>
+    <path d="M19.4 80 C27 82.6 37 82.6 44.6 80" fill="none" stroke="#b9c2d6" stroke-width="1.1"/>
+    <path class="braco braco-a" d="M25.4 60 C21 63 17.6 67 15.6 72 L19.6 74 C21 69.6 23.6 66.4 26.6 64 Z" fill="#f4f6fb"/>
+    <path class="braco braco-b" d="M38.6 60 C43 63 46.4 67 48.4 72 L44.4 74 C43 69.6 40.4 66.4 37.4 64 Z" fill="#f4f6fb"/>
+  </g>
   <g stroke="#10202e" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
     <!-- véu comprido que desce dos lados -->
     <path d="M12 27 C9 42 8 52 7 62 H18 C18 52 19 42 21 33 Z" fill="#6fd0d0"/>
@@ -40,9 +47,9 @@
   <!-- bochecha e sorriso -->
   <ellipse class="bochecha" cx="22.6" cy="52.4" rx="2.2" ry="1.3" fill="#ffa8b8" opacity=".7"/>
   <path d="M29.4 53.6 q2.6 1.8 5 -.4" fill="none" stroke="#7a3340" stroke-width="1.1" stroke-linecap="round"/>
-  <!-- mãozinhas: uma segura a beirada, a outra fica do lado da bochecha -->
+  <!-- mãozinhas de bolinha -->
   <g stroke="#10202e" stroke-width="1.3" fill="#fde9de">
-    <circle class="mao mao-a" cx="12" cy="60" r="3.4"/>
-    <circle class="mao mao-b" cx="52" cy="60" r="3.4"/>
+    <circle class="mao mao-a" cx="17" cy="74.6" r="3.2"/>
+    <circle class="mao mao-b" cx="47" cy="74.6" r="3.2"/>
   </g>
 </svg>

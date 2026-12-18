@@ -8,7 +8,7 @@
   const svgs = {};
   let alvo = "", n = 0, ultimo = 0, ativo = false;
   let modo = Math.random() < 0.5 ? "lado" : "frente"; // alterna a cada vez
-  const carregar = async (arq) => (svgs[arq] ??= await (await fetch(`/static/icons/${arq}.svg?v=5`)).text());
+  const carregar = async (arq) => (svgs[arq] ??= await (await fetch(`/static/icons/${arq}.svg?v=6`)).text());
   const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 
   const atual = () => document.querySelector(".tnode.center")?.dataset.id || "";
@@ -126,7 +126,7 @@
     const maoBochecha = el.querySelector(lado === "esq" ? ".mao-b" : ".mao-a");
     const reduzido = matchMedia("(prefers-reduced-motion: reduce)").matches;
     // inclinação em graus (0 = em pé); a figura gira em torno do canto da tela
-    const pose = (graus, dx = 0) => `translate(${s * (-18 + dx)}%, -6%) rotate(${s * graus}deg)`;
+    const pose = (graus, dx = 0) => `translate(${s * (-20 + dx)}%, -6%) rotate(${s * graus}deg)`;
     let fugindo = false, atual = pose(92);
     fig.style.transform = atual;
 

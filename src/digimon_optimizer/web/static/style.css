@@ -798,14 +798,14 @@ html.graph-fs, html.graph-fs body { overflow: hidden; }
 .espiao.dir .espiao-balao.on { transform: scaleX(-1); }
 @media (max-width: 640px) { .espiao { width: 104px; } }
 /* variante de frente: sobe do canto de baixo, inclinada */
-.espiao-frente { position: fixed; z-index: 60; bottom: 0; width: 150px; cursor: pointer; pointer-events: none; }
+.espiao-frente { position: fixed; z-index: 60; bottom: 0; width: 110px; cursor: pointer; pointer-events: none; }
 .espiao-frente.esq { left: 0; }
 .espiao-frente.dir { right: 0; }
 .espiao-frente .espiao-fig { pointer-events: auto; }
-.espiao-frente.esq .espiao-fig { transform-origin: 30% 150%; }
-.espiao-frente.dir .espiao-fig { transform-origin: 70% 150%; }
+.espiao-frente.esq .espiao-fig { transform-origin: 30% 125%; }
+.espiao-frente.dir .espiao-fig { transform-origin: 70% 125%; }
 .espiao-frente svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 2px 5px rgba(0, 0, 0, .3)); }
 .espiao-frente .olhos { transform-box: fill-box; transform-origin: 50% 50%; transition: opacity .12s; }
 .espiao-frente .feliz { transition: opacity .12s; }
 .espiao-coracao { position: fixed; z-index: 61; color: #ff7fa6; font: 700 20px/1 system-ui, sans-serif; text-shadow: 0 1px 2px rgba(0, 0, 0, .25); pointer-events: none; }
-@media (max-width: 640px) { .espiao-frente { width: 112px; } }
+@media (max-width: 640px) { .espiao-frente { width: 84px; } }
