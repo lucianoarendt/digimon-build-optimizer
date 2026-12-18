@@ -776,9 +776,20 @@ $("steps").addEventListener("click", (e) => {
   li.classList.add("pinned");
   clearTimeout(hoverT); hoverKey = ""; waitMove = true;
   focusGraph(null);
-  $("graph-box").scrollIntoView({ block: "start", behavior: "smooth" });
-  revealNode(pinned.nodes[0]);
+  // a página ancora no card do caminho e o mapa centraliza o Digimon do passo
+  $("path-card").scrollIntoView({ block: "start", behavior: "smooth" });
+  centerNode(pinned.nodes[0]);
 });
+function centerNode(id) {
+  const n = graph?.svg.querySelector(`.node[data-id="${CSS.escape(id)}"] .nbox`);
+  if (!n) return;
+  const w = wrapEl.getBoundingClientRect(), r = n.getBoundingClientRect();
+  wrapEl.scrollTo({
+    left: wrapEl.scrollLeft + (r.left + r.width / 2) - (w.left + w.width / 2),
+    top: wrapEl.scrollTop + (r.top + r.height / 2) - (w.top + w.height / 2),
+    behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+  });
+}
 
 // ---------- navegação no mapa: zoom, ajustar, tela cheia, arrastar ----------
 // O zoom muda só o tamanho em que o SVG é mostrado (o desenho é o mesmo); a caixa rola por cima dele.
@@ -803,12 +814,13 @@ function setZoom(z, cx, cy) {
 function fitZoom() {
   if (!graph?.W) return;
   const r = wrapEl.getBoundingClientRect();
-  const wz = (r.width - 4) / graph.W, hz = (r.height - 4) / graph.H;
-  let z = wz;
-  if ($("graph-box").classList.contains("fs")) {
-    // celular em pé: ocupa a altura toda e o dedo rola para o lado; no resto, o mapa inteiro na tela
-    z = sheet.matches ? Math.max(wz, hz) : Math.min(wz, hz);
-  }
+  const fs = $("graph-box").classList.contains("fs");
+  // fora da tela cheia o card tem altura máxima (CSS): o mapa pode usar o que sobra dele, não só a altura atual
+  const card = $("path-card"), cardMax = parseFloat(getComputedStyle(card).maxHeight);
+  const h = !fs && cardMax > 0 ? cardMax - (card.getBoundingClientRect().height - r.height) : r.height;
+  const wz = (r.width - 4) / graph.W, hz = (h - 4) / graph.H;
+  // celular em pé: ocupa a altura toda (tela cheia) ou a largura e o dedo rola; no resto, o mapa inteiro
+  const z = sheet.matches ? (fs ? Math.max(wz, hz) : wz) : Math.min(wz, hz);
   setZoom(Math.min(1, z));
   wrapEl.scrollLeft = wrapEl.scrollTop = 0;
 }
@@ -829,6 +841,31 @@ function setFullscreen(on) {
   $("zoom-fs").title = $("zoom-fs").ariaLabel = t(on ? "fs_exit" : "fs_enter");
   requestAnimationFrame(fitZoom);
 }
+// explicação do mapa: aberta no PC, recolhida no celular (ocupa muito da tela)
+$("path-card").classList.toggle("help-open", !sheet.matches);
+$("legend-more").setAttribute("aria-expanded", String(!sheet.matches));
+$("legend-more").addEventListener("click", (e) => {
+  const open = $("path-card").classList.toggle("help-open");
+  e.currentTarget.setAttribute("aria-expanded", String(open));
+});
+
+// "meio sticky": quando a rolagem da página para com o card do caminho perto do topo, ele encaixa lá.
+// Só perto (SNAP px): longe disso a página rola livre. (scroll-snap do CSS puxava de longe demais.)
+const SNAP = 90;
+let snapT = 0, snapping = false;
+function snapPathCard() {
+  if (snapping || $("graph-box").classList.contains("fs") || !graph?.W) return;
+  const card = $("path-card");
+  if (!card.offsetParent) return;
+  const d = card.getBoundingClientRect().top - parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop || 0);
+  if (Math.abs(d) < 2 || Math.abs(d) > SNAP) return;
+  snapping = true;
+  window.scrollBy({ top: d, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  setTimeout(() => { snapping = false; }, 400);
+}
+if ("onscrollend" in window) window.addEventListener("scrollend", snapPathCard);
+else window.addEventListener("scroll", () => { clearTimeout(snapT); snapT = setTimeout(snapPathCard, 150); }, { passive: true });
+
 $("zoom-fs").addEventListener("click", () => setFullscreen(!$("graph-box").classList.contains("fs")));
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && !openNode && $("graph-box").classList.contains("fs")) setFullscreen(false);
