@@ -114,6 +114,7 @@ function show(id, { push = true } = {}) {
   $("tree-search").value = sp.name;
   renderDetail(id);
   renderRail(id);
+  document.dispatchEvent(new CustomEvent("arvore:detalhes", { detail: id })); // tema-sistermon.js escuta
   if (push) {
     history = [id, ...history.filter((h) => h !== id)].slice(0, 12);
     const hash = "#" + encodeURIComponent(sp.name);
