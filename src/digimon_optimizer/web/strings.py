@@ -237,10 +237,14 @@ S: dict[str, tuple[str, str]] = {
     "tree.view": ("Ver", "View"),
     "tree.depth": ("Níveis de cada lado", "Levels on each side"),
     "tree.visited": ("Visitados:", "Visited:"),
-    "tree.leg_from": ("← <b>de-digievolui para</b> (não exige nada)", "← <b>De-Digivolves to</b> (no requirements)"),
-    "tree.leg_to": ("<b>digievolui para</b> → (requisitos no cartão)", "<b>Digivolves to</b> → (requirements on the card)"),
-    "tree.hint": ("Arraste para os lados para ver as evoluções. Toque num Digimon para centralizar nele.",
-                  "Drag sideways to see the Digivolutions. Tap a Digimon to center on it."),
+    "tree.leg_line": ("<b>→</b> digievolui · <b>←</b> de-digievolui, sem requisitos",
+                      "<b>→</b> Digivolves · <b>←</b> De-Digivolves, no requirements"),
+    "tree.leg_special": ("item, DNA, Mode Change ou HM", "item, DNA, Mode Change or HM"),
+    "tree.recenter": ("Centralizar no selecionado", "Center on the selected one"),
+    "tree.hint": ("Arraste para andar, use dois dedos para aproximar e toque num Digimon para ir até ele. "
+                  "Os detalhes ficam logo abaixo da árvore.",
+                  "Drag to move, use two fingers to zoom and tap a Digimon to go to it. "
+                  "The details are right below the tree."),
 
     # ---------- JavaScript ----------
     "js.lv": ("Nv", "Lv"),

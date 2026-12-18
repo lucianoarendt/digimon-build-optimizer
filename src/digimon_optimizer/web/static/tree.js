@@ -58,7 +58,7 @@ function buildColumns(center, depth) {
       for (const id of frontier) for (const n of tree.species[id][key]) if (!seen.has(n)) next.add(n);
       if (!next.size) break;
       let col = [...next].sort(byStageName);
-      const extra = col.length - MAX_COL;
+      const extra = Math.max(0, col.length - MAX_COL);
       if (extra > 0) col = col.slice(0, MAX_COL);
       col.forEach((n) => seen.add(n));
       cols.push({ ids: col, extra });
@@ -86,26 +86,30 @@ function nodeCard(id, role) {
 
 function column(ids, role, title, extra = 0) {
   return `<div class="tcol ${role}">
-    <div class="tcol-title">${title}</div>
+    <div class="tcol-title"><span>${title}</span>${role !== "center" ? `<em>${ids.length + extra}</em>` : ""}</div>
     ${ids.map((id) => nodeCard(id, role)).join("")}
     ${extra > 0 ? `<p class="muted tmore">${t("not_shown", { n: extra })}</p>` : ""}
   </div>`;
 }
 
+
+function depth() { return +(document.querySelector('input[name="depth"]:checked')?.value || 2); }
+
 function show(id, { push = true } = {}) {
   if (!tree.species[id]) return;
+  const first = !current;
   current = id;
   const sp = tree.species[id];
-  const depth = +$("tree-depth").value;
-  const { from, to } = buildColumns(id, depth);
+  const { from, to } = buildColumns(id, depth());
   const cols = [];
   for (let i = from.length - 1; i >= 0; i--) cols.push(column(from[i].ids, "from", i === 0 ? t("col_from") : t("col_back", { n: i + 1 }), from[i].extra));
-  if (!from.length) cols.push(`<div class="tcol from empty"><div class="tcol-title">${t("col_from")}</div><p class="muted">${t("col_from_none")}</p></div>`);
+  if (!from.length) cols.push(`<div class="tcol from empty"><div class="tcol-title"><span>${t("col_from")}</span></div><p class="muted">${t("col_from_none")}</p></div>`);
   cols.push(column([id], "center", t("col_center")));
   to.forEach((c, i) => cols.push(column(c.ids, "to", i === 0 ? t("col_to") : t("col_fwd", { n: i + 1 }), c.extra)));
-  if (!to.length) cols.push(`<div class="tcol to empty"><div class="tcol-title">${t("col_to")}</div><p class="muted">${t("col_to_none")}</p></div>`);
+  if (!to.length) cols.push(`<div class="tcol to empty"><div class="tcol-title"><span>${t("col_to")}</span></div><p class="muted">${t("col_to_none")}</p></div>`);
+  clearFocus();
   $("tree-cols").innerHTML = cols.join("");
-  $("tree-card").hidden = false;
+  $("tree-box").hidden = false;
   $("tree-status").textContent = "";
   $("tree-search").value = sp.name;
   renderDetail(id);
@@ -116,20 +120,17 @@ function show(id, { push = true } = {}) {
   }
   renderHistory();
   document.title = t("tree_doc_title", { x: sp.name });
-  requestAnimationFrame(drawLines);
+  measure();
+  drawLines();
+  if (first) zoom = sheet.matches ? 0.8 : 1;
+  applyZoom();
   centerSelected();
-}
-
-// centraliza o selecionado dentro da caixa da árvore, sem mexer na rolagem da página
-function centerSelected() {
-  const wrap = $("tree-wrap"), c = wrap.querySelector(".tnode.center");
-  if (!c) return;
-  const w = wrap.getBoundingClientRect(), r = c.getBoundingClientRect();
-  wrap.scrollLeft += (r.left + r.width / 2) - (w.left + w.width / 2);
-  wrap.scrollTop += (r.top + r.height / 2) - (w.top + w.height / 2);
+  // a árvore nova entra com um fade rápido (o olho acompanha a troca)
+  canvasEl.classList.remove("enter"); void canvasEl.offsetWidth; canvasEl.classList.add("enter");
 }
 
 function renderHistory() {
+  document.querySelector(".tree-hist").hidden = history.length < 2;
   $("tree-history").innerHTML = history.map((h) =>
     `<button type="button" class="link" data-id="${esc(h)}"${h === current ? ' aria-current="true"' : ""}>${icon(h)}${esc(tree.species[h].name)}</button>`).join("");
 }
@@ -176,6 +177,7 @@ function backToPath() {
   } catch { return ""; }
 }
 
+
 function renderDetail(id) {
   const sp = tree.species[id];
   const req = reqText(sp, { special: false });  // o especial vai explicado no quadro logo abaixo
@@ -209,39 +211,132 @@ function renderDetail(id) {
   $("tree-detail").hidden = false;
 }
 
+// ---------- desenho: tamanho natural, linhas e zoom ----------
+// As colunas são HTML; o zoom é um scale() na tela de desenho, e a caixa de fora (stage) tem o tamanho já
+// multiplicado, para a rolagem bater. Posições vêm de offsetLeft/Top, que não mudam com o zoom.
+let W = 0, H = 0, zoom = 1, edges = [], colOf = new Map(), centerCol = 0;
+const ZMIN = 0.3, ZMAX = 1.6;
+const wrapEl = $("tree-wrap"), stageEl = $("tree-stage"), canvasEl = $("tree-canvas");
+const sheet = matchMedia("(max-width: 640px)");
+
+function measure() { W = canvasEl.offsetWidth; H = canvasEl.offsetHeight; }
+
+function nodePos(el) {
+  let x = 0, y = 0;
+  for (let e = el; e && e !== canvasEl; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; }
+  return { l: x, r: x + el.offsetWidth, y: y + el.offsetHeight / 2, cx: x + el.offsetWidth / 2 };
+}
+
 // linhas entre colunas vizinhas: liga cada nó aos nós da coluna ao lado com que tem relação direta
 function drawLines() {
-  const wrap = $("tree-wrap"), svg = $("tree-lines");
-  const box = wrap.getBoundingClientRect();
-  // o SVG das linhas também conta no tamanho rolável: zera antes de medir,
-  // senão a área só cresce e nunca volta a encolher
-  svg.setAttribute("width", 0); svg.setAttribute("height", 0);
-  const W = wrap.scrollWidth, H = wrap.scrollHeight;
+  const svg = $("tree-lines");
   svg.setAttribute("width", W); svg.setAttribute("height", H);
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-  const cols = [...wrap.querySelectorAll(".tcol")];
-  const pos = (el) => {
-    const r = el.getBoundingClientRect();
-    return { l: r.left - box.left + wrap.scrollLeft, r: r.right - box.left + wrap.scrollLeft, y: r.top - box.top + wrap.scrollTop + r.height / 2 };
-  };
+  const cols = [...canvasEl.querySelectorAll(".tcol")];
+  colOf = new Map();
+  cols.forEach((c, i) => {
+    c.querySelectorAll(".tnode").forEach((n) => colOf.set(n.dataset.id, i));
+    if (c.classList.contains("center")) centerCol = i;
+  });
+  edges = [];
   const paths = [];
   for (let i = 0; i + 1 < cols.length; i++) {
     const left = [...cols[i].querySelectorAll(".tnode")], right = [...cols[i + 1].querySelectorAll(".tnode")];
     for (const a of left) for (const b of right) {
       // da esquerda para a direita sempre é "digievolui para"
       if (!tree.species[a.dataset.id].to.includes(b.dataset.id)) continue;
-      const p = pos(a), q = pos(b), mx = (p.r + q.l) / 2;
+      const p = nodePos(a), q = nodePos(b), mx = (p.r + q.l) / 2;
       const hot = a.dataset.id === current || b.dataset.id === current;
-      paths.push(`<path class="tedge${hot ? " hot" : ""}" data-a="${esc(a.dataset.id)}" data-b="${esc(b.dataset.id)}" d="M${p.r},${p.y} C${mx},${p.y} ${mx},${q.y} ${q.l},${q.y}"/>`);
+      edges.push({ a: a.dataset.id, b: b.dataset.id });
+      paths.push(`<path class="tedge${hot ? " hot" : ""}" data-a="${esc(a.dataset.id)}" data-b="${esc(b.dataset.id)}" d="M${p.r},${p.y} C${mx},${p.y} ${mx},${q.y} ${q.l - 2},${q.y}"/>`);
     }
   }
   svg.innerHTML = paths.join("");
 }
 
-function highlight(id) {
-  $("tree-lines").querySelectorAll(".tedge").forEach((p) => {
-    p.classList.toggle("focus", !!id && (p.dataset.a === id || p.dataset.b === id));
+function applyZoom() {
+  stageEl.style.width = `${W * zoom}px`;
+  stageEl.style.height = `${H * zoom}px`;
+  canvasEl.style.transform = `scale(${zoom})`;
+  $("tz-pct").textContent = `${Math.round(zoom * 100)}%`;
+}
+
+// muda o zoom mantendo parado o ponto (cx, cy) da caixa: o centro, o mouse ou o meio da pinça
+function setZoom(z, cx, cy) {
+  if (!W) return;
+  z = Math.min(ZMAX, Math.max(ZMIN, Math.round(z * 100) / 100));
+  const px = cx ?? wrapEl.clientWidth / 2, py = cy ?? wrapEl.clientHeight / 2;
+  const ux = (wrapEl.scrollLeft + px - stageEl.offsetLeft) / zoom, uy = (wrapEl.scrollTop + py - stageEl.offsetTop) / zoom;
+  zoom = z;
+  applyZoom();
+  wrapEl.scrollLeft = ux * z + stageEl.offsetLeft - px;
+  wrapEl.scrollTop = uy * z + stageEl.offsetTop - py;
+}
+
+function fitZoom() {
+  if (!W) return;
+  setZoom(Math.min(1, (wrapEl.clientWidth - 16) / W, (wrapEl.clientHeight - 16) / H));
+  centerSelected();
+}
+
+// centraliza o selecionado dentro da caixa (sem mexer na rolagem da página)
+function centerSelected(smooth = false) {
+  const c = canvasEl.querySelector(".tnode.center");
+  if (!c) return;
+  const p = nodePos(c);
+  const viewH = wrapEl.clientHeight;
+  wrapEl.scrollTo({
+    left: stageEl.offsetLeft + p.cx * zoom - wrapEl.clientWidth / 2,
+    top: stageEl.offsetTop + p.y * zoom - viewH / 2,
+    behavior: smooth ? "smooth" : "auto",
   });
+}
+
+// ---------- destaque ----------
+// O Digimon, as setas dele e o caminho até o selecionado ficam acesos; o resto esmaece forte.
+function focusSet(id) {
+  const nodes = new Set([id]), keys = new Set();
+  const add = (e) => { keys.add(`${e.a}|${e.b}`); nodes.add(e.a); nodes.add(e.b); };
+  for (const e of edges) if (e.a === id || e.b === id) add(e);
+  const ci = colOf.get(id);
+  let frontier = new Set([id]);
+  if (ci > centerCol) {
+    for (let j = ci; j > centerCol; j--) {
+      const next = new Set();
+      for (const e of edges) if (frontier.has(e.b) && colOf.get(e.a) === j - 1) { add(e); next.add(e.a); }
+      frontier = next;
+    }
+  } else if (ci < centerCol) {
+    for (let j = ci; j < centerCol; j++) {
+      const next = new Set();
+      for (const e of edges) if (frontier.has(e.a) && colOf.get(e.b) === j + 1) { add(e); next.add(e.b); }
+      frontier = next;
+    }
+  }
+  return { nodes, keys };
+}
+
+function setFocus(id) {
+  const { nodes, keys } = focusSet(id);
+  canvasEl.classList.add("focus");
+  canvasEl.querySelectorAll(".tnode").forEach((n) => n.classList.toggle("hl", nodes.has(n.dataset.id)));
+  canvasEl.querySelectorAll(".tedge").forEach((p) => p.classList.toggle("hl", keys.has(`${p.dataset.a}|${p.dataset.b}`)));
+}
+function clearFocus() {
+  clearTimeout(hoverT); hoverId = "";
+  canvasEl.classList.remove("focus");
+  canvasEl.querySelectorAll(".hl").forEach((x) => x.classList.remove("hl"));
+}
+
+// o destaque só entra depois de parar um instante em cima (atravessar a árvore não pisca tudo)
+// e sai na hora em que o mouse deixa o Digimon
+let hoverT = 0, hoverId = "";
+function hover(id) {
+  if (id === hoverId) return;
+  if (!id) { clearFocus(); return; }
+  clearTimeout(hoverT);
+  hoverId = id;
+  hoverT = setTimeout(() => setFocus(id), 120);
 }
 
 function go(name) {
@@ -250,19 +345,97 @@ function go(name) {
   show(sp);
 }
 
+
 document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-id]");
-  if (b && tree && (b.classList.contains("tnode") || b.classList.contains("link"))) show(b.dataset.id);
+  if (!b || !tree || !(b.classList.contains("tnode") || b.classList.contains("link"))) return;
+  if (b.dataset.id === current && b.classList.contains("tnode")) {
+    // clicar no selecionado leva aos detalhes, que ficam embaixo da árvore
+    $("tree-detail").scrollIntoView({ behavior: "smooth", block: "start" });
+    return;
+  }
+  show(b.dataset.id);
 });
-$("tree-cols").addEventListener("mouseover", (e) => { const n = e.target.closest(".tnode"); highlight(n && n.dataset.id); });
-$("tree-cols").addEventListener("mouseleave", () => highlight(null));
+const canHover = matchMedia("(hover: hover)");
+$("tree-cols").addEventListener("mouseover", (e) => { if (canHover.matches && !drag) hover(e.target.closest(".tnode")?.dataset.id || ""); });
+$("tree-cols").addEventListener("mouseleave", () => hover(""));
+// passar o mouse num Digimon da lista dos detalhes acende ele na árvore (se estiver nela)
+$("tree-detail").addEventListener("mouseover", (e) => {
+  if (!canHover.matches) return;
+  const id = e.target.closest(".link[data-id]")?.dataset.id || "";
+  hover(colOf.has(id) ? id : "");
+});
+$("tree-detail").addEventListener("mouseleave", () => hover(""));
+$("tree-cols").addEventListener("focusin", (e) => { const n = e.target.closest(".tnode"); if (n?.matches(":focus-visible")) setFocus(n.dataset.id); });
+$("tree-cols").addEventListener("focusout", () => clearFocus());
 $("tree-form").addEventListener("submit", (e) => { e.preventDefault(); go($("tree-search").value); });
 // o "change" nativo também dispara no blur: sem checar o atual, o primeiro clique num card depois da busca
 // redesenhava a árvore embaixo do mouse e o clique se perdia
 $("tree-search").addEventListener("change", () => { const id = byName.get($("tree-search").value.trim().toLowerCase()); if (id && id !== current) go($("tree-search").value); });
 $("tree-depth").addEventListener("change", () => current && show(current, { push: false }));
-window.addEventListener("resize", () => current && drawLines());
 window.addEventListener("popstate", () => fromHash());
+
+// ---------- navegação: zoom, caber na tela, centralizar, tela cheia, arrastar, pinça ----------
+$("tz-in").addEventListener("click", () => setZoom(zoom * 1.25));
+$("tz-out").addEventListener("click", () => setZoom(zoom / 1.25));
+$("tz-pct").addEventListener("click", () => { setZoom(1); centerSelected(true); });
+$("tz-fit").addEventListener("click", fitZoom);
+$("tz-center").addEventListener("click", () => centerSelected(true));
+
+function setFullscreen(on) {
+  $("tree-box").classList.toggle("fs", on);
+  document.documentElement.classList.toggle("graph-fs", on);
+  $("tz-fs").setAttribute("aria-pressed", String(on));
+  $("tz-fs").title = $("tz-fs").ariaLabel = t(on ? "fs_exit" : "fs_enter");
+  requestAnimationFrame(() => centerSelected());
+}
+$("tz-fs").addEventListener("click", () => setFullscreen(!$("tree-box").classList.contains("fs")));
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  if ($("tree-box").classList.contains("fs")) setFullscreen(false);
+});
+
+// Ctrl + roda (ou pinça no touchpad) aproxima no ponto do mouse
+wrapEl.addEventListener("wheel", (e) => {
+  if (!e.ctrlKey && !e.metaKey) return;
+  e.preventDefault();
+  const r = wrapEl.getBoundingClientRect();
+  setZoom(zoom * Math.exp(-e.deltaY * 0.0025), e.clientX - r.left, e.clientY - r.top);
+}, { passive: false });
+
+// pinça com dois dedos no celular (um dedo continua rolando a árvore normalmente)
+let pinch = null;
+const dist = (a, b) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+wrapEl.addEventListener("touchstart", (e) => {
+  if (e.touches.length === 2) pinch = { d: dist(e.touches[0], e.touches[1]), z: zoom };
+}, { passive: true });
+wrapEl.addEventListener("touchmove", (e) => {
+  if (!pinch || e.touches.length !== 2) return;
+  e.preventDefault();
+  const [a, b] = e.touches, r = wrapEl.getBoundingClientRect();
+  setZoom(pinch.z * dist(a, b) / pinch.d, (a.clientX + b.clientX) / 2 - r.left, (a.clientY + b.clientY) / 2 - r.top);
+}, { passive: false });
+wrapEl.addEventListener("touchend", (e) => { if (e.touches.length < 2) pinch = null; });
+
+// arrastar com o mouse move a árvore, mesmo começando em cima de um Digimon (aí o clique não conta)
+let drag = null, dragged = false;
+wrapEl.addEventListener("pointerdown", (e) => {
+  if (e.pointerType !== "mouse" || e.button !== 0) return;
+  drag = { x: e.clientX, y: e.clientY, l: wrapEl.scrollLeft, t: wrapEl.scrollTop };
+  dragged = false;
+});
+window.addEventListener("pointermove", (e) => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if (!dragged && Math.hypot(dx, dy) < 5) return;
+  if (!dragged) { clearFocus(); wrapEl.classList.add("dragging"); }
+  dragged = true;
+  wrapEl.scrollLeft = drag.l - dx;
+  wrapEl.scrollTop = drag.t - dy;
+});
+window.addEventListener("pointerup", () => { drag = null; wrapEl.classList.remove("dragging"); });
+wrapEl.addEventListener("click", (e) => { if (dragged) { e.stopPropagation(); e.preventDefault(); dragged = false; } }, true);
+wrapEl.addEventListener("dragstart", (e) => e.preventDefault());
 
 function fromHash() {
   const name = decodeURIComponent(location.hash.slice(1));
