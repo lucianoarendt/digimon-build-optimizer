@@ -890,3 +890,8 @@ html.tema-sistermon .dicon { border-radius: 10px; }
 .tema-aviso-txt b { color: var(--accent); }
 .tema-aviso-txt span:empty { display: none; }
 @media (prefers-reduced-motion: reduce) { .tema-aviso, .tema-botao { transition: none; } }
+/* espiadinhas do tema das Sistermon: menores que as do easter egg */
+.espiao.pequeno { width: 84px; }
+.espiao-frente.pequeno { width: 88px; }
+.espiao.pequeno .espiao-balao { font-size: 13px; line-height: 17px; min-width: 20px; padding: 0 5px; top: 6px; right: -6px; }
+@media (max-width: 640px) { .espiao.pequeno { width: 64px; } .espiao-frente.pequeno { width: 68px; } }

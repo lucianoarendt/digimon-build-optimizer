@@ -52,12 +52,14 @@
     html.classList.add("tema-sistermon");
     mostrarBotao();
     aviso(t("tema_on"), t("tema_on_hint"));
+    agendar(true);
   }
   function desligar(motivo) {
     gravar(CHAVE, null);
     html.classList.remove("tema-sistermon");
     botao?.remove();
     botao = null;
+    clearTimeout(timer);
     if (motivo) aviso(motivo);
   }
 
@@ -88,8 +90,23 @@
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", primeiro); else primeiro();
   }
 
+  // com o tema ligado, de vez em quando uma das irmãs espia de um canto, menorzinha (espiar.js)
+  let timer = 0;
+  function agendar(primeira) {
+    clearTimeout(timer);
+    const ms = primeira ? 12000 + Math.random() * 18000 : 45000 + Math.random() * 60000;
+    timer = setTimeout(() => {
+      if (!ligado()) return;
+      if (!document.hidden && window.Espiar && !Espiar.ocupado() && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        Espiar.aleatorio(Math.random() < 0.5 ? "blanc" : "ciel");
+      }
+      agendar(false);
+    }, ms);
+  }
+
   if (ligado()) {
     if (document.body) mostrarBotao();
     else document.addEventListener("DOMContentLoaded", mostrarBotao);
+    agendar(true);
   }
 })();

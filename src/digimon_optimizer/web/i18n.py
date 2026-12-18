@@ -29,7 +29,7 @@ LANGS = ("pt", "en")
 HTML_LANG = {"pt": "pt-BR", "en": "en"}
 LOCALE = {"pt": "pt-BR", "en": "en-US"}
 OG_LOCALE = {"pt": "pt_BR", "en": "en_US"}
-CSS_VERSION = 62
+CSS_VERSION = 63
 
 DEFAULT_LANG = "en"  # inglês na raiz; português em /pt/...
 # página -> endereço em cada idioma
@@ -213,6 +213,7 @@ def _head(page: str, lang: str) -> str:
 <link rel="manifest" href="/static/manifest.webmanifest">
 <script>try {{ if (localStorage.getItem("tema-sistermon") === "1") document.documentElement.classList.add("tema-sistermon"); }} catch (e) {{}}</script>
 <link rel="stylesheet" href="/static/style.css?v={CSS_VERSION}">
+<script src="/static/espiar.js?v={CSS_VERSION}" defer></script>
 <script src="/static/tema-sistermon.js?v={CSS_VERSION}" defer></script>
 <script src="/static/combo.js?v={CSS_VERSION}" defer></script>
 <script>
