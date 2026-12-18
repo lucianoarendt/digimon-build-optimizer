@@ -22,7 +22,7 @@
   async function espiar(nome) {
     ativo = true;
     try {
-      if (!svgs[nome]) svgs[nome] = await (await fetch(`/static/icons/${nome}-espiando.svg?v=4`)).text();
+      if (!svgs[nome]) svgs[nome] = await (await fetch(`/static/icons/${nome}-espiando.svg?v=5`)).text();
     } catch { ativo = false; return; }
     const lado = Math.random() < 0.5 ? "esq" : "dir";
     const el = document.createElement("div");
