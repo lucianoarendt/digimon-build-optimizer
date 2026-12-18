@@ -109,6 +109,8 @@ button:disabled { opacity: .6; cursor: wait; }
 /* ---------- grafo do caminho ---------- */
 .graph-box { position: relative; }
 .graph-wrap { overflow: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
+/* no máximo a altura da tela abaixo da barra do topo: o mapa rola por dentro em vez de esticar a página */
+.graph-wrap { max-height: calc(100vh - 88px); max-height: calc(100dvh - 88px); }
 #graph { display: block; }
 svg text { fill: var(--ink); font: 12px system-ui, sans-serif; }
 svg .col-band { fill: color-mix(in srgb, var(--card) 55%, transparent); stroke: color-mix(in srgb, var(--line) 45%, transparent); }
