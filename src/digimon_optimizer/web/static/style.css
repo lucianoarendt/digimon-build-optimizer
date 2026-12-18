@@ -782,3 +782,18 @@ html.graph-fs, html.graph-fs body { overflow: hidden; }
   .tnode, .tedge { transition: none !important; }
   .tree-canvas.enter .tree-cols, .tree-canvas.enter #tree-lines { animation: none; }
 }
+
+/* Easter egg da árvore (espiar.js): Sistermon/Huckmon espiando do canto da tela */
+.espiao { position: fixed; z-index: 60; width: 92px; cursor: pointer; transform: translateX(-100%); }
+.espiao.esq { left: 0; }
+.espiao.dir { right: 0; transform: translateX(100%); }
+.espiao.dir .espiao-fig { transform: scaleX(-1); }
+.espiao-fig { position: relative; }
+.espiao svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .25)); }
+.espiao .cabeca { transform-box: fill-box; transform-origin: 30% 90%; }
+.espiao .olho { transform-box: fill-box; transform-origin: 50% 50%; }
+.espiao-balao { position: absolute; top: -8px; right: -12px; min-width: 22px; padding: 1px 6px; border-radius: 10px; border: 1.5px solid var(--line, #4a5570); background: var(--card, #fff); color: var(--ink, #1b1d26); font: 700 14px/18px system-ui, sans-serif; text-align: center; opacity: 0; transform: scale(.4); transition: opacity .15s, transform .2s cubic-bezier(.2, 1.6, .4, 1); pointer-events: none; }
+.espiao.dir .espiao-balao { transform: scale(.4) scaleX(-1); }
+.espiao-balao.on { opacity: 1; transform: scale(1); }
+.espiao.dir .espiao-balao.on { transform: scaleX(-1); }
+@media (max-width: 640px) { .espiao { width: 72px; } }
