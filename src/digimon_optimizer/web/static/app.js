@@ -849,6 +849,9 @@ function fitPathCard() {
   pop.style.maxHeight = sheet.matches ? "" : h + "px";
 }
 window.addEventListener("resize", fitPathCard);
+// explicação do mapa: aberta no PC, recolhida no celular (ocupa muito da tela)
+$("path-card").classList.toggle("help-open", !sheet.matches);
+$("legend-more").setAttribute("aria-expanded", String(!sheet.matches));
 $("legend-more").addEventListener("click", (e) => {
   const open = $("path-card").classList.toggle("help-open");
   e.currentTarget.setAttribute("aria-expanded", String(open));
