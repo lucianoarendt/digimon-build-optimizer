@@ -176,6 +176,7 @@ S: dict[str, tuple[str, str]] = {
         'to see its details.'),
     "opt.drag_hint": ("Arraste para mover o mapa e use dois dedos (ou os botões +/−) para aproximar.",
                       "Drag to move the map and use two fingers (or the +/− buttons) to zoom."),
+    "opt.legend_more": ("Como ler", "How to read"),
     "opt.zoom_bar": ("Navegação no mapa", "Map navigation"),
     "opt.zoom_in": ("Aproximar", "Zoom in"),
     "opt.zoom_out": ("Afastar", "Zoom out"),

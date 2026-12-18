@@ -109,15 +109,9 @@ button:disabled { opacity: .6; cursor: wait; }
 /* ---------- grafo do caminho ---------- */
 .graph-box { position: relative; }
 .graph-wrap { overflow: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
-/* card do caminho: no máximo a altura da tela abaixo da barra do topo; o mapa encolhe e rola por dentro */
-.path-card { display: flex; flex-direction: column; max-height: calc(100vh - 88px); max-height: calc(100dvh - 88px); }
-.path-card > * { flex: none; }
-.path-card > .graph-box:not(.fs) { flex: 0 1 auto; min-height: 0; display: flex; gap: 12px; align-items: stretch; }
-.path-card > .graph-box:not(.fs) > .graph-view { flex: 1 1 auto; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
-.path-card > .graph-box:not(.fs) .graph-wrap { flex: 0 1 auto; min-height: 0; }
-@media (min-width: 641px) {
-  .path-card > .graph-box:not(.fs) > .node-pop { flex: 0 0 340px; position: static; max-height: none; min-height: 0; }
-}
+/* card do caminho: no máximo a altura da tela abaixo do topo. A altura do mapa vem do JS (fitPathCard),
+   que funciona igual em todo navegador (flex aninhado com max-height se comportava diferente no Firefox) */
+.legend-more { display: none; }
 #graph { display: block; }
 svg text { fill: var(--ink); font: 12px system-ui, sans-serif; }
 svg .col-band { fill: color-mix(in srgb, var(--card) 55%, transparent); stroke: color-mix(in srgb, var(--line) 45%, transparent); }
@@ -395,6 +389,12 @@ input.flash { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in sr
   .jump a { min-height: 40px; padding: 6px 14px; }
   .legend .muted { flex-basis: 100%; }
   .mobile-hint { display: block; margin: 0 0 8px; font-size: 12px; color: var(--muted); }
+  /* no celular a explicação do mapa começa recolhida */
+  .path-card:not(.help-open) .legend .muted, .path-card:not(.help-open) .mobile-hint { display: none; }
+  .legend-more { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; padding: 2px 10px; min-height: 32px;
+    font-size: 12px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--muted); cursor: pointer; }
+  .legend-more::after { content: "▾"; transition: transform .15s; }
+  .legend-more[aria-expanded="true"]::after { transform: rotate(180deg); }
   .graph-wrap { overscroll-behavior-x: contain; }
   #steps { padding-left: 22px; font-size: 14px; }
   #steps li { margin-bottom: 10px; }

@@ -804,9 +804,8 @@ function fitZoom() {
   if (!graph?.W) return;
   const r = wrapEl.getBoundingClientRect();
   const fs = $("graph-box").classList.contains("fs");
-  // fora da tela cheia o card tem altura máxima (CSS): o mapa pode usar o que sobra dele, não só a altura atual
-  const card = $("path-card"), cardMax = parseFloat(getComputedStyle(card).maxHeight);
-  const h = !fs && cardMax > 0 ? cardMax - (card.getBoundingClientRect().height - r.height) : r.height;
+  // fora da tela cheia o mapa pode crescer até a altura que fitPathCard deu, não só a altura atual
+  const h = !fs && parseFloat(wrapEl.style.maxHeight) > 0 ? parseFloat(wrapEl.style.maxHeight) : r.height;
   const wz = (r.width - 4) / graph.W, hz = (h - 4) / graph.H;
   // celular em pé: ocupa a altura toda (tela cheia) ou a largura e o dedo rola; no resto, o mapa inteiro
   const z = sheet.matches ? (fs ? Math.max(wz, hz) : wz) : Math.min(wz, hz);
@@ -815,6 +814,7 @@ function fitZoom() {
 }
 // tamanho inicial de cada grafo novo: no celular começa menor para mostrar mais do caminho
 function initZoom() {
+  fitPathCard();
   zoom = 1;
   if (sheet.matches) setZoom(0.6); else setZoom(1);
 }
@@ -828,8 +828,33 @@ function setFullscreen(on) {
   document.documentElement.classList.toggle("graph-fs", on);
   $("zoom-fs").setAttribute("aria-pressed", String(on));
   $("zoom-fs").title = $("zoom-fs").ariaLabel = t(on ? "fs_exit" : "fs_enter");
+  fitPathCard();
   requestAnimationFrame(fitZoom);
 }
+// O card do caminho cabe na tela abaixo da barra do topo: o mapa (e o painel ao lado) ficam com a altura
+// que sobra depois do título e da legenda, e rolam por dentro.
+function fitPathCard() {
+  const card = $("path-card"), box = $("graph-box"), pop = $("node-pop");
+  if (!graph?.W || box.classList.contains("fs") || !card.offsetParent) {
+    wrapEl.style.maxHeight = pop.style.maxHeight = "";
+    return;
+  }
+  const top = (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0) + 16;
+  const rest = card.getBoundingClientRect().height - box.getBoundingClientRect().height;
+  // no celular a barra de navegação fica fixa embaixo e cobre o fim da tela
+  const nav = document.querySelector(".nav");
+  const bottom = nav && getComputedStyle(nav).position === "fixed" ? nav.getBoundingClientRect().height + 8 : 0;
+  const h = Math.max(200, Math.floor(window.innerHeight - top - bottom - rest));
+  wrapEl.style.maxHeight = h + "px";
+  pop.style.maxHeight = sheet.matches ? "" : h + "px";
+}
+window.addEventListener("resize", fitPathCard);
+$("legend-more").addEventListener("click", (e) => {
+  const open = $("path-card").classList.toggle("help-open");
+  e.currentTarget.setAttribute("aria-expanded", String(open));
+  fitPathCard();
+});
+
 // "meio sticky": quando a rolagem da página para com o card do caminho perto do topo, ele encaixa lá.
 // Só perto (SNAP px): longe disso a página rola livre. (scroll-snap do CSS puxava de longe demais.)
 const SNAP = 90;
