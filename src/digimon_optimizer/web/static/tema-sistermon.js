@@ -94,7 +94,7 @@
   let timer = 0;
   function agendar(primeira) {
     clearTimeout(timer);
-    const ms = primeira ? 12000 + Math.random() * 18000 : 45000 + Math.random() * 60000;
+    const ms = primeira ? 4000 + Math.random() * 6000 : 15000 + Math.random() * 20000;
     timer = setTimeout(() => {
       if (!ligado()) return;
       if (!document.hidden && window.Espiar && !Espiar.ocupado() && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
