@@ -804,9 +804,9 @@ function fitZoom() {
   if (!graph?.W) return;
   const r = wrapEl.getBoundingClientRect();
   const fs = $("graph-box").classList.contains("fs");
-  // fora da tela cheia a caixa tem altura máxima (CSS): ajusta a essa altura, não à atual
-  const maxH = parseFloat(getComputedStyle(wrapEl).maxHeight);
-  const h = !fs && maxH > 0 ? maxH : r.height;
+  // fora da tela cheia o card tem altura máxima (CSS): o mapa pode usar o que sobra dele, não só a altura atual
+  const card = $("path-card"), cardMax = parseFloat(getComputedStyle(card).maxHeight);
+  const h = !fs && cardMax > 0 ? cardMax - (card.getBoundingClientRect().height - r.height) : r.height;
   const wz = (r.width - 4) / graph.W, hz = (h - 4) / graph.H;
   // celular em pé: ocupa a altura toda (tela cheia) ou a largura e o dedo rola; no resto, o mapa inteiro
   const z = sheet.matches ? (fs ? Math.max(wz, hz) : wz) : Math.min(wz, hz);

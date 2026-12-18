@@ -109,8 +109,15 @@ button:disabled { opacity: .6; cursor: wait; }
 /* ---------- grafo do caminho ---------- */
 .graph-box { position: relative; }
 .graph-wrap { overflow: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
-/* no máximo a altura da tela abaixo da barra do topo: o mapa rola por dentro em vez de esticar a página */
-.graph-wrap { max-height: calc(100vh - 88px); max-height: calc(100dvh - 88px); }
+/* card do caminho: no máximo a altura da tela abaixo da barra do topo; o mapa encolhe e rola por dentro */
+.path-card { display: flex; flex-direction: column; max-height: calc(100vh - 88px); max-height: calc(100dvh - 88px); }
+.path-card > * { flex: none; }
+.path-card > .graph-box:not(.fs) { flex: 0 1 auto; min-height: 0; display: flex; gap: 12px; align-items: stretch; }
+.path-card > .graph-box:not(.fs) > .graph-view { flex: 1 1 auto; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.path-card > .graph-box:not(.fs) .graph-wrap { flex: 0 1 auto; min-height: 0; }
+@media (min-width: 641px) {
+  .path-card > .graph-box:not(.fs) > .node-pop { flex: 0 0 340px; position: static; max-height: none; min-height: 0; }
+}
 #graph { display: block; }
 svg text { fill: var(--ink); font: 12px system-ui, sans-serif; }
 svg .col-band { fill: color-mix(in srgb, var(--card) 55%, transparent); stroke: color-mix(in srgb, var(--line) 45%, transparent); }
@@ -388,7 +395,7 @@ input.flash { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in sr
   .jump a { min-height: 40px; padding: 6px 14px; }
   .legend .muted { flex-basis: 100%; }
   .mobile-hint { display: block; margin: 0 0 8px; font-size: 12px; color: var(--muted); }
-  .graph-wrap { max-height: 70vh; overscroll-behavior-x: contain; }
+  .graph-wrap { overscroll-behavior-x: contain; }
   #steps { padding-left: 22px; font-size: 14px; }
   #steps li { margin-bottom: 10px; }
   /* página inicial */
