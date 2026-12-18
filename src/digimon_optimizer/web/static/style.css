@@ -109,8 +109,23 @@ button:disabled { opacity: .6; cursor: wait; }
 /* ---------- grafo do caminho ---------- */
 .graph-box { position: relative; }
 .graph-wrap { overflow: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
-/* card do caminho: no máximo a altura da tela abaixo do topo. A altura do mapa vem do JS (fitPathCard),
-   que funciona igual em todo navegador (flex aninhado com max-height se comportava diferente no Firefox) */
+/* card do caminho: no máximo a altura da tela abaixo do topo; o mapa encolhe e rola por dentro.
+   Só grid: a linha 1fr respeita o max-height do card no Chrome e no Firefox (o flex aninhado falhava no Firefox) */
+.path-card { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto minmax(0, 1fr);
+  max-height: calc(100vh - 88px); max-height: calc(100dvh - 88px); }
+.path-card > .graph-box:not(.fs) { grid-row: 4; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr); gap: 12px; align-items: stretch; }
+.path-card > .graph-box:not(.fs) > .graph-view { min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, max-content); align-items: start; }
+.path-card > .graph-box:not(.fs) .graph-wrap { min-height: 0; max-height: 100%; }
+@media (min-width: 641px) {
+  .path-card > .graph-box.has-pop:not(.fs) { grid-template-columns: minmax(0, 1fr) 340px; }
+  .path-card > .graph-box:not(.fs) > .node-pop { position: static; max-height: 100%; min-height: 0; }
+}
+@media (max-width: 640px) {
+  /* celular: desconta a barra do topo (64) e a barra de navegação fixa embaixo (66 + área segura) */
+  .path-card { max-height: calc(100vh - 140px - env(safe-area-inset-bottom)); max-height: calc(100dvh - 140px - env(safe-area-inset-bottom)); }
+}
 /* "Como ler": abre e fecha a explicação do mapa (aberta no PC, recolhida no celular ao carregar) */
 .path-card .legend .muted { flex-basis: 100%; }
 .path-card:not(.help-open) .legend .muted, .path-card:not(.help-open) .mobile-hint { display: none; }
