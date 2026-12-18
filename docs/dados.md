@@ -15,6 +15,8 @@ Carregado por `games/cyber_sleuth_ce/__init__.py:load()` em `core.models.GameDat
 | `growth` | `{tipo: int[6]}` | ganho de stat por nível, em centésimos, ordem HP SP ATK DEF INT SPD |
 | `skills` | `{id: nome}` | só as skills herdáveis usadas por alguma espécie (138) |
 | `skill_kinds` | `{id: tipo}` | ícone: `neutral, fire, water, plant, electric, earth, wind, light, dark, heal, buff, debuff` |
+| `support_skills` | `{id: {name, desc, desc_pt}}` | Support Skill (passiva) de alguma espécie (114) |
+| `signature_moves` | `{id: {name, kind, sp, desc, desc_pt}}` | skills próprias (Special Moves), não herdáveis (367); `kind` como em `skill_kinds` |
 | `species` | `{id: espécie}` | 343 espécies jogáveis (ids são strings numéricas) |
 | `_skipped` | str[] | entradas da fonte sem estágio (NPC/inimigos), descartadas |
 
@@ -26,7 +28,8 @@ Carregado por `games/cyber_sleuth_ce/__init__.py:load()` em `core.models.GameDat
        "signature_skills": 1, "memory": 22, "attribute": "dark", "type": "virus",
        "requirements": {"level": 60, "sp": 200, "int": 250, "spd": 130, "abi": 80},
        "special_requirement": false, "evolves_to": [], "evolves_from": ["73", "107"],
-       "skills": {"3070": 20, "3132": 35, "3068": 50, "3104": 65, "3071": 80}}
+       "skills": {"3070": 20, "3132": 35, "3068": 50, "3104": 65, "3071": 80},
+       "signature_moves": {"1203": 1}, "support_skill": "67"}
 ```
 
 - `requirements`: para digievoluir **para** esta espécie. Chaves possíveis: `level, hp, sp, atk, def, int, spd, abi, cam`.
@@ -36,6 +39,8 @@ Carregado por `games/cyber_sleuth_ce/__init__.py:load()` em `core.models.GameDat
 - `base_stats`: centésimos, ordem HP SP ATK DEF INT SPD; stat no nível L = `(base + growth·(L−1)) // 100`
   (HP × 10). Ver `CyberSleuthRules.stats_at`.
 - `skills`: skill herdável → nível em que esta espécie a aprende.
+- `signature_moves` / `support_skill`: só para mostrar na árvore (a busca não usa). Nome e descrição em inglês vêm
+  do DigiPathFinder; `desc_pt` é tradução nossa, em `scripts/traducoes_cyber_sleuth.py` (o build para se faltar uma).
 - `evolves_to` / `evolves_from`: arestas, sempre consistentes nos dois sentidos.
 
 ## O que não está no JSON

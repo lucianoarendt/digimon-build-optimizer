@@ -50,6 +50,12 @@ class GameData:
     # id -> lista de {"kind": "hm"} | {"kind": "item", "item", "hm_chapter"} | {"kind": "dna", "with": [ids]}
     #       | {"kind": "mode", "from": id}
     special: dict[str, list[dict]] = field(default_factory=dict)
+    # Só para mostrar no site (a busca não usa). Support Skill e skills próprias (Special Moves):
+    # support_skills: id -> {"name", "desc", "desc_pt"}; signature_moves: id -> {..., "kind", "sp"};
+    # own_skills: espécie -> {"support": id, "signature": [ids]}
+    support_skills: dict[str, dict] = field(default_factory=dict)
+    signature_moves: dict[str, dict] = field(default_factory=dict)
+    own_skills: dict[str, dict] = field(default_factory=dict)
 
     def locked_ids(self, locks) -> set[str]:
         return {sid for name in locks for sid in self.locks.get(name, ())}

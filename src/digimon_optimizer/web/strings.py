@@ -444,6 +444,10 @@ S: dict[str, tuple[str, str]] = {
     "js.to_h": ("Vai para ({n})", "Goes to ({n})"),
     "js.skills_h": ("Skills herdáveis ({n})", "Inheritable skills ({n})"),
     "js.needs_abi": (" (precisa de ABI)", " (needs ABI)"),
+    "js.support_h": ("Support Skill", "Support Skill"),
+    "js.signature_h": ("Special Moves", "Special Moves"),
+    "js.signature_note": ("Skills próprias da espécie: não são herdadas ao digievoluir.",
+                          "The species' own skills: not inherited when digivolving."),
     "js.tree_loading": ("Carregando a árvore…", "Loading the tree…"),
     "js.tree_load_err": ("Erro ao carregar: {x}", "Error loading: {x}"),
     # tipo da skill (ícone ao lado do nome; aparece ao passar o mouse)

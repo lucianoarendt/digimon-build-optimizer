@@ -211,8 +211,18 @@ def species(game: str):
             if s.evolves_to or s.evolves_from]
 
 
+def _own_skill(info: dict | None, lang: str) -> dict | None:
+    """Support Skill ou skill própria com a descrição no idioma da página."""
+    if not info:
+        return None
+    out = {k: v for k, v in info.items() if k != "desc_pt"}
+    if lang == "pt":
+        out["desc"] = info.get("desc_pt") or info["desc"]
+    return out
+
+
 @lru_cache(maxsize=8)
-def _evolutions(game: str) -> dict:
+def _evolutions(game: str, lang: str = "en") -> dict:
     rules = load_rules(game)
     d = rules.data
     out = {}
@@ -224,6 +234,7 @@ def _evolutions(game: str) -> dict:
             stats = {"base": rules.stats_at(s, 1), "lv99": rules.stats_at(s, 99)}
         except (KeyError, IndexError, NotImplementedError):
             stats = None
+        own = d.own_skills.get(s.id, {})
         out[s.id] = {
             "name": s.name, "stage": s.stage, "max_level": s.max_level, "memory": s.memory,
             "attribute": s.attribute, "type": s.type,
@@ -235,18 +246,21 @@ def _evolutions(game: str) -> dict:
             "from": [x for x in s.evolves_from if x in d.species],
             "skills": sorted(([d.skills.get(k, k), lv] for k, lv in s.skills.items()), key=lambda t: t[1]),
             "stats": stats,
+            "support": _own_skill(d.support_skills.get(own.get("support") or ""), lang),
+            "signature": [x for m in own.get("signature", []) if (x := _own_skill(d.signature_moves.get(m), lang))],
         }
     return {"stages": d.stages, "species": out}
 
 
 @app.get("/api/{game}/evolutions")
-def evolutions(game: str):
+def evolutions(game: str, lang: str | None = None):
     """Árvore inteira de digievoluções: o navegador anda nela sem novas chamadas.
 
     `requirements` de uma espécie vale para digievoluir PARA ela; devolver não exige nada.
+    `lang` escolhe o idioma das descrições de Support Skill e skills próprias (padrão inglês).
     """
     _rules(game)
-    return _evolutions(game)
+    return _evolutions(game, i18n.lang_of(lang, "en"))
 
 
 @app.get("/api/{game}/skills")
