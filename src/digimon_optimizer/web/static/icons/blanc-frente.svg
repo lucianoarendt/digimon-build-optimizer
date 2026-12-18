@@ -20,18 +20,18 @@
   <path d="M53.6 40 C55 48 55.4 55 54.8 61" fill="none" stroke="#eaa3b9" stroke-width="2.6" stroke-linecap="round"/>
   <!-- franja reta -->
   <path d="M18.5 31 H45.5 C46.6 36 46.6 42 45.6 48 C44.8 44.6 44.6 42 44.4 40 Q41.6 42.6 38.8 40 Q35.4 42.6 32 40 Q28.6 42.6 25.2 40 Q22.4 42.6 19.6 40 C19.4 42 19.2 44.6 18.4 48 C17.4 42 17.4 36 18.5 31 Z" fill="#dfe3ec" stroke="#2a1f2e" stroke-width="1.2" stroke-linejoin="round"/>
-  <!-- capuz de coelho -->
-  <path d="M10.5 33 C10.5 18 20 9 32 9 S53.5 18 53.5 33 Z" fill="#f7cdd9" stroke="#2a1f2e" stroke-width="1.5" stroke-linejoin="round"/>
-  <!-- faixa dourada na aba -->
-  <path d="M10.6 31 H53.4 V34.6 H10.6 Z" fill="#ecc85c" stroke="#2a1f2e" stroke-width="1.2" stroke-linejoin="round"/>
-  <!-- carinha do coelho no capuz -->
-  <circle cx="24.5" cy="20.5" r="2.3" fill="#2a1f2e"/>
-  <circle cx="39.5" cy="20.5" r="2.3" fill="#2a1f2e"/>
-  <circle cx="23.8" cy="19.8" r=".7" fill="#fff"/>
-  <circle cx="38.8" cy="19.8" r=".7" fill="#fff"/>
-  <path d="M28.6 24.6 q1.7 1.8 3.4 0 q1.7 1.8 3.4 0" fill="none" stroke="#2a1f2e" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
-  <ellipse cx="19.6" cy="25.2" rx="2.4" ry="1.3" fill="#ee8fac" opacity=".8"/>
-  <ellipse cx="44.4" cy="25.2" rx="2.4" ry="1.3" fill="#ee8fac" opacity=".8"/>
+  <!-- capuz de coelho, abraçando a cabeça e emoldurando o rosto -->
+  <path d="M13.4 45 V38 A18.6 18.6 0 0 1 50.6 38 V45 H45.6 A13.6 13.6 0 0 0 18.4 45 Z" fill="#f7cdd9" stroke="#2a1f2e" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M18.4 45 A13.6 13.6 0 0 1 45.6 45" fill="none" stroke="#2a1f2e" stroke-width="4.2" stroke-linecap="round"/>
+  <path d="M18.4 45 A13.6 13.6 0 0 1 45.6 45" fill="none" stroke="#ecc85c" stroke-width="2.2" stroke-linecap="round"/>
+  <!-- carinha do coelho no alto do capuz -->
+  <circle cx="26" cy="25" r="1.9" fill="#2a1f2e"/>
+  <circle cx="38" cy="25" r="1.9" fill="#2a1f2e"/>
+  <circle cx="25.4" cy="24.4" r=".6" fill="#fff"/>
+  <circle cx="37.4" cy="24.4" r=".6" fill="#fff"/>
+  <path d="M29.4 27.6 q1.3 1.4 2.6 0 q1.3 1.4 2.6 0" fill="none" stroke="#2a1f2e" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+  <ellipse cx="21.6" cy="28.4" rx="2" ry="1.1" fill="#ee8fac" opacity=".8"/>
+  <ellipse cx="42.4" cy="28.4" rx="2" ry="1.1" fill="#ee8fac" opacity=".8"/>
   <g class="olhos">
   <!-- olhos cinza-azulados com brilho em cruz -->
   <ellipse cx="26.4" cy="46.4" rx="3.4" ry="4.3" fill="#2f3a5c"/>
