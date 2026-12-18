@@ -1,11 +1,15 @@
 // Easter egg da árvore: clicar várias vezes seguidas na miniatura dos detalhes de uma Sistermon
 // (Blanc, Ciel ou as Awake) ou do Hackmon (o Huckmon da animação da home) faz o Digimon espiar de um canto da tela.
-// Usa os desenhos de static/icons/*-espiando.svg, no mesmo traço de *-lado.svg.
+// Duas animações que se alternam: de lado (static/icons/*-espiando.svg, traço de *-lado.svg) e
+// de frente, inclinada no canto de baixo (static/icons/*-frente.svg, traço de blanc.svg/icon.svg).
 (() => {
   const QUEM = { 781: "blanc", 782: "blanc", 783: "ciel", 784: "ciel", 687: "huckmon" };
   const CLIQUES = 5, JANELA = 700; // 5 cliques, no máximo 0,7 s entre um e outro
   const svgs = {};
   let alvo = "", n = 0, ultimo = 0, ativo = false;
+  let modo = Math.random() < 0.5 ? "lado" : "frente"; // alterna a cada vez
+  const carregar = async (arq) => (svgs[arq] ??= await (await fetch(`/static/icons/${arq}.svg?v=5`)).text());
+  const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 
   const atual = () => document.querySelector(".tnode.center")?.dataset.id || "";
 
@@ -16,20 +20,23 @@
     const agora = performance.now();
     n = alvo === nome && agora - ultimo < JANELA ? n + 1 : 1;
     alvo = nome; ultimo = agora;
-    if (n >= CLIQUES && !ativo) { n = 0; espiar(nome); }
+    if (n >= CLIQUES && !ativo) {
+      n = 0;
+      modo = modo === "lado" ? "frente" : "lado";
+      (modo === "lado" ? espiar : espiarFrente)(nome);
+    }
   });
 
   async function espiar(nome) {
     ativo = true;
-    try {
-      if (!svgs[nome]) svgs[nome] = await (await fetch(`/static/icons/${nome}-espiando.svg?v=5`)).text();
-    } catch { ativo = false; return; }
+    let svg;
+    try { svg = await carregar(`${nome}-espiando`); } catch { ativo = false; return; }
     const lado = Math.random() < 0.5 ? "esq" : "dir";
     const el = document.createElement("div");
     el.className = `espiao ${lado} ${nome}`;
     el.setAttribute("aria-hidden", "true");
     el.style.bottom = `${10 + Math.random() * 30}vh`;
-    el.innerHTML = `<div class="espiao-fig">${svgs[nome]}<span class="espiao-balao"></span></div>`;
+    el.innerHTML = `<div class="espiao-fig">${svg}<span class="espiao-balao"></span></div>`;
     document.body.appendChild(el);
 
     const s = lado === "esq" ? 1 : -1; // a figura olha para dentro da tela
@@ -66,7 +73,6 @@
       return;
     }
 
-    const espera = (ms) => new Promise((r) => setTimeout(r, ms));
     const anim = (alvoEl, quadros, op) => alvoEl.animate(quadros, { fill: "forwards", ...op }).finished;
     const piscar = () => olho.animate([{ transform: "scaleY(1)" }, { transform: "scaleY(.1)" }, { transform: "scaleY(1)" }], { duration: 160 });
     const olhar = (de, para, ms = 260) => anim(pupila, [{ transform: `translate(${de}px, 0)` }, { transform: `translate(${para}px, 0)` }], { duration: ms, easing: "ease-in-out" });
@@ -99,6 +105,110 @@
     anim(cabeca, [{ transform: "rotate(10deg)" }, { transform: "rotate(0deg)" }], { duration: 250 });
     await espera(250);
     // 4) volta a se esconder
+    sair(false);
+  }
+
+  // De frente: sobe do canto de baixo girando (como quem se inclina para olhar), balança a cabeça,
+  // pisca, fecha os olhinhos de felicidade e solta corações.
+  async function espiarFrente(nome) {
+    ativo = true;
+    let svg;
+    try { svg = await carregar(`${nome}-frente`); } catch { ativo = false; return; }
+    const lado = Math.random() < 0.5 ? "esq" : "dir";
+    const s = lado === "esq" ? 1 : -1;
+    const el = document.createElement("div");
+    el.className = `espiao-frente ${lado} ${nome}`;
+    el.setAttribute("aria-hidden", "true");
+    el.innerHTML = `<div class="espiao-fig">${svg}</div>`;
+    document.body.appendChild(el);
+    const fig = el.querySelector(".espiao-fig");
+    const olhos = el.querySelector(".olhos"), feliz = el.querySelector(".feliz");
+    const maoBochecha = el.querySelector(lado === "esq" ? ".mao-b" : ".mao-a");
+    const reduzido = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // inclinação em graus (0 = em pé); a figura gira em torno do canto da tela
+    const pose = (graus, dx = 0) => `translate(${s * (-18 + dx)}%, -6%) rotate(${s * graus}deg)`;
+    let fugindo = false, atual = pose(92);
+    fig.style.transform = atual;
+
+    const ir = (graus, ms, easing = "ease-out", dx = 0) => {
+      const para = pose(graus, dx), de = atual;
+      atual = para;
+      fig.style.transform = para;
+      return fig.animate([{ transform: de }, { transform: para }], { duration: ms, easing }).finished;
+    };
+    const piscar = () => olhos.animate([{ transform: "scaleY(1)" }, { transform: "scaleY(.1)" }, { transform: "scaleY(1)" }], { duration: 170 });
+    const contente = (sim) => { olhos.style.opacity = sim ? 0 : 1; feliz.style.opacity = sim ? 1 : 0; };
+    const coracoes = (qtos) => {
+      const r = el.querySelector(".rosto").getBoundingClientRect();
+      for (let i = 0; i < qtos; i++) {
+        const c = document.createElement("span");
+        c.className = "espiao-coracao";
+        c.textContent = "♥";
+        c.style.left = `${r.left + r.width * (0.25 + Math.random() * 0.5)}px`;
+        c.style.top = `${r.top + r.height * 0.2}px`;
+        document.body.appendChild(c);
+        const dx = (Math.random() - 0.5) * 50;
+        c.animate([
+          { transform: "translate(0, 0) scale(.3)", opacity: 0 },
+          { transform: `translate(${dx * 0.4}px, -24px) scale(1.1)`, opacity: 1, offset: 0.25 },
+          { transform: `translate(${dx}px, -80px) scale(.8)`, opacity: 0 },
+        ], { duration: 1300 + Math.random() * 400, delay: i * 180, easing: "ease-out", fill: "forwards" })
+          .finished.then(() => c.remove());
+      }
+    };
+    const sair = (rapido) => {
+      if (fugindo) return;
+      fugindo = true;
+      const fim = reduzido
+        ? el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: "forwards" }).finished
+        : ir(96, rapido ? 220 : 520, "cubic-bezier(.5,0,.9,.4)");
+      fim.then(() => { el.remove(); ativo = false; });
+    };
+
+    // clicar nele: fica todo contente, solta corações e vai embora
+    el.addEventListener("click", () => {
+      if (fugindo) return;
+      contente(true);
+      coracoes(4);
+      setTimeout(() => sair(true), 450);
+    });
+
+    if (reduzido) {
+      atual = pose(22); fig.style.transform = atual;
+      el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, fill: "forwards" });
+      setTimeout(() => sair(false), 3500);
+      return;
+    }
+
+    // 1) só o topo da cabeça aparece no canto, tímido
+    await ir(58, 600, "cubic-bezier(.3,1.3,.5,1)");
+    if (fugindo) return;
+    await ir(64, 260, "ease-in-out");
+    await ir(56, 260, "ease-in-out");
+    if (fugindo) return;
+    await espera(250);
+    // 2) se inclina para olhar, com um quiquinho
+    await ir(20, 520, "cubic-bezier(.25,1.5,.5,1)", 4);
+    if (fugindo) return;
+    piscar();
+    // 3) balança a cabeça curiosa de um lado para o outro, a mãozinha da bochecha acompanha
+    maoBochecha.animate([{ transform: "translateY(0)" }, { transform: "translateY(-3px)" }, { transform: "translateY(0)" }], { duration: 360, iterations: 4, easing: "ease-in-out" });
+    for (const g of [30, 12, 26, 18]) { await ir(g, 380, "ease-in-out", 4); if (fugindo) return; }
+    await espera(200);
+    piscar();
+    await espera(300);
+    if (fugindo) return;
+    // 4) fecha os olhinhos de felicidade e solta corações
+    contente(true);
+    el.querySelectorAll(".bochecha").forEach((b) => b.animate([{ opacity: .75 }, { opacity: 1 }, { opacity: .75 }], { duration: 700, iterations: 2 }));
+    coracoes(3);
+    await ir(14, 300, "ease-out", 6);
+    await ir(22, 340, "ease-in-out", 4);
+    await espera(900);
+    if (fugindo) return;
+    contente(false);
+    await espera(350);
+    // 5) volta para o canto
     sair(false);
   }
 })();
