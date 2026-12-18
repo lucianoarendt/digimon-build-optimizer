@@ -126,7 +126,7 @@
     const maoBochecha = el.querySelector(lado === "esq" ? ".mao-b" : ".mao-a");
     const reduzido = matchMedia("(prefers-reduced-motion: reduce)").matches;
     // inclinação em graus (0 = em pé); a figura gira em torno do canto da tela
-    const pose = (graus, dx = 0) => `translate(${s * (-20 + dx)}%, 14%) rotate(${s * graus}deg)`;
+    const pose = (graus, dx = 0) => `translate(${s * (-20 + dx)}%, 27%) rotate(${s * graus}deg)`;
     let fugindo = false, atual = pose(92);
     fig.style.transform = atual;
 
