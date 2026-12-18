@@ -20,6 +20,8 @@ ROOT = Path(__file__).resolve().parents[1]
 CODE = (".py", ".rs", ".js")
 TEXT = CODE + (".html", ".css", ".md", ".toml", ".json", ".yaml", ".txt")
 DOCS = ["CLAUDE.md", "docs", ".claude"]
+# pastas que só existem depois de instalar o pacote ou compilar o Rust: os docs citam, mas podem faltar
+GENERATED = ("build", "search-rs/target")
 BIG_LINES, BIG_BYTES = 400, 30_000
 
 
@@ -104,6 +106,8 @@ def check_refs() -> list[str]:
         for ref in PATH_RE.findall(doc.read_text(encoding="utf-8")):
             ref = ref.split("::")[0].rstrip("/.")
             if any(c in ref for c in "<>*") or ref.startswith(("/", "http", "dbo:")):
+                continue
+            if any(ref == g or ref.startswith(g + "/") for g in GENERATED):
                 continue
             if not any((b / ref).exists() for b in bases) and not any(ROOT.glob(f"**/{ref}")):
                 problems.append(f"{doc.relative_to(ROOT).as_posix()}: `{ref}` não existe")
