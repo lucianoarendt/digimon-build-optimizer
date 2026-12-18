@@ -113,6 +113,7 @@ function show(id, { push = true } = {}) {
   $("tree-status").textContent = "";
   $("tree-search").value = sp.name;
   renderDetail(id);
+  $("det-rail-who").innerHTML = `${icon(id, "dicon")}<span>${esc(sp.name)}</span>`;
   if (push) {
     history = [id, ...history.filter((h) => h !== id)].slice(0, 12);
     const hash = "#" + encodeURIComponent(sp.name);
