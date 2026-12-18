@@ -60,6 +60,26 @@ function pararPerseguicao() {
   if (perseguicao) { perseguicao.parar(); perseguicao = null; }
 }
 
+// Erro da API em texto: "detail" já vem legível; uma lista (formato padrão do FastAPI) vira as mensagens dela.
+function apiError(data, r) {
+  const d = data?.detail;
+  if (typeof d === "string") return d;
+  if (Array.isArray(d)) return d.map((e) => e?.msg ?? String(e)).join(" ");
+  return r.statusText || String(r.status);
+}
+
+// Leva até o campo com problema: abre as opções avançadas se ele estiver lá e destaca por um instante.
+function markField(id) {
+  const el = id && $(id);
+  if (!el || el.tagName !== "INPUT") return;
+  const box = el.closest("details");
+  if (box) box.open = true;
+  el.focus({ preventScroll: true });
+  el.scrollIntoView({ block: "center" });
+  el.classList.add("flash");
+  setTimeout(() => el.classList.remove("flash"), 2400);
+}
+
 function alertStatus(html) {
   pararPerseguicao();
   $("intro").hidden = true;
@@ -171,8 +191,10 @@ $("form").addEventListener("submit", async (e) => {
   if ($("skill-input").value.trim()) addSkill();
   const form = readForm();
   const target = form.target;
+  if (!target) { alertStatus(esc(t("target_missing"))); markField("target"); return; }
   if (!speciesNames.has(target)) { alertStatus(esc(t("digimon_not_found", { x: target }))); return; }
   const battles = form.mode === "battles";
+  if (battles && !(form.exp_per_battle >= 1)) { alertStatus(esc(t("epb_min"))); markField("exp_per_battle"); return; }
   const body = {
     target, skills: form.skills,
     target_abi: form.target_abi,
@@ -192,8 +214,8 @@ $("form").addEventListener("submit", async (e) => {
     const r = await fetch(`/api/${GAME}/optimize${LANG_Q}`, {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
     });
-    const data = await r.json();
-    if (!r.ok) { alertStatus(esc(t("error", { x: data.detail ?? r.statusText }))); return; }
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) { alertStatus(esc(t("error", { x: apiError(data, r) }))); markField(data.field); return; }
     if (!data.found) { semCaminho(form, data); return; }
     last = { form, data };
     render(data);

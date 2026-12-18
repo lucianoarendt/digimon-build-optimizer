@@ -161,6 +161,10 @@ $("reco-form").addEventListener("submit", async (e) => {
   if (matchMedia("(max-width: 900px)").matches) $("reco-out").scrollIntoView({ block: "start" });
 });
 
+// "detail" da API já vem em texto; uma lista (formato padrão do FastAPI) vira as mensagens dela
+const errText = (d, r) => (typeof d?.detail === "string" ? d.detail
+  : Array.isArray(d?.detail) ? d.detail.map((e) => e?.msg ?? String(e)).join(" ") : r.statusText || String(r.status));
+
 async function recommend() {
   const digimon = $("digimon").value.trim();
   if (!digimon) return;
@@ -170,8 +174,8 @@ async function recommend() {
     method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ digimon, preset: $("preset").value, side: $("side").value, ...state }),
   });
-  const d = await r.json();
-  if (!r.ok) { $("reco-status").innerHTML = esc(t("error", { x: d.detail ?? r.statusText })); $("reco-result").hidden = true; return; }
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) { $("reco-status").innerHTML = esc(t("error", { x: errText(d, r) })); $("reco-result").hidden = true; return; }
   last = d;
   history.replaceState(null, "", `${R.skills}?digimon=${encodeURIComponent(d.digimon)}`);
   render(d);
