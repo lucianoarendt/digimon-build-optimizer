@@ -8,7 +8,7 @@
   const svgs = {};
   let alvo = "", n = 0, ultimo = 0, ativo = false;
   let modo = Math.random() < 0.5 ? "lado" : "frente"; // alterna a cada vez
-  const carregar = async (arq) => (svgs[arq] ??= await (await fetch(`/static/icons/${arq}.svg?v=7`)).text());
+  const carregar = async (arq) => (svgs[arq] ??= await (await fetch(`/static/icons/${arq}.svg?v=8`)).text());
   const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 
   const atual = () => document.querySelector(".tnode.center")?.dataset.id || "";
