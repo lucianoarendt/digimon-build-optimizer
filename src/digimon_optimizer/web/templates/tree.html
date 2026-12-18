@@ -63,6 +63,20 @@
       </div>
       <p class="mobile-hint tree-hint">{{tree.hint}}</p>
     </div>
+    <aside class="det-pane" id="det-pane" aria-label="{{tree.det_label}}">
+      <div class="det-pane-head">
+        <span>{{tree.det_label}}</span>
+        <button type="button" class="det-btn" id="det-hide" title="{{tree.det_hide}}" aria-controls="det-pane">{{tree.det_hide_short}}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+      </div>
+    </aside>
+    <div class="det-rail" id="det-rail">
+      <button type="button" class="rail-open" id="det-show" title="{{tree.det_show}}" aria-label="{{tree.det_show}}" aria-controls="det-pane">
+        <svg class="rail-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+        <span class="rail-who" id="det-rail-who"></span>
+        <i class="rail-grip" aria-hidden="true"></i>
+      </button>
+      <div class="rail-links" id="det-rail-links"></div>
+    </div>
   </section>
 
   <section class="card" id="tree-detail" hidden></section>
@@ -70,6 +84,6 @@
 
 <datalist id="species-list"></datalist>
 {{@footer}}
-<script src="/static/tree.js?v=18"></script>
+<script src="/static/tree.js?v=24"></script>
 </body>
 </html>

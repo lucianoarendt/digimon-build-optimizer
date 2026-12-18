@@ -113,6 +113,7 @@ function show(id, { push = true } = {}) {
   $("tree-status").textContent = "";
   $("tree-search").value = sp.name;
   renderDetail(id);
+  renderRail(id);
   if (push) {
     history = [id, ...history.filter((h) => h !== id)].slice(0, 12);
     const hash = "#" + encodeURIComponent(sp.name);
@@ -209,6 +210,24 @@ function renderDetail(id) {
         : `<p class="muted">${t("none_f")}</p>`}</div>
     </div>`;
   $("tree-detail").hidden = false;
+}
+
+// barrinha dos detalhes escondidos (tela cheia): um resumo do selecionado e atalhos
+const STAGE_SHORT = { baby: "Baby", in_training: "In-Tr.", rookie: "Rookie", champion: "Champ.", ultimate: "Ult.", mega: "Mega", ultra: "Ultra", armor: "Armor" };
+function renderRail(id) {
+  const sp = tree.species[id], r = sp.requirements || {};
+  const chips = [
+    `<span class="rail-chip" title="${esc(stageName(sp.stage))}">${esc(STAGE_SHORT[sp.stage] || stageName(sp.stage))}</span>`,
+    r.level ? `<span class="rail-chip" title="${esc(t("to_evolve", { x: sp.name }))}">${t("lv")} ${r.level}</span>` : "",
+    r.cam ? `<span class="cam-badge">CAM ${r.cam}</span>` : "",
+    sp.special ? `<span class="rail-chip star" title="${esc(t("sp_title"))}">★</span>` : "",
+  ].filter(Boolean).join("");
+  $("det-rail-who").innerHTML = `${icon(id, "dicon")}<span class="rail-name">${esc(sp.name)}</span>${chips}
+    <span class="rail-count" title="${esc(t("from_h", { n: sp.from.length }))}">← ${sp.from.length}</span>
+    <span class="rail-count" title="${esc(t("to_h", { n: sp.to.length }))}">→ ${sp.to.length}</span>`;
+  $("det-rail-links").innerHTML = `
+    <a href="${I18N.routes.optimizer}?alvo=${encodeURIComponent(sp.name)}" title="${esc(t("use_target"))}" aria-label="${esc(t("use_target"))}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></a>
+    <a href="${I18N.routes.skills}?digimon=${encodeURIComponent(sp.name)}" title="${esc(t("recommend_skills"))}" aria-label="${esc(t("recommend_skills"))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6-4.5-4.2 6.1-.7z"/></svg></a>`;
 }
 
 // ---------- desenho: tamanho natural, linhas e zoom ----------
@@ -351,7 +370,7 @@ document.addEventListener("click", (e) => {
   if (!b || !tree || !(b.classList.contains("tnode") || b.classList.contains("link"))) return;
   if (b.dataset.id === current && b.classList.contains("tnode")) {
     // clicar no selecionado leva aos detalhes, que ficam embaixo da árvore
-    $("tree-detail").scrollIntoView({ behavior: "smooth", block: "start" });
+    if (!$("tree-box").classList.contains("fs")) $("tree-detail").scrollIntoView({ behavior: "smooth", block: "start" });
     return;
   }
   show(b.dataset.id);
@@ -382,13 +401,26 @@ $("tz-pct").addEventListener("click", () => { setZoom(1); centerSelected(true); 
 $("tz-fit").addEventListener("click", fitZoom);
 $("tz-center").addEventListener("click", () => centerSelected(true));
 
+// em tela cheia os detalhes saem de baixo da árvore e viram um painel à direita (embaixo, no celular)
 function setFullscreen(on) {
-  $("tree-box").classList.toggle("fs", on);
+  const box = $("tree-box"), det = $("tree-detail");
+  if (on) $("det-pane").append(det); else box.after(det);
+  box.classList.toggle("fs", on);
   document.documentElement.classList.toggle("graph-fs", on);
   $("tz-fs").setAttribute("aria-pressed", String(on));
   $("tz-fs").title = $("tz-fs").ariaLabel = t(on ? "fs_exit" : "fs_enter");
   requestAnimationFrame(() => centerSelected());
 }
+// em tela cheia dá para minimizar o painel de detalhes (fica guardado no navegador)
+const DET_KEY = "dbo:tree:details-min";
+function setDetailsMin(min) {
+  $("tree-box").classList.toggle("det-min", min);
+  try { localStorage.setItem(DET_KEY, min ? "1" : ""); } catch { /* sem localStorage */ }
+  requestAnimationFrame(() => centerSelected(true));
+}
+$("det-hide").addEventListener("click", () => { setDetailsMin(true); $("det-show").focus({ preventScroll: true }); });
+$("det-show").addEventListener("click", () => { setDetailsMin(false); $("det-hide").focus({ preventScroll: true }); });
+try { if (localStorage.getItem(DET_KEY)) setDetailsMin(true); } catch { /* sem localStorage */ }
 $("tz-fs").addEventListener("click", () => setFullscreen(!$("tree-box").classList.contains("fs")));
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape") return;
