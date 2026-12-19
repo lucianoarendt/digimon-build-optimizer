@@ -22,7 +22,7 @@ from pydantic import BaseModel, Field
 from digimon_optimizer import grinding, skill_reco
 from digimon_optimizer.core.fast import find_binary
 from digimon_optimizer.core.present import group_steps, path_graph
-from digimon_optimizer.core.search import Query, optimize
+from digimon_optimizer.core.search import Query, optimize, training_unlocks
 from digimon_optimizer.games import GAMES, load_rules, locked_reason
 from digimon_optimizer.web import i18n
 
@@ -79,6 +79,9 @@ class OptimizeRequest(BaseModel):
     hackers_memory: bool = Field(False, description="já completou o Hacker's Memory: libera Arcadiamon, "
                                  "os Espíritos Lendários e Hudiemon (e as evoluções que só pedem isso)")
     count_target_leveling: bool = Field(False, description="conta a EXP de upar o alvo no final")
+    avoid_training: bool = Field(False, description="evita digievoluções que pedem treino no DigiFarm")
+    training_ok: list[Literal["hp", "sp", "atk", "def", "int", "spd"]] = Field(
+        default_factory=list, description="com avoid_training: stats cujo treino já está nos planos (aceitos)")
 
 
 def _rules(game: str, lang: str = "pt"):
@@ -285,7 +288,7 @@ def skills(game: str):
 @lru_cache(maxsize=256)
 def _cached(game: str, key: tuple):
     (target, target_abi, skills, cam_max, start, start_abi, step_cost, exp_per_battle, special_kinds,
-     count_target, hackers_memory) = key
+     count_target, hackers_memory, avoid_training, training_ok) = key
     locks = () if hackers_memory else ("hackers_memory",)
     for name in (target, *start):
         lock = locked_reason(game, name, locks)
@@ -304,12 +307,15 @@ def _cached(game: str, key: tuple):
         exp_per_battle=exp_per_battle,
         special_kinds=special_kinds,
         free_target_leveling=not count_target,
+        avoid_training=avoid_training,
+        training_ok=training_ok,
     )
     t = time.time()
     engine = "rust" if (find_binary() or exp_per_battle) else "python"
     res = optimize(rules, q, engine=engine)
     if res is None:
-        return {"found": False}
+        # evitando treino: diz quais stats liberar para ter chance de achar caminho
+        return {"found": False, "training_unlocks": training_unlocks(rules, q)}
     return {
         "found": True,
         "total_exp": res.total_exp,
@@ -347,7 +353,8 @@ def optimize_endpoint(game: str, req: OptimizeRequest, lang: str = "pt"):
     epb = min(req.exp_per_battle, _max_level_exp(game))
     key = (req.target, req.target_abi, tuple(sorted(set(req.skills))), req.cam_max, tuple(req.start),
            req.start_abi, req.step_cost, epb, frozenset(kinds), req.count_target_leveling,
-           req.hackers_memory)
+           req.hackers_memory, req.avoid_training,
+           frozenset(req.training_ok) if req.avoid_training else frozenset())
     try:
         res = _cached(game, key)
     except KeyError as e:

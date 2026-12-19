@@ -149,6 +149,17 @@ S: dict[str, tuple[str, str]] = {
         "do Hacker's Memory. Os Espíritos ainda pedem Item.",
         "Unlocks the Arcadiamon line, the Legendary Spirits and Hudiemon, which in Cyber Sleuth only show up "
         "after Hacker's Memory. The Spirits still need Item."),
+    "opt.train_h": ("Treino no DigiFarm", "DigiFarm training"),
+    "opt.avoid_training": ("Evitar caminhos que pedem treino", "Avoid paths that need training"),
+    "opt.avoid_training_hint": (
+        "Treino entra quando um stat exigido não é alcançado nem upando até o nível máximo. Ligado, o otimizador "
+        "procura outro caminho, mesmo que gaste mais EXP.",
+        "Training comes in when a required stat can't be reached even at max level. When on, the optimizer looks "
+        "for another path, even if it costs more EXP."),
+    "opt.train_ok": ("Treino que já está nos planos", "Training you already plan to do"),
+    "opt.train_ok_hint": (
+        "Esses stats podem pedir treino. Ex.: se a build vai ganhar +150 INT treinando, marque INT.",
+        "These stats may still need training. E.g. if the build will get +150 INT from training, check INT."),
     "opt.start": ("Digimon inicial", "Starting Digimon"),
     "opt.start_ph": ("vazio = Baby mais próximo", "empty = closest Baby"),
     "opt.start_abi": ("ABI atual", "Current ABI"),
@@ -309,6 +320,16 @@ S: dict[str, tuple[str, str]] = {
         "(merging two Digimon) or Mode Change. Allowing those Digivolutions will probably fix it."),
     "js.no_path_btn": ("Aceitar evoluções com item, DNA ou Mode Change e recalcular",
                        "Allow item, DNA or Mode Change Digivolutions and recalculate"),
+    "js.no_path_train": (
+        "Nenhum caminho evita treino nos stats que você não liberou.",
+        "No path avoids training on the stats you didn't allow."),
+    "js.no_path_train_why": (
+        "Liberar o treino de um destes stats deve abrir um caminho:",
+        "Allowing training on one of these stats should open a path:"),
+    "js.no_path_train_btn": ("Liberar {x} e recalcular", "Allow {x} and recalculate"),
+    "js.no_path_train_all": ("Aceitar qualquer treino e recalcular", "Allow any training and recalculate"),
+    "js.adv_train": ("sem treino", "no training"),
+    "js.adv_train_ok": ("treino só de {x}", "training only {x}"),
     "js.st_battles": ("batalhas", "battles"),
     "js.st_exp": ("EXP total", "total EXP"),
     "js.st_switches": ("trocas de espécie", "species switches"),

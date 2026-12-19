@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import heapq
 import itertools
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from digimon_optimizer.core.models import Species
 from digimon_optimizer.core.rules import STATS, GameRules
@@ -27,6 +27,11 @@ class Query:
     # aceita só as evoluções especiais destes tipos (os "kind" de GameData.special: item, dna, mode, hm).
     # Uma espécie com mais de um tipo precisa de todos liberados.
     special_kinds: frozenset[str] = frozenset()
+    # Evita digievoluções que pedem treino no DigiFarm (stat que nem no nível máximo chega no exigido).
+    # training_ok: stats cujo treino já está nos planos (ex.: a build vai treinar INT de qualquer jeito);
+    # déficit só nesses stats continua aceito. Sem avoid_training, todo treino é aceito.
+    avoid_training: bool = False
+    training_ok: frozenset[str] = frozenset()
     # custo extra, em EXP, para cada digievolução/devolução. Evita caminhos com centenas de trocas
     # que economizam pouca EXP (ex.: farm de ABI Baby <-> In-Training). 0 = só EXP.
     step_cost: int = 0
@@ -85,6 +90,8 @@ class Search:
         self.d = rules.data
         self.q = q
         self.cam_limit = cam_limit
+        # stats que não podem ser cobertos com treino (vazio = todo treino é aceito)
+        self.no_training = frozenset(STATS) - q.training_ok if q.avoid_training else frozenset()
         self.target = self.d.species[q.target]
         self.skill_bit = {s: 1 << i for i, s in enumerate(q.skills)}
         self.full = (1 << len(q.skills)) - 1
@@ -319,10 +326,12 @@ class Search:
                 m |= bit
         return m
 
-    def evolution_level(self, sp: Species, tgt: Species, cap: int):
+    def evolution_level(self, sp: Species, tgt: Species, cap: int, no_training: frozenset[str] = frozenset()):
         """Menor nível em que sp pode digievoluir para tgt só upando.
 
         Retorna (nível, treino) onde treino é {} ou o déficit de stats que precisa de DigiFarm.
+        Stats em `no_training` não podem ser treinados: o nível sobe até eles chegarem no exigido
+        só upando (stats só crescem com o nível, então daí em diante continuam cobertos).
         None se impossível.
         """
         req = tgt.requirements
@@ -333,9 +342,13 @@ class Search:
             st = self.r.stats_at(sp, L)
             if all(st[s] >= req.get(s, 0) for s in STATS):
                 return L, {}
-        # nem no nível máximo dá: digievolui no nível exigido e completa com treino no DigiFarm
-        st = self.r.stats_at(sp, lvl)
-        return lvl, {s: req[s] - st[s] for s in STATS if req.get(s, 0) > st[s]}
+        # nem no nível máximo dá: digievolui no menor nível em que os stats que não podem ser
+        # treinados já bastam e completa o resto com treino no DigiFarm
+        for L in range(lvl, cap + 1):
+            st = self.r.stats_at(sp, L)
+            if all(st[s] >= req.get(s, 0) for s in no_training):
+                return L, {s: req[s] - st[s] for s in STATS if req.get(s, 0) > st[s]}
+        return None
 
     def _special_ok(self, sid: str) -> bool:
         """A evolução especial para `sid` está liberada pela consulta?"""
@@ -347,9 +360,9 @@ class Search:
     def _evolution_level_cached(self, sp: Species, tgt: Species):
         # só depende do jogo: guarda entre as buscas (o servidor web repete isso a cada pedido)
         cache = game_cache(self.r, "evolution_level")
-        key = (sp.id, tgt.id)
+        key = (sp.id, tgt.id, self.no_training)
         if key not in cache:
-            cache[key] = self.evolution_level(sp, tgt, self.r.level_cap)
+            cache[key] = self.evolution_level(sp, tgt, self.r.level_cap, self.no_training)
         return cache[key]
 
     def target_reachable(self) -> bool:
@@ -576,6 +589,15 @@ class Search:
         trans = sum(1 for s in steps if s.action != "finish")
         return Result(sum(s.exp for s in steps), steps, cam_used, self.cam_limit, expansions,
                       transformations=trans, total_cost=g)
+
+
+def training_unlocks(rules: GameRules, q: Query) -> list[str]:
+    """Sem caminho evitando treino: quais stats, liberados um de cada vez, já ligam o início ao alvo
+    pelo grafo de trocas (teste barato, ignora ABI; a busca de verdade ainda pode não achar)."""
+    if not q.avoid_training:
+        return []
+    return [s for s in STATS if s not in q.training_ok
+            and Search(rules, replace(q, training_ok=q.training_ok | {s}), 100).target_reachable()]
 
 
 def optimize(rules: GameRules, q: Query, engine: str = "auto") -> Result | None:

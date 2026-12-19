@@ -93,6 +93,23 @@
       <label class="inline"><input type="checkbox" id="hackers_memory">
         <span>{{js.hackers_memory}}<small>{{opt.hackers_memory_hint}}</small></span></label>
     </div>
+
+    <h3>{{opt.train_h}}</h3>
+    <label class="inline"><input type="checkbox" id="avoid_training"> {{opt.avoid_training}}</label>
+    <small>{{opt.avoid_training_hint}}</small>
+    <!-- exceções: stats que a build já vai treinar de qualquer jeito; só aparecem com a opção ligada -->
+    <fieldset class="train-ok" id="train-ok" hidden>
+      <legend>{{opt.train_ok}}</legend>
+      <div class="stat-picks">
+        <label><input type="checkbox" class="train-stat" value="hp"><span>HP</span></label>
+        <label><input type="checkbox" class="train-stat" value="sp"><span>SP</span></label>
+        <label><input type="checkbox" class="train-stat" value="atk"><span>ATK</span></label>
+        <label><input type="checkbox" class="train-stat" value="def"><span>DEF</span></label>
+        <label><input type="checkbox" class="train-stat" value="int"><span>INT</span></label>
+        <label><input type="checkbox" class="train-stat" value="spd"><span>SPD</span></label>
+      </div>
+      <small>{{opt.train_ok_hint}}</small>
+    </fieldset>
   </details>
 </form>
 
@@ -159,6 +176,6 @@
 {{@footer}}
 <script src="/static/vendor/gsap.min.js?v=3.15.1"></script>
 <script src="/static/chase.js?v=5"></script>
-<script src="/static/app.js?v=35"></script>
+<script src="/static/app.js?v=36"></script>
 </body>
 </html>

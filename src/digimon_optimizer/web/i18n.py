@@ -29,7 +29,7 @@ LANGS = ("pt", "en")
 HTML_LANG = {"pt": "pt-BR", "en": "en"}
 LOCALE = {"pt": "pt-BR", "en": "en-US"}
 OG_LOCALE = {"pt": "pt_BR", "en": "en_US"}
-CSS_VERSION = 64
+CSS_VERSION = 65
 
 DEFAULT_LANG = "en"  # inglês na raiz; português em /pt/...
 # página -> endereço em cada idioma
@@ -98,7 +98,7 @@ _FIELD_LABELS = {
     "target": "opt.target", "target_abi": "opt.abi", "skills": "opt.skills", "cam_max": "opt.cam",
     "start": "opt.start", "start_abi": "opt.start_abi", "step_cost": "opt.step_cost", "exp_per_battle": "opt.epb",
     "allow_special": "err.f.special", "special_kinds": "err.f.special", "hackers_memory": "js.hackers_memory",
-    "count_target_leveling": "opt.count_target",
+    "count_target_leveling": "opt.count_target", "avoid_training": "opt.avoid_training", "training_ok": "opt.train_ok",
     "chapter": "grind.chapter", "platinum_numemon": "grind.pn", "tactician_usbs": "grind.usb", "top": "err.f.top",
     "digimon": "err.f.digimon", "preset": "skills.preset", "side": "skills.side", "presets": "err.f.presets",
     "name": "err.f.preset_name",

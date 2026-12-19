@@ -45,6 +45,10 @@ Rookie→Mega 6 + L/10, volta 12 + L/5). ABI máximo: 200.
 - Se a espécie atual não atinge um requisito de stat nem no nível máximo, o otimizador digievolui no nível
   exigido e mostra quanto falta treinar no DigiFarm. Pontos de treino disponíveis: `ABI/2 + 50`
   (HP custa 1 ponto a cada 10). Se não couber, a evolução é descartada.
+- Opção "Evitar caminhos que pedem treino": a evolução que pediria treino é descartada, a não ser que o
+  déficit seja só em stats marcados como "treino que já está nos planos" (ex.: INT numa build que vai
+  treinar INT de qualquer jeito). Com stats liberados, a evolução sai no menor nível em que os outros já
+  batem só upando.
 
 ## Skills
 

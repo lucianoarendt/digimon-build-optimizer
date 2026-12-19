@@ -117,6 +117,17 @@ $("allow_special").addEventListener("input", () => {
   $("hackers_memory").checked = on;
 });
 
+// ---------- treino no DigiFarm: evitar, com exceções por stat ----------
+const statBoxes = [...document.querySelectorAll(".train-stat")];
+const trainingOk = () => statBoxes.filter((b) => b.checked).map((b) => b.value);
+function setTrainingOk(stats) {
+  for (const b of statBoxes) b.checked = stats.includes(b.value);
+}
+// as exceções só fazem sentido com a opção ligada
+function syncTraining() {
+  $("train-ok").hidden = !$("avoid_training").checked;
+}
+
 // sem caminho: oferece liberar evoluções com item/DNA/Mode Change e recalcula na hora
 function semCaminho(form, data = {}) {
   if (data.locked === "hackers_memory") {
@@ -125,6 +136,28 @@ function semCaminho(form, data = {}) {
     $("liberar-hm").onclick = () => {
       $("hackers_memory").checked = true;
       saveDraft();  // já atualiza a opção geral
+      $("form").requestSubmit();
+    };
+    return;
+  }
+  // evitando treino: oferece liberar um stat (os que abrem caminho) ou qualquer treino
+  if (form.avoid_training) {
+    const stats = data.training_unlocks || [];
+    alertStatus(`<div class="sem-caminho"><p><b>${t("no_path_train")}</b></p>`
+      + (stats.length ? `<p class="muted">${t("no_path_train_why")}</p><div class="stat-btns">`
+        + stats.map((s) => `<button type="button" class="primary" data-stat="${esc(s)}">${esc(t("no_path_train_btn", { x: STAT[s] || s }))}</button>`).join("")
+        + "</div>" : "")
+      + `<button type="button" id="liberar-treino">${t("no_path_train_all")}</button></div>`);
+    for (const b of $("status").querySelectorAll("[data-stat]")) {
+      b.onclick = () => {
+        setTrainingOk([...trainingOk(), b.dataset.stat]);
+        saveDraft();
+        $("form").requestSubmit();
+      };
+    }
+    $("liberar-treino").onclick = () => {
+      $("avoid_training").checked = false;
+      saveDraft();
       $("form").requestSubmit();
     };
     return;
@@ -161,6 +194,8 @@ function readForm() {
     start_abi: +$("start_abi").value || 0,
     special_kinds: specialKinds(),
     hackers_memory: $("hackers_memory").checked,
+    avoid_training: $("avoid_training").checked,
+    training_ok: trainingOk(),
   };
 }
 
@@ -182,6 +217,9 @@ function writeForm(f) {
   // progresso no jogo, não da build: só muda se quem chamou disse algo
   if (f.hackers_memory !== undefined) $("hackers_memory").checked = !!f.hackers_memory;
   syncSpecial();
+  $("avoid_training").checked = !!f.avoid_training;
+  setTrainingOk(f.training_ok ?? []);
+  syncTraining();
 }
 
 let last = null;  // {form, data} do último resultado mostrado
@@ -205,6 +243,8 @@ $("form").addEventListener("submit", async (e) => {
     exp_per_battle: battles ? form.exp_per_battle : 0,
     special_kinds: form.special_kinds,
     hackers_memory: form.hackers_memory,
+    avoid_training: form.avoid_training,
+    training_ok: form.avoid_training ? form.training_ok : [],
     count_target_leveling: form.count_target_leveling,
   };
   $("go").disabled = true;
@@ -997,7 +1037,7 @@ $("builds").addEventListener("click", (e) => {
 });
 
 // ---------- configurações avançadas, rascunho e links ----------
-const DEFAULTS = { cam_max: 0, mode: "battles", exp_per_battle: 45000, step_cost: 0, count_target_leveling: false, start: "", start_abi: 0, special_kinds: [] };
+const DEFAULTS = { cam_max: 0, mode: "battles", exp_per_battle: 45000, step_cost: 0, count_target_leveling: false, start: "", start_abi: 0, special_kinds: [], avoid_training: false, training_ok: [] };
 const DRAFT = "dbo:draft";
 // "já completei o Hacker's Memory" vale para todas as visitas, não só para esta aba
 const HM = "dbo:hackers_memory";
@@ -1017,6 +1057,9 @@ function updateAdvanced() {
     parts.push(t("adv_special", { x: f.special_kinds.map((k) => t(`adv_sp_${k}`)).join("/") }));
   }
   if (f.hackers_memory) parts.push(t("adv_hm"));
+  if (f.avoid_training) {
+    parts.push(f.training_ok.length ? t("adv_train_ok", { x: f.training_ok.map((s) => STAT[s]).join("/") }) : t("adv_train"));
+  }
   $("adv-sum").textContent = parts.length ? parts.join(", ") : t("adv_sum");
   $("adv-sum").classList.toggle("on", parts.length > 0);
 }
@@ -1035,6 +1078,7 @@ function saveDraft() {
     localStorage.setItem(HM, $("hackers_memory").checked ? "1" : "0");
   } catch { /* sem armazenamento */ }
   syncSpecial();
+  syncTraining();
   updateAdvanced();
   updateLinks();
 }
