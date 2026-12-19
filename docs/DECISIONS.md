@@ -12,6 +12,7 @@ Por que as coisas são como são. Antes de "simplificar" algo listado aqui, leia
 | **Núcleo sem jogo** (`core/` + `games/<jogo>/`) | o repo é genérico (Time Stranger pode vir depois) | nada de Cyber Sleuth dentro de `core/` |
 | **Travas do Hacker's Memory** removem as espécies dos dados (`GameData.without`) em vez de só barrar a digievolução | antes dava para chegar a Arcadiamon devolvendo (Leomon → Arcadiamon Rookie) | árvore e skills ainda mostram esses Digimon; a busca não |
 | **Stats só upando**; déficit vira treino no DigiFarm | regra confirmada pelo dono (sem personalidade/equipamento) | `training_deficit` + `training_cost` |
+| **"Evitar treino" filtra arestas só no Python** (`Query.avoid_training`, `training_ok` = stats que a build já vai treinar) | stat só cresce com o nível: `evolution_level` sobe o nível mínimo até os stats proibidos baterem, e daí em diante o `train` do Rust só tem os liberados. Rust não muda | sem caminho, a API devolve `training_unlocks` (stats que ligam o grafo, teste barato que ignora ABI) |
 | **Templates próprios** (`{{chave}}`) em vez de Jinja | poucas páginas, zero dependência, textos PT/EN lado a lado | página nova segue `.claude/rules/web.md` |
 | **Inglês na raiz, português em `/pt/`**; endereços antigos só PT redirecionam | público maior em inglês; links já compartilhados continuam valendo | toda rota existe nos dois idiomas (`ROUTES`) |
 | **Sem build de frontend** (JS puro, um CSS, GSAP vendorizado) | deploy simples, nada para compilar além do Rust | cache via `?v=` / `CSS_VERSION` manual |

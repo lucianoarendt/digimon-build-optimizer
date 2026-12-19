@@ -90,3 +90,41 @@ def test_special_kinds_separados():
     assert res is not None and res.steps[-1].species == alvo
     # a opção geral continua liberando tudo
     assert optimize(R, Query(target=alvo, allow_special=True)) is not None
+
+
+def _stats_treinados(res):
+    return {k for s in res.steps for k in s.training}
+
+
+def test_evitar_treino_no_digifarm():
+    # Titamon: o caminho mais barato treina INT no DigiFarm
+    alvo = D.by_name("Titamon").id
+    livre = optimize(R, Query(target=alvo, step_cost=1000))
+    assert _stats_treinados(livre) == {"int"}
+    # evitando treino: acha outro caminho, sem treino nenhum, e mais caro
+    sem = optimize(R, Query(target=alvo, step_cost=1000, avoid_training=True))
+    assert _stats_treinados(sem) == set() and sem.total_cost > livre.total_cost
+    # INT já está nos planos: volta a valer o caminho com treino de INT
+    com_int = optimize(R, Query(target=alvo, step_cost=1000, avoid_training=True, training_ok=frozenset({"int"})))
+    assert com_int.total_cost == livre.total_cost and _stats_treinados(com_int) <= {"int"}
+
+
+def test_evitar_treino_impossivel_sugere_stats():
+    from digimon_optimizer.core.search import training_unlocks
+
+    # Lilithmon só sai treinando INT (o requisito dela não é alcançado só upando)
+    q = Query(target=D.by_name("Lilithmon").id, avoid_training=True)
+    assert optimize(R, q) is None
+    assert training_unlocks(R, q) == ["int"]
+    assert training_unlocks(R, Query(target=q.target)) == []  # sem a opção, nada a sugerir
+
+
+def test_evitar_treino_rust_igual_python():
+    import pytest
+
+    from digimon_optimizer.core.fast import find_binary
+
+    if not find_binary():
+        pytest.skip("binário Rust não compilado")
+    q = Query(target=D.by_name("Titamon").id, step_cost=1000, avoid_training=True)
+    assert optimize(R, q, engine="python").total_cost == optimize(R, q, engine="rust").total_cost

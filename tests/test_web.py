@@ -230,3 +230,15 @@ def test_tree_explains_special_requirements():
     assert {sp[x]["name"] for x in by["Omnimon"]["special_detail"][0]["with"]} == {"WarGreymon", "MetalGarurumon"}
     assert sp[by["Imperialdramon FM"]["special_detail"][0]["from"]]["name"] == "Imperialdramon DM"
     assert by["KaiserGreymon"]["hackers_memory"] and not by["Leomon"]["hackers_memory"]
+
+
+def test_evitar_treino_api():
+    url = "/api/cyber_sleuth_ce/optimize"
+    r = client.post(url, json={"target": "Lilithmon", "avoid_training": True}).json()
+    assert r == {"found": False, "training_unlocks": ["int"]}
+    r = client.post(url, json={"target": "Lilithmon", "avoid_training": True, "training_ok": ["int"]}).json()
+    assert r["found"]
+    passos = [p for s in r["steps"] for p in (s["steps"] if s["kind"] == "loop" else [s])]
+    treinos = {k for p in passos for k in p["training"]}
+    assert treinos <= {"int"}
+    assert client.post(url, json={"target": "Lilithmon", "training_ok": ["luck"]}).status_code == 422
