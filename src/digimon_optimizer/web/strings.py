@@ -74,8 +74,8 @@ S: dict[str, tuple[str, str]] = {
                        "DigiRoute is free and has no ads. Donations pay for the domain and hosting."),
     "foot.kofi": ("Me pague um café no Ko-fi", "Buy me a coffee on Ko-fi"),
     "foot.sponsors": ("Patrocine no GitHub", "Sponsor on GitHub"),
-    "foot.pix": ("Pix (chave aleatória):", "Pix (random key):"),
-    "foot.pix_copy": ("Copiar", "Copy"),
+    "foot.pix": ("Copiar chave Pix", "Copy Pix key"),
+    "foot.pix_done": ("Chave Pix copiada", "Pix key copied"),
     "opt.about_t": ('Como o otimizador funciona', 'How the optimizer works'),
     "opt.about_1": (
         'O DigiRoute testa as digievoluções e devoluções de Digimon Story Cyber Sleuth Complete Edition com o algoritmo A* e acha a rota até o Digimon que você quer, com o ABI e as skills herdáveis que você pediu, gastando o mínimo de EXP. No modo de batalhas, ele minimiza o número de lutas, usando a EXP que uma batalha te dá.',

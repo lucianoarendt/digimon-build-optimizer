@@ -42,7 +42,7 @@ LANGS = ("pt", "en")
 HTML_LANG = {"pt": "pt-BR", "en": "en"}
 LOCALE = {"pt": "pt-BR", "en": "en-US"}
 OG_LOCALE = {"pt": "pt_BR", "en": "en_US"}
-CSS_VERSION = 67
+CSS_VERSION = 68
 
 DEFAULT_LANG = "en"  # inglês na raiz; português em /pt/...
 # página -> endereço em cada idioma
@@ -335,9 +335,10 @@ def _support(lang: str) -> str:
         links.append(f'<a class="support-btn" href="{escape(SPONSORS_URL)}" target="_blank" rel="noopener">'
                      f'{t("foot.sponsors", lang)}</a>')
     if pix:
-        links.append(f'<div class="pix"><span>{t("foot.pix", lang)}</span><code>{escape(pix)}</code>'
-                     f'<button type="button" class="pix-copy" data-pix="{escape(pix)}">{t("foot.pix_copy", lang)}</button>'
-                     f'</div>')
+        # botão no mesmo formato dos outros: copia a chave (que fica no title) e confirma no próprio botão
+        links.append(f'<button type="button" class="support-btn pix-copy" data-pix="{escape(pix)}" '
+                     f'data-done="{t("foot.pix_done", lang)}" title="{escape(pix)}">'
+                     f'<span class="pix-ico" aria-hidden="true"></span>{t("foot.pix", lang)}</button>')
     return f"""    <div class="foot-col foot-support">
       <h2>{t("foot.support", lang)}</h2>
       <p>{t("foot.support_p", lang)}</p>
@@ -376,7 +377,10 @@ def _footer(page: str, lang: str) -> str:
 </footer>
 <script>
 document.querySelectorAll(".pix-copy").forEach((b) => b.addEventListener("click", async () => {{
-  try {{ await navigator.clipboard.writeText(b.dataset.pix); b.textContent = "✓"; }} catch (e) {{ /* sem área de transferência */ }}
+  try {{ await navigator.clipboard.writeText(b.dataset.pix); }} catch (e) {{ prompt("Pix", b.dataset.pix); return; }}
+  const txt = b.lastChild.textContent;
+  b.lastChild.textContent = b.dataset.done; b.classList.add("ok");
+  setTimeout(() => {{ b.lastChild.textContent = txt; b.classList.remove("ok"); }}, 2000);
 }}));
 // troca de idioma: leva junto a busca e o # da página (ex.: o Digimon aberto na árvore)
 document.querySelectorAll("[data-lang-switch]").forEach((a) => a.addEventListener("click", () => {{
