@@ -80,6 +80,14 @@ function markField(id) {
   setTimeout(() => el.classList.remove("flash"), 2400);
 }
 
+// Limite por IP (429) ou servidor cheio/busca longa (503): card com a Ciel e a Blanc, em vez do erro seco
+function cansadas(status, msg) {
+  const img = (n) => `<img src="/static/icons/${n}.svg" alt="" width="72" height="72">`;
+  return `<div class="cansadas"><div class="cansadas-sis">${img("ciel-frente")}${img("blanc-frente")}</div>`
+    + `<div><b>${esc(t(status === 429 ? "slow_title" : "busy_title"))}</b>`
+    + `<p>${esc(status === 429 ? t("slow_text") : msg)}</p></div></div>`;
+}
+
 function alertStatus(html) {
   pararPerseguicao();
   $("intro").hidden = true;
@@ -255,6 +263,7 @@ $("form").addEventListener("submit", async (e) => {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
     });
     const data = await r.json().catch(() => ({}));
+    if (r.status === 429 || r.status === 503) { alertStatus(cansadas(r.status, apiError(data, r))); return; }
     if (!r.ok) { alertStatus(esc(t("error", { x: apiError(data, r) }))); markField(data.field); return; }
     if (!data.found) { semCaminho(form, data); return; }
     last = { form, data };

@@ -944,3 +944,15 @@ html.tema-sistermon .dicon { border-radius: 10px; }
 .foot-support .sup-ico.heart { background: #db61a2; -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 4.3 2.4h2c.7-1.2 2.2-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 4.3 2.4h2c.7-1.2 2.2-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z'/%3E%3C/svg%3E"); }
 .foot-support .sup-ico.pix { width: 14px; height: 14px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l4.2 4.2-4.2 4.2-4.2-4.2zM2 12l4.2-4.2 4.2 4.2-4.2 4.2zM13.6 12l4.2-4.2L22 12l-4.2 4.2zM12 13.6l4.2 4.2L12 22l-4.2-4.2z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l4.2 4.2-4.2 4.2-4.2-4.2zM2 12l4.2-4.2 4.2 4.2-4.2 4.2zM13.6 12l4.2-4.2L22 12l-4.2 4.2zM12 13.6l4.2 4.2L12 22l-4.2-4.2z'/%3E%3C/svg%3E") center / contain no-repeat; }
 @media (min-width: 901px) { .foot-in:has(.foot-support) { grid-template-columns: minmax(0, 1.2fr) repeat(4, minmax(0, 1fr)); gap: 28px 32px; } }
+
+/* card do limite de buscas (429/503) com a Ciel e a Blanc */
+.cansadas { display: flex; align-items: center; gap: 16px; padding: 16px 20px; border-radius: 16px; color: #1d2939;
+  background: linear-gradient(120deg, #d6ecff, #ffe1f0); border: 2px solid #9fd0ff; box-shadow: 0 6px 18px rgb(47 111 237 / 18%); }
+.cansadas b { font-size: 18px; color: #c11574; }
+.cansadas p { margin: 4px 0 0; }
+.cansadas-sis { display: flex; flex: none; }
+.cansadas-sis img { animation: cansadas-pula 1.6s ease-in-out infinite; }
+.cansadas-sis img + img { margin-left: -18px; animation-delay: .8s; }
+@keyframes cansadas-pula { 50% { transform: translateY(-6px) rotate(-4deg); } }
+@media (prefers-reduced-motion: reduce) { .cansadas-sis img { animation: none; } }
+@media (max-width: 480px) { .cansadas { flex-direction: column; text-align: center; } }
