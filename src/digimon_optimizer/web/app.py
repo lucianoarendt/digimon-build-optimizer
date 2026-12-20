@@ -4,12 +4,14 @@ Rodar:  uvicorn digimon_optimizer.web.app:app --reload
 """
 from __future__ import annotations
 
+import os
 import threading
 import time
+from collections import defaultdict, deque
 from contextlib import asynccontextmanager
 from functools import lru_cache
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi import Query as Q
@@ -18,11 +20,11 @@ from fastapi.exception_handlers import http_exception_handler
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, StringConstraints
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from digimon_optimizer import grinding, skill_reco
-from digimon_optimizer.core.fast import find_binary
+from digimon_optimizer.core.fast import DEADLINE, SearchTimeout, find_binary
 from digimon_optimizer.core.present import group_steps, path_graph
 from digimon_optimizer.core.search import Query, optimize, training_unlocks
 from digimon_optimizer.games import GAMES, load_rules, locked_reason
@@ -52,6 +54,25 @@ async def _lifespan(_app):
 
 
 app = FastAPI(title="DigiRoute", version="0.1.0", lifespan=_lifespan)
+# Cabeçalhos de segurança em toda resposta. A CSP não restringe scripts (o site tem JSON-LD e scripts
+# próprios); só bloqueia o site dentro de iframes de terceiros, plugins e <base>/forms para fora.
+_SECURITY_HEADERS = {
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "Content-Security-Policy": "frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+}
+
+
+@app.middleware("http")
+async def _security_headers(request: Request, call_next):
+    response = await call_next(request)
+    for k, v in _SECURITY_HEADERS.items():
+        response.headers.setdefault(k, v)
+    return response
+
+
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
 
@@ -76,12 +97,17 @@ async def _validation_error(request: Request, exc: RequestValidationError):
         {"detail": i18n.validation_message(errors, lang), "field": field, "errors": errors}))
 
 
+# Nome de Digimon ou skill: o maior do jogo tem ~30 caracteres
+Name = Annotated[str, StringConstraints(min_length=1, max_length=64)]
+
+
 class OptimizeRequest(BaseModel):
-    target: str = Field(description="Digimon alvo, ex.: Lilithmon")
+    target: Name = Field(description="Digimon alvo, ex.: Lilithmon")
     target_abi: int = Field(0, ge=0, le=200)
-    skills: list[str] = Field(default_factory=list, max_length=19)
+    skills: list[Name] = Field(default_factory=list, max_length=19)
     cam_max: int = Field(0, ge=0, le=100)
-    start: list[str] = Field(default_factory=list, description="vazio = Baby mais próximo")
+    # o site manda no máximo 1 Digimon inicial
+    start: list[Name] = Field(default_factory=list, max_length=1, description="vazio = Baby mais próximo")
     start_abi: int = Field(0, ge=0, le=200)
     step_cost: int = Field(1000, ge=0, le=1_000_000)
     exp_per_battle: int = Field(0, ge=0, le=1_000_000_000, description="0 = conta EXP; >0 = conta batalhas")
@@ -185,7 +211,7 @@ def choose_lang(lang: str, next: str = "/"):
 class SkillPreset(BaseModel):
     id: str = Field(min_length=1, max_length=64)
     name: str = Field(min_length=1, max_length=80)
-    skills: list[str] = Field(default_factory=list, max_length=40)
+    skills: list[Name] = Field(default_factory=list, max_length=40)
 
 
 class RecommendRequest(BaseModel):
@@ -362,8 +388,40 @@ def _max_level_exp(game: str) -> int:
     return max(max(c[:rules.level_cap]) for c in rules.data.exp_curves.values())
 
 
+# ---------- proteção da busca (Render free = 0,1 CPU) ----------
+SEARCH_TIMEOUT = float(os.environ.get("SEARCH_TIMEOUT", "20"))      # segundos por pedido
+SEARCH_CONCURRENCY = int(os.environ.get("SEARCH_CONCURRENCY", "2"))  # buscas ao mesmo tempo
+# buscas novas (fora do cache) por IP: (quantas, em quantos segundos)
+RATE_LIMITS = ((10, 60), (60, 3600))
+_search_slots = threading.BoundedSemaphore(SEARCH_CONCURRENCY)
+_ip_hits: dict[str, deque[float]] = defaultdict(deque)
+_ip_lock = threading.Lock()
+
+
+def _client_ip(request: Request) -> str:
+    # o uvicorn roda com --proxy-headers: request.client já é o IP real que o Render repassa
+    return request.client.host if request.client else "?"
+
+
+def _over_limit(ip: str) -> bool:
+    now = time.monotonic()
+    with _ip_lock:
+        hits = _ip_hits[ip]
+        while hits and now - hits[0] > RATE_LIMITS[-1][1]:
+            hits.popleft()
+        if not hits:
+            del _ip_hits[ip]  # não acumula IPs antigos na memória
+            return False
+        return any(sum(now - h <= window for h in hits) >= n for n, window in RATE_LIMITS)
+
+
+def _count_hit(ip: str) -> None:
+    with _ip_lock:
+        _ip_hits[ip].append(time.monotonic())
+
+
 @app.post("/api/{game}/optimize")
-def optimize_endpoint(game: str, req: OptimizeRequest, lang: str = "pt"):
+def optimize_endpoint(game: str, req: OptimizeRequest, request: Request, lang: str = "pt"):
     lang = i18n.lang_of(lang)
     _rules(game, lang)
     # ordem das skills não importa: normaliza para aproveitar o cache
@@ -377,12 +435,31 @@ def optimize_endpoint(game: str, req: OptimizeRequest, lang: str = "pt"):
            req.start_abi, req.step_cost, epb, frozenset(kinds), req.count_target_leveling,
            req.hackers_memory, req.avoid_training,
            frozenset(req.training_ok) if req.avoid_training else frozenset())
+    ip = _client_ip(request)
+    if _over_limit(ip):
+        raise HTTPException(429, i18n.message("Muitas buscas seguidas: espere um minuto e tente de novo", lang),
+                            headers={"Retry-After": "60"})
+    # fila curta: se as vagas estão ocupadas por alguns segundos, o servidor está sobrecarregado
+    if not _search_slots.acquire(timeout=5):
+        raise HTTPException(503, i18n.message("Servidor ocupado: tente de novo em alguns segundos", lang),
+                            headers={"Retry-After": "10"})
+    hits = _cached.cache_info().hits
+    token = DEADLINE.set(time.monotonic() + SEARCH_TIMEOUT)
     try:
         res = _cached(game, key)
+    except SearchTimeout:
+        _count_hit(ip)
+        raise HTTPException(503, i18n.message("A busca demorou demais: tente com menos skills ou menos "
+                                              "restrições", lang)) from None
     except KeyError as e:
         raise HTTPException(400, i18n.message(e.args[0], lang)) from None
     except (ValueError, RuntimeError) as e:
         raise HTTPException(400, i18n.message(str(e), lang)) from None
+    finally:
+        DEADLINE.reset(token)
+        _search_slots.release()
+    if _cached.cache_info().hits == hits:  # só busca nova conta no limite por IP
+        _count_hit(ip)
     if res.get("warnings"):  # cópia: o resultado em cache é compartilhado entre os idiomas
         res = {**res, "warnings": [i18n.message(w, lang) for w in res["warnings"]]}
     return res

@@ -9,6 +9,8 @@ import json
 import os
 import shutil
 import subprocess
+import time
+from contextvars import ContextVar
 from pathlib import Path
 
 from digimon_optimizer.core.search import Result, Search, game_cache
@@ -17,6 +19,15 @@ ROOT = Path(__file__).resolve().parents[3]
 # Modo batalhas: minimiza batalhas, depois trocas de espécie, depois EXP (ordem lexicográfica).
 BATTLE_WEIGHT = 10**12  # 1 batalha pesa mais que qualquer número de trocas
 TRADE_WEIGHT = 10**7  # 1 troca pesa mais que qualquer diferença de EXP
+
+
+# Prazo (time.monotonic()) da busca atual, definido pela web: as chamadas ao binário dividem o tempo que sobra.
+# Sem prazo (None), roda sem limite (CLI, testes).
+DEADLINE: ContextVar[float | None] = ContextVar("DEADLINE", default=None)
+
+
+class SearchTimeout(RuntimeError):
+    """A busca passou do prazo (o processo do Rust é encerrado)."""
 
 
 def find_binary() -> str | None:
@@ -117,7 +128,13 @@ def _edge(r, sp, tgt, index, evo, min_level, abi_req, train):
 
 def run_rust(search: Search, binary: str) -> Result | None:
     problem, ids = build_problem(search)
-    out = subprocess.run([binary], input=json.dumps(problem), capture_output=True, text=True, check=True)
+    deadline = DEADLINE.get()
+    timeout = None if deadline is None else max(0.1, deadline - time.monotonic())
+    try:
+        out = subprocess.run([binary], input=json.dumps(problem), capture_output=True, text=True, check=True,
+                             timeout=timeout)
+    except subprocess.TimeoutExpired:  # subprocess.run já mata o processo
+        raise SearchTimeout("Busca demorou demais") from None
     res = json.loads(out.stdout)
     if not res["found"]:
         return None

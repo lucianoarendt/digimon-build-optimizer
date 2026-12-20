@@ -75,6 +75,10 @@ def t(key: str, lang: str) -> str:
 
 # ---------- mensagens da API (o núcleo fala português; o inglês sai daqui) ----------
 _MESSAGES = [
+    (r"^Muitas buscas seguidas: espere um minuto e tente de novo$", "Too many searches in a row: wait a minute and try again"),
+    (r"^Servidor ocupado: tente de novo em alguns segundos$", "Server busy: try again in a few seconds"),
+    (r"^A busca demorou demais: tente com menos skills ou menos restrições$",
+     "The search took too long: try fewer skills or fewer constraints"),
     (r"^Digimon não encontrado: ", "Digimon not found: "),
     (r"^Skill não encontrada: ", "Skill not found: "),
     (r"^Jogo desconhecido: ", "Unknown game: "),
