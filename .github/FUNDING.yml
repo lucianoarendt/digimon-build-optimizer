@@ -1,0 +1,4 @@
+# Botão "Sponsor" do GitHub. Tire o # da linha quando a conta existir (e configure o mesmo no Render:
+# KOFI_URL, SPONSORS_URL e PIX_KEY fazem a coluna "Apoie" aparecer no rodapé do site).
+# github: lucianoarendt
+# ko_fi: <seu-usuario-do-ko-fi>

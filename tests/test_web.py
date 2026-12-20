@@ -114,9 +114,9 @@ def test_english_pages_and_language_switch():
             assert client.head(path).status_code == 200
     # inglês é o padrão na raiz
     en = client.get("/optimizer").text
-    assert "Build optimizer" in en and 'og:locale" content="en_US"' in en and 'href="/skills"' in en
+    assert "Cyber Sleuth Build Path Optimizer" in en and 'og:locale" content="en_US"' in en and 'href="/skills"' in en
     assert '<html lang="en">' in client.get("/").text and '<html lang="en">' in client.get("/skills").text
-    assert "Otimizador de build" in client.get("/pt/otimizador").text
+    assert "Otimizador de caminho de build" in client.get("/pt/otimizador").text
     # imagens com texto em inglês nas páginas em inglês
     home_en, home_pt = client.get("/").text, client.get("/pt").text
     assert "hero-light-en-1280.webp" in home_en and "og-preview-en.jpg" in home_en
@@ -242,3 +242,54 @@ def test_evitar_treino_api():
     treinos = {k for p in passos for k in p["training"]}
     assert treinos <= {"int"}
     assert client.post(url, json={"target": "Lilithmon", "training_ok": ["luck"]}).status_code == 422
+
+
+def test_seo_sitemap_robots_e_dados_estruturados():
+    r = client.get("/robots.txt")
+    assert r.status_code == 200 and f"Sitemap: {i18n.SITE}/sitemap.xml" in r.text
+    assert "Disallow: /api/" in r.text
+    sm = client.get("/sitemap.xml")
+    assert sm.status_code == 200 and sm.headers["content-type"].startswith("application/xml")
+    locs = re.findall(r"<loc>([^<]+)</loc>", sm.text)
+    assert len(locs) == len(i18n.ROUTES) * len(i18n.LANGS)
+    assert f"{i18n.SITE}/evolution-tree" in locs and f"{i18n.SITE}/pt/arvore" in locs
+    home = client.get("/").text
+    assert '<script type="application/ld+json">' in home and '"name": "DigiRoute"' in home
+    # título e descrição próprios por página, com o nome do jogo
+    for page in i18n.ROUTES:
+        for lang in i18n.LANGS:
+            html = client.get(i18n.ROUTES[page][lang]).text
+            assert "Cyber Sleuth" in re.search(r"<title>(.*?)</title>", html).group(1)
+            assert f'<meta name="description" content="{i18n.t("desc." + page, lang)}">' in html
+
+
+def test_texto_sobre_apoio_e_cdn(monkeypatch):
+    for page in ("optimizer", "skills", "grind", "tree"):
+        for lang in i18n.LANGS:
+            html = client.get(i18n.ROUTES[page][lang]).text
+            assert 'class="card page-about"' in html and "{{" not in html
+    # sem configuração não aparece a coluna de apoio; com ela, Pix só em português
+    assert "foot-support" not in client.get("/").text
+    monkeypatch.setattr(i18n, "KOFI_URL", "https://ko-fi.com/exemplo")
+    monkeypatch.setattr(i18n, "PIX_KEY", "chave-aleatoria")
+    en, pt = client.get("/").text, client.get("/pt").text
+    assert "ko-fi.com/exemplo" in en and "chave-aleatoria" not in en
+    assert "ko-fi.com/exemplo" in pt and "chave-aleatoria" in pt
+    # CDN: vazio no PC (imagens do próprio servidor); com commit, as mídias da home vêm do jsDelivr
+    assert 'src="/static/img/otimizador-en.mp4"' in en
+    monkeypatch.setattr(i18n, "CDN", "https://cdn.jsdelivr.net/gh/x/y@abc/src/digimon_optimizer/web")
+    assert 'src="https://cdn.jsdelivr.net/gh/x/y@abc/src/digimon_optimizer/web/static/img/otimizador-en.mp4"' \
+        in client.get("/").text
+
+
+def test_pagina_404():
+    r = client.get("/nao-existe")
+    assert r.status_code == 404 and "text/html" in r.headers["content-type"]
+    assert "Page not found" in r.text and '<meta name="robots" content="noindex">' in r.text
+    assert 'rel="canonical"' not in r.text and 'href="/optimizer"' in r.text
+    pt = client.get("/pt/nao-existe")
+    assert pt.status_code == 404 and "Página não encontrada" in pt.text and 'href="/pt/otimizador"' in pt.text
+    # a API e os estáticos continuam respondendo JSON
+    assert client.get("/api/nao-existe").headers["content-type"].startswith("application/json")
+    assert client.get("/static/nao-existe.js").status_code == 404
+    assert "Cyber Sleuth Evolution Tree" in client.get("/evolution-tree").text

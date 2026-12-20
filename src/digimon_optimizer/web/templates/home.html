@@ -8,10 +8,10 @@
 <main class="home">
   <section class="hero">
     <picture>
-      <source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="/static/img/hero-mobile-dark{{@img}}-720.webp?v=5 720w, /static/img/hero-mobile-dark{{@img}}.webp?v=5 1080w" sizes="100vw" width="1080" height="1350">
-      <source media="(max-width: 640px)" srcset="/static/img/hero-mobile-light{{@img}}-720.webp?v=5 720w, /static/img/hero-mobile-light{{@img}}.webp?v=5 1080w" sizes="100vw" width="1080" height="1350">
-      <source media="(prefers-color-scheme: dark)" srcset="/static/img/hero-dark{{@img}}-1280.webp?v=5 1280w, /static/img/hero-dark{{@img}}.webp?v=5 2560w" sizes="(max-width: 1180px) 100vw, 1132px">
-      <img class="hero-art" src="/static/img/hero-light{{@img}}-1280.webp?v=5" srcset="/static/img/hero-light{{@img}}-1280.webp?v=5 1280w, /static/img/hero-light{{@img}}.webp?v=5 2560w" sizes="(max-width: 1180px) 100vw, 1132px" width="1280" height="640"
+      <source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="{{@cdn}}/static/img/hero-mobile-dark{{@img}}-720.webp?v=6 720w, {{@cdn}}/static/img/hero-mobile-dark{{@img}}.webp?v=6 1080w" sizes="100vw" width="1080" height="1350">
+      <source media="(max-width: 640px)" srcset="{{@cdn}}/static/img/hero-mobile-light{{@img}}-720.webp?v=6 720w, {{@cdn}}/static/img/hero-mobile-light{{@img}}.webp?v=6 1080w" sizes="100vw" width="1080" height="1350">
+      <source media="(prefers-color-scheme: dark)" srcset="{{@cdn}}/static/img/hero-dark{{@img}}-1280.webp?v=6 1280w, {{@cdn}}/static/img/hero-dark{{@img}}.webp?v=6 2560w" sizes="(max-width: 1180px) 100vw, 1132px">
+      <img class="hero-art" src="{{@cdn}}/static/img/hero-light{{@img}}-1280.webp?v=6" srcset="{{@cdn}}/static/img/hero-light{{@img}}-1280.webp?v=6 1280w, {{@cdn}}/static/img/hero-light{{@img}}.webp?v=6 2560w" sizes="(max-width: 1180px) 100vw, 1132px" width="1280" height="640"
       alt="{{home.hero_alt}}">
     </picture>
     <div class="hero-text">
@@ -34,21 +34,21 @@
           <h3>{{home.s1_t}}</h3>
           <p>{{home.s1_p}}</p>
         </div>
-        <figure class="shot"><img src="/static/img/otimizador-en.gif" width="1200" height="750" loading="lazy" alt="{{home.s1_alt}}"></figure>
+        <figure class="shot"><video src="{{@cdn}}/static/img/otimizador-en.mp4" poster="{{@cdn}}/static/img/otimizador-en-poster.webp" width="760" height="474" autoplay muted loop playsinline preload="metadata" aria-label="{{home.s1_alt}}"></video></figure>
       </li>
       <li>
         <div class="step-text">
           <h3>{{home.s2_t}}</h3>
           <p>{{home.s2_p}}</p>
         </div>
-        <figure class="shot"><img src="/static/img/caminho-en.webp" width="1200" height="750" loading="lazy" alt="{{home.s2_alt}}"></figure>
+        <figure class="shot"><img src="{{@cdn}}/static/img/caminho-en.webp?v=2" width="1200" height="750" loading="lazy" alt="{{home.s2_alt}}"></figure>
       </li>
       <li>
         <div class="step-text">
           <h3>{{home.s3_t}}</h3>
           <p>{{home.s3_p}}</p>
         </div>
-        <figure class="shot"><img src="/static/img/onde-upar-en.webp" width="1200" height="750" loading="lazy" alt="{{home.s3_alt}}"></figure>
+        <figure class="shot"><img src="{{@cdn}}/static/img/onde-upar-en.webp?v=2" width="1200" height="750" loading="lazy" alt="{{home.s3_alt}}"></figure>
       </li>
     </ol>
   </section>
@@ -57,11 +57,11 @@
     <h2 class="ti ti-par ti-ciel" id="more-title">{{home.more}}</h2>
     <div class="more-grid">
       <a class="tool" href="{{@url:tree}}">
-        <img src="/static/img/arvore-en.gif" width="1200" height="750" loading="lazy" alt="{{home.tree_alt}}">
+        <video src="{{@cdn}}/static/img/arvore-en.mp4" poster="{{@cdn}}/static/img/arvore-en-poster.webp" width="760" height="474" autoplay muted loop playsinline preload="metadata" aria-label="{{home.tree_alt}}"></video>
         <span class="tool-text"><b>{{home.tree_t}}</b><span>{{home.tree_p}}</span></span>
       </a>
       <a class="tool" href="{{@url:skills}}">
-        <img src="/static/img/skills-en.gif" width="1200" height="750" loading="lazy" alt="{{home.skills_alt}}">
+        <video src="{{@cdn}}/static/img/skills-en.mp4" poster="{{@cdn}}/static/img/skills-en-poster.webp" width="760" height="474" autoplay muted loop playsinline preload="metadata" aria-label="{{home.skills_alt}}"></video>
         <span class="tool-text"><b>{{home.skills_t}}</b><span>{{home.skills_p}}</span></span>
       </a>
     </div>

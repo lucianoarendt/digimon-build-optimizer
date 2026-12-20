@@ -5,6 +5,7 @@ Os modelos em templates/ usam:
   {{chave}}        texto da tabela (pode ter HTML)
   {{@url:pagina}}  endereço de uma página no idioma atual (home, optimizer, skills, grind, tree)
   {{@lang}}        pt-BR ou en
+  {{@cdn}}         prefixo da CDN para imagens/vídeos pesados (vazio no PC): {{@cdn}}/static/img/...
   {{@head}} {{@header}} {{@footer}}  partes comuns a todas as páginas
 Chaves com "js." vão para o navegador em window.I18N e são lidas com t("js.chave", {param}).
 Nomes do jogo (Digimon, skills, lugares, ABI, CAM, Digivolve...) seguem a versão oficial em inglês.
@@ -12,6 +13,7 @@ Nomes do jogo (Digimon, skills, lugares, ABI, CAM, Digivolve...) seguem a versã
 from __future__ import annotations
 
 import json
+import os
 import re
 from html import escape
 from pathlib import Path
@@ -19,17 +21,28 @@ from pathlib import Path
 from digimon_optimizer.web.strings import S
 
 TEMPLATES = Path(__file__).parent / "templates"
-SITE = "https://digimon-build-optimizer.onrender.com"
+BRAND = "DigiRoute"
+# endereço público (canonical, hreflang, sitemap); a variável SITE_URL troca sem mexer no código
+SITE = os.environ.get("SITE_URL", "https://digimon-build-optimizer.onrender.com").rstrip("/")
 # imagens com texto: a versão em inglês tem "-en" no nome (hero-dark-en.webp, og-preview-en.jpg)
 IMG_SUFFIX = {"pt": "", "en": "-en"}
 OG_IMAGE = ("https://raw.githubusercontent.com/lucianoarendt/digimon-build-optimizer/main/"
             "src/digimon_optimizer/web/static/img/og-preview{}.jpg")
 GITHUB = "https://github.com/lucianoarendt/digimon-build-optimizer"
+# apoio ao site: só aparece no rodapé o que estiver configurado (variáveis de ambiente no Render)
+KOFI_URL = os.environ.get("KOFI_URL", "")  # ex.: https://ko-fi.com/<usuario>
+SPONSORS_URL = os.environ.get("SPONSORS_URL", "")  # ex.: https://github.com/sponsors/<usuario>
+PIX_KEY = os.environ.get("PIX_KEY", "")  # chave aleatória (nunca CPF, telefone ou e-mail); só na versão em português
+# CDN para as imagens e vídeos pesados da home: o jsDelivr serve o arquivo do GitHub no commit que está no ar.
+# O Render informa o commit em RENDER_GIT_COMMIT; sem ele (no PC), o próprio servidor serve. STATIC_CDN=0 desliga.
+_COMMIT = os.environ.get("RENDER_GIT_COMMIT", "")
+CDN = (f"https://cdn.jsdelivr.net/gh/lucianoarendt/digimon-build-optimizer@{_COMMIT}/src/digimon_optimizer/web"
+       if _COMMIT and os.environ.get("STATIC_CDN", "1") != "0" else "")
 LANGS = ("pt", "en")
 HTML_LANG = {"pt": "pt-BR", "en": "en"}
 LOCALE = {"pt": "pt-BR", "en": "en-US"}
 OG_LOCALE = {"pt": "pt_BR", "en": "en_US"}
-CSS_VERSION = 65
+CSS_VERSION = 72
 
 DEFAULT_LANG = "en"  # inglês na raiz; português em /pt/...
 # página -> endereço em cada idioma
@@ -52,6 +65,7 @@ PAGES = {
     "skills": ("skills.html", "title.skills"),
     "grind": ("grind.html", "title.grind"),
     "tree": ("tree.html", "title.tree"),
+    "notfound": ("404.html", "title.notfound"),  # sem rota: servida pelo handler de 404 do app.py
 }
 
 
@@ -166,17 +180,23 @@ def validation_message(errors: list[dict], lang: str) -> str:
 
 # ---------- páginas ----------
 def _url(page: str, lang: str) -> str:
-    return ROUTES[page][lang]
+    # páginas sem endereço próprio (a 404) apontam para a inicial
+    return ROUTES.get(page, ROUTES["home"])[lang]
 
 
 def _head(page: str, lang: str) -> str:
     title = t(PAGES[page][1], lang)
-    desc = t("meta.description", lang)
+    desc = t("desc." + page, lang)
     alt = escape(t("meta.og_alt", lang))
     url = SITE + _url(page, lang)
     other = "en" if lang == "pt" else "pt"
     alternates = "\n".join(
         f'<link rel="alternate" hreflang="{HTML_LANG[x]}" href="{SITE}{_url(page, x)}">' for x in LANGS)
+    if page in ROUTES:
+        links = (f'<link rel="canonical" href="{url}">\n{alternates}\n'
+                 f'<link rel="alternate" hreflang="x-default" href="{SITE}{_url(page, DEFAULT_LANG)}">')
+    else:  # 404: fora do índice do Google
+        links = '<meta name="robots" content="noindex">'
     i18n = {
         "lang": lang, "locale": LOCALE[lang],
         "routes": {p: r[lang] for p, r in ROUTES.items()},
@@ -189,11 +209,9 @@ def _head(page: str, lang: str) -> str:
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
 <meta name="description" content="{desc}">
-<link rel="canonical" href="{url}">
-{alternates}
-<link rel="alternate" hreflang="x-default" href="{SITE}{_url(page, DEFAULT_LANG)}">
+{links}
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Digimon Build Optimizer">
+<meta property="og:site_name" content="{BRAND}">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
 <meta property="og:url" content="{url}">
@@ -219,7 +237,44 @@ def _head(page: str, lang: str) -> str:
 <script>
 window.I18N = {i18n_json};
 window.t = (k, p = {{}}) => (I18N.s[k] ?? k).replace(/\\{{(\\w+)\\}}/g, (m, x) => (x in p ? p[x] : m));
-</script>{_skill_kinds() if page in SKILL_PAGES else ""}"""
+</script>{_json_ld(lang) if page == "home" else ""}{_skill_kinds() if page in SKILL_PAGES else ""}"""
+
+
+def _json_ld(lang: str) -> str:
+    """Dados estruturados (schema.org WebApplication) da página inicial, para o Google entender o site."""
+    data = {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": BRAND,
+        "url": SITE + _url("home", lang),
+        "description": t("desc.home", lang).replace("&#x27;", "'"),
+        "applicationCategory": "GameApplication",
+        "operatingSystem": "Any",
+        "inLanguage": [HTML_LANG[x] for x in LANGS],
+        "isAccessibleForFree": True,
+        "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+        "about": {"@type": "VideoGame", "name": "Digimon Story: Cyber Sleuth Complete Edition"},
+    }
+    js = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
+    return f'\n<script type="application/ld+json">{js}</script>'
+
+
+def sitemap_xml() -> str:
+    """sitemap.xml com todas as páginas nos dois idiomas e os pares hreflang."""
+    urls = []
+    for page in ROUTES:
+        alts = "".join(f'<xhtml:link rel="alternate" hreflang="{HTML_LANG[x]}" href="{SITE}{_url(page, x)}"/>'
+                       for x in LANGS)
+        alts += f'<xhtml:link rel="alternate" hreflang="x-default" href="{SITE}{_url(page, DEFAULT_LANG)}"/>'
+        for lang in LANGS:
+            urls.append(f"<url><loc>{SITE}{_url(page, lang)}</loc>{alts}</url>")
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
+            + "\n".join(urls) + "\n</urlset>\n")
+
+
+def robots_txt() -> str:
+    return f"User-agent: *\nDisallow: /api/\nDisallow: /lang/\nSitemap: {SITE}/sitemap.xml\n"
 
 
 def _skill_kinds() -> str:
@@ -265,11 +320,36 @@ def _header(page: str, lang: str) -> str:
     label = {"pt": "Ver em português", "en": "View in English"}[other]
     return f"""<header class="topbar">
   <div class="topbar-in">
-    <a class="brand" href="{_url("home", lang)}"{brand_cur}><span class="logo" aria-hidden="true"></span><span class="brand-name">Digimon Build Optimizer</span></a>
+    <a class="brand" href="{_url("home", lang)}"{brand_cur}><span class="logo" aria-hidden="true"></span><span class="brand-name">{BRAND}</span></a>
     <nav class="nav" aria-label="{t("nav.label", lang)}">{link("optimizer")}{link("skills")}{link("grind")}{link("tree", ' class="nav-side"')}</nav>
     <a class="lang-top" href="{_switch_href(page, other)}" hreflang="{HTML_LANG[other]}" lang="{HTML_LANG[other]}" aria-label="{label}" data-lang-switch><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg>{other.upper()}</a>
   </div>
 </header>"""
+
+
+def _support(lang: str) -> str:
+    """Coluna "Apoie" do rodapé: Ko-fi, GitHub Sponsors e (em português) Pix. Vazia se nada estiver configurado."""
+    pix = PIX_KEY if lang == "pt" else ""
+    if not (KOFI_URL or SPONSORS_URL or pix):
+        return ""
+    links = []
+    if KOFI_URL:
+        links.append(f'<a class="support-btn kofi" href="{escape(KOFI_URL)}" target="_blank" rel="noopener">'
+                     f'<span class="sup-ico cup" aria-hidden="true"></span>{t("foot.kofi", lang)}</a>')
+    if SPONSORS_URL:
+        links.append(f'<a class="support-btn" href="{escape(SPONSORS_URL)}" target="_blank" rel="noopener">'
+                     f'<span class="sup-ico heart" aria-hidden="true"></span>{t("foot.sponsors", lang)}</a>')
+    if pix:
+        # botão no mesmo formato dos outros: copia a chave (que fica no title) e confirma no próprio botão
+        links.append(f'<button type="button" class="support-btn pix-copy" data-pix="{escape(pix)}" '
+                     f'data-done="{t("foot.pix_done", lang)}" title="{escape(pix)}">'
+                     f'<span class="sup-ico pix" aria-hidden="true"></span>{t("foot.pix", lang)}</button>')
+    return f"""    <div class="foot-col foot-support">
+      <h2>{t("foot.support", lang)}</h2>
+      <p>{t("foot.support_p", lang)}</p>
+      {"".join(links)}
+    </div>
+"""
 
 
 def _footer(page: str, lang: str) -> str:
@@ -279,7 +359,7 @@ def _footer(page: str, lang: str) -> str:
     return f"""<footer class="foot">
   <div class="foot-in">
     <div class="foot-brand">
-      <a class="brand" href="{_url("home", lang)}"><span class="logo" aria-hidden="true"></span>Digimon Build Optimizer</a>
+      <a class="brand" href="{_url("home", lang)}"><span class="logo" aria-hidden="true"></span>{BRAND}</a>
       <p>{t("foot.tagline", lang)}</p>
       <p class="foot-fan">{t("foot.fan", lang)}</p>
     </div>
@@ -294,13 +374,19 @@ def _footer(page: str, lang: str) -> str:
       <p>{t("foot.data_grind", lang)}</p>
       <a class="foot-gh" href="{GITHUB}" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>{t("foot.code", lang)}</a>
     </div>
-    <div class="foot-col">
+{_support(lang)}    <div class="foot-col">
       <h2 id="foot-lang">{t("foot.lang", lang)}</h2>
       {_lang_links(page, lang, "lang-switch")}
     </div>
   </div>
 </footer>
 <script>
+document.querySelectorAll(".pix-copy").forEach((b) => b.addEventListener("click", async () => {{
+  try {{ await navigator.clipboard.writeText(b.dataset.pix); }} catch (e) {{ prompt("Pix", b.dataset.pix); return; }}
+  const txt = b.lastChild.textContent;
+  b.lastChild.textContent = b.dataset.done; b.classList.add("ok");
+  setTimeout(() => {{ b.lastChild.textContent = txt; b.classList.remove("ok"); }}, 2000);
+}}));
 // troca de idioma: leva junto a busca e o # da página (ex.: o Digimon aberto na árvore)
 document.querySelectorAll("[data-lang-switch]").forEach((a) => a.addEventListener("click", () => {{
   const u = new URL(a.href);
@@ -319,7 +405,7 @@ def render(page: str, lang: str) -> str:
     src = (TEMPLATES / PAGES[page][0]).read_text(encoding="utf-8")
     parts = {"@head": lambda: _head(page, lang), "@header": lambda: _header(page, lang),
              "@footer": lambda: _footer(page, lang), "@lang": lambda: HTML_LANG[lang],
-             "@img": lambda: IMG_SUFFIX[lang]}
+             "@img": lambda: IMG_SUFFIX[lang], "@cdn": lambda: CDN}
 
     def sub(m: re.Match) -> str:
         k = m.group(1)

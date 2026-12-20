@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="{{@lang}}">
+<head>
+{{@head}}
+</head>
+<body>
+{{@header}}
+<div class="page-head">
+  <h1 class="ti ti-par ti-blanc">{{nf.h1}}</h1>
+  <p class="sub">404</p>
+</div>
+
+<div class="narrow-page">
+<section class="card notfound">
+  <p>{{nf.p}}</p>
+  <nav class="jump" aria-label="{{foot.pages}}">
+    <a class="pick" href="{{@url:optimizer}}">{{home.cta_opt}}</a>
+    <a href="{{@url:tree}}">{{foot.tree}}</a>
+    <a href="{{@url:skills}}">{{nav.skills}}</a>
+    <a href="{{@url:grind}}">{{foot.grind}}</a>
+    <a href="{{@url:home}}">{{foot.home}}</a>
+  </nav>
+</section>
+</div>
+
+{{@footer}}
+</body>
+</html>

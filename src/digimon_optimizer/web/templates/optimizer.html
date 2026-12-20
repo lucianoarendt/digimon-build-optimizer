@@ -171,11 +171,21 @@
 </section>
 </main>
 
+<div class="page-about-wrap">
+<section class="card page-about" aria-labelledby="about-title">
+  <h2 class="ti ti-ciel" id="about-title">{{opt.about_t}}</h2>
+  <div class="about-cols">
+    <p>{{opt.about_1}}</p>
+    <p>{{opt.about_2}}</p>
+  </div>
+</section>
+</div>
+
 <datalist id="species-list"></datalist>
 <datalist id="skill-list"></datalist>
 {{@footer}}
 <script src="/static/vendor/gsap.min.js?v=3.15.1"></script>
 <script src="/static/chase.js?v=5"></script>
-<script src="/static/app.js?v=36"></script>
+<script src="/static/app.js?v=38"></script>
 </body>
 </html>

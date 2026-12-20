@@ -285,10 +285,23 @@ function render(d) {
     + d.warnings.map((w) => `<p class="warn">${esc(w)}</p>`).join("");
   const alvo = encodeURIComponent(last.form.target);
   $("jump").innerHTML = `<a href="${R.tree}#${alvo}">${esc(t("see_in_tree", { x: last.form.target }))}</a>`
-    + `<a href="${R.skills}?digimon=${alvo}">${t("recommend_skills")}</a>`;
+    + `<a href="${R.skills}?digimon=${alvo}">${t("recommend_skills")}</a>`
+    + `<a class="report" href="${reportUrl()}" target="_blank" rel="noopener" title="${esc(t("report_hint"))}">`
+    + `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>${t("report")}</a>`;
   $("steps").innerHTML = d.steps.map(stepHtml).join("");
   drawGraph(d.graph);
   saveLast();
+}
+
+// "Reportar um erro": abre uma issue no GitHub já com a busca e o resumo do resultado
+function reportUrl() {
+  const d = last.data;
+  const body = `${t("report_body")}\n\n\n---\n`
+    + "```json\n" + JSON.stringify(last.form) + "\n```\n"
+    + `EXP ${d.total_exp} · ABI ${d.final_abi} · CAM ${d.cam_used}` + (d.battles != null ? ` · ${d.battles} battles` : "")
+    + `\n${location.origin}${location.pathname}`;
+  const q = new URLSearchParams({ title: t("report_title", { x: last.form.target }), body });
+  return `https://github.com/lucianoarendt/digimon-build-optimizer/issues/new?${q}`;
 }
 
 // O último caminho fica na aba: ir à árvore (ou às skills) e voltar não obriga a calcular de novo.
