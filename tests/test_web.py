@@ -114,9 +114,9 @@ def test_english_pages_and_language_switch():
             assert client.head(path).status_code == 200
     # inglês é o padrão na raiz
     en = client.get("/optimizer").text
-    assert "Cyber Sleuth Build Optimizer" in en and 'og:locale" content="en_US"' in en and 'href="/skills"' in en
+    assert "Cyber Sleuth Build Path Optimizer" in en and 'og:locale" content="en_US"' in en and 'href="/skills"' in en
     assert '<html lang="en">' in client.get("/").text and '<html lang="en">' in client.get("/skills").text
-    assert "Otimizador de build" in client.get("/pt/otimizador").text
+    assert "Otimizador de caminho de build" in client.get("/pt/otimizador").text
     # imagens com texto em inglês nas páginas em inglês
     home_en, home_pt = client.get("/").text, client.get("/pt").text
     assert "hero-light-en-1280.webp" in home_en and "og-preview-en.jpg" in home_en

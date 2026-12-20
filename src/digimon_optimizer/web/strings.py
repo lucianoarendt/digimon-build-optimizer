@@ -159,7 +159,7 @@ S: dict[str, tuple[str, str]] = {
     "home.skills_p": ("As skills herdáveis que valem a pena para cada Digimon, com quem ensina cada uma.",
                       "The inheritable skills worth having on each Digimon, and who teaches each one."),
     # ---------- otimizador ----------
-    "opt.h1": ("Otimizador de build do Cyber Sleuth", "Cyber Sleuth Build Optimizer"),
+    "opt.h1": ("Otimizador de caminho de build do Cyber Sleuth", "Cyber Sleuth Build Path Optimizer"),
     "opt.sub": ("Cyber Sleuth Complete Edition · caminho de digievoluções com menos EXP (ou menos batalhas)",
                 "Cyber Sleuth Complete Edition · the Digivolution path with the least EXP (or the fewest battles)"),
     "opt.want": ("O que você quer montar", "What you want to build"),
