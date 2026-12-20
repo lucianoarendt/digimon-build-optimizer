@@ -65,11 +65,15 @@
 </section>
 </main>
 
-<section class="page-about" aria-labelledby="about-title">
-  <h2 id="about-title">{{skills.about_t}}</h2>
-  <p>{{skills.about_1}}</p>
-  <p>{{skills.about_2}}</p>
+<div class="page-about-wrap">
+<section class="card page-about" aria-labelledby="about-title">
+  <h2 class="ti ti-ciel" id="about-title">{{skills.about_t}}</h2>
+  <div class="about-cols">
+    <p>{{skills.about_1}}</p>
+    <p>{{skills.about_2}}</p>
+  </div>
 </section>
+</div>
 
 <datalist id="species-list"></datalist>
 <datalist id="skill-list"></datalist>

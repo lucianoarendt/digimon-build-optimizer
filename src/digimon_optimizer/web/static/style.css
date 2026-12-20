@@ -912,10 +912,18 @@ html.tema-sistermon .dicon { border-radius: 10px; }
 @media (max-width: 640px) { .espiao.pequeno { width: 64px; } .espiao-frente.pequeno { width: 68px; } }
 
 /* ---------- texto "sobre" no fim das páginas (também é o que o Google lê) ---------- */
-.page-about { max-width: var(--wrap); margin: 8px auto 28px; padding: 0 24px; color: var(--muted); font-size: 14px; line-height: 1.6; }
-.page-about h2 { font-size: 16px; color: var(--ink); margin: 0 0 6px; }
-.page-about p { margin: 0 0 8px; max-width: 80ch; }
-@media (max-width: 640px) { .page-about { padding: 0 12px; } }
+.page-about-wrap { max-width: var(--wrap); margin: 8px auto 28px; padding: 0 24px; }
+.page-about { margin: 0; padding: 22px 24px; }
+.page-about h2 { margin: 0 0 12px; font-size: 17px; }
+.about-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.about-cols p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.65; }
+.about-cols p + p { padding-left: 28px; border-left: 1px solid var(--line); margin-left: -14px; }
+@media (max-width: 760px) {
+  .page-about-wrap { padding: 0 12px; margin-bottom: 20px; }
+  .page-about { padding: 18px; }
+  .about-cols { grid-template-columns: 1fr; gap: 12px; }
+  .about-cols p + p { padding-left: 0; border-left: 0; margin-left: 0; }
+}
 
 /* ---------- apoio no rodapé ---------- */
 .foot-support .support-btn { display: inline-block; margin: 4px 6px 4px 0; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); text-decoration: none; font-size: 13px; font-weight: 600; background: var(--card); }
