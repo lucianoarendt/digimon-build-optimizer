@@ -950,6 +950,7 @@ html.tema-sistermon .dicon { border-radius: 10px; }
   background: color-mix(in srgb, var(--accent) 7%, var(--card)); border: 1px solid var(--line);
   border-left: 4px solid var(--accent); box-shadow: var(--shadow); }
 .cansadas b { font-size: 18px; color: var(--accent); }
+#status:has(.cansadas) { background: none; border: 0; padding: 0; box-shadow: none; }
 .cansadas p { margin: 4px 0 0; }
 .cansadas-sis { display: flex; flex: none; }
 .cansadas-sis img { animation: cansadas-pula 1.6s ease-in-out infinite; }
