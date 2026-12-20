@@ -946,9 +946,10 @@ html.tema-sistermon .dicon { border-radius: 10px; }
 @media (min-width: 901px) { .foot-in:has(.foot-support) { grid-template-columns: minmax(0, 1.2fr) repeat(4, minmax(0, 1fr)); gap: 28px 32px; } }
 
 /* card do limite de buscas (429/503) com a Ciel e a Blanc */
-.cansadas { display: flex; align-items: center; gap: 16px; padding: 16px 20px; border-radius: 16px; color: #1d2939;
-  background: linear-gradient(120deg, #d6ecff, #ffe1f0); border: 2px solid #9fd0ff; box-shadow: 0 6px 18px rgb(47 111 237 / 18%); }
-.cansadas b { font-size: 18px; color: #c11574; }
+.cansadas { display: flex; align-items: center; gap: 16px; padding: 16px 20px; border-radius: 12px; color: var(--ink);
+  background: color-mix(in srgb, var(--accent) 7%, var(--card)); border: 1px solid var(--line);
+  border-left: 4px solid var(--accent); box-shadow: var(--shadow); }
+.cansadas b { font-size: 18px; color: var(--accent); }
 .cansadas p { margin: 4px 0 0; }
 .cansadas-sis { display: flex; flex: none; }
 .cansadas-sis img { animation: cansadas-pula 1.6s ease-in-out infinite; }
