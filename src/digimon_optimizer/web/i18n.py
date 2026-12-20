@@ -5,6 +5,7 @@ Os modelos em templates/ usam:
   {{chave}}        texto da tabela (pode ter HTML)
   {{@url:pagina}}  endereço de uma página no idioma atual (home, optimizer, skills, grind, tree)
   {{@lang}}        pt-BR ou en
+  {{@cdn}}         prefixo da CDN para imagens/vídeos pesados (vazio no PC): {{@cdn}}/static/img/...
   {{@head}} {{@header}} {{@footer}}  partes comuns a todas as páginas
 Chaves com "js." vão para o navegador em window.I18N e são lidas com t("js.chave", {param}).
 Nomes do jogo (Digimon, skills, lugares, ABI, CAM, Digivolve...) seguem a versão oficial em inglês.
@@ -28,11 +29,20 @@ IMG_SUFFIX = {"pt": "", "en": "-en"}
 OG_IMAGE = ("https://raw.githubusercontent.com/lucianoarendt/digimon-build-optimizer/main/"
             "src/digimon_optimizer/web/static/img/og-preview{}.jpg")
 GITHUB = "https://github.com/lucianoarendt/digimon-build-optimizer"
+# apoio ao site: só aparece no rodapé o que estiver configurado (variáveis de ambiente no Render)
+KOFI_URL = os.environ.get("KOFI_URL", "")  # ex.: https://ko-fi.com/<usuario>
+SPONSORS_URL = os.environ.get("SPONSORS_URL", "")  # ex.: https://github.com/sponsors/<usuario>
+PIX_KEY = os.environ.get("PIX_KEY", "")  # chave aleatória (nunca CPF, telefone ou e-mail); só na versão em português
+# CDN para as imagens e vídeos pesados da home: o jsDelivr serve o arquivo do GitHub no commit que está no ar.
+# O Render informa o commit em RENDER_GIT_COMMIT; sem ele (no PC), o próprio servidor serve. STATIC_CDN=0 desliga.
+_COMMIT = os.environ.get("RENDER_GIT_COMMIT", "")
+CDN = (f"https://cdn.jsdelivr.net/gh/lucianoarendt/digimon-build-optimizer@{_COMMIT}/src/digimon_optimizer/web"
+       if _COMMIT and os.environ.get("STATIC_CDN", "1") != "0" else "")
 LANGS = ("pt", "en")
 HTML_LANG = {"pt": "pt-BR", "en": "en"}
 LOCALE = {"pt": "pt-BR", "en": "en-US"}
 OG_LOCALE = {"pt": "pt_BR", "en": "en_US"}
-CSS_VERSION = 66
+CSS_VERSION = 67
 
 DEFAULT_LANG = "en"  # inglês na raiz; português em /pt/...
 # página -> endereço em cada idioma
@@ -312,6 +322,30 @@ def _header(page: str, lang: str) -> str:
 </header>"""
 
 
+def _support(lang: str) -> str:
+    """Coluna "Apoie" do rodapé: Ko-fi, GitHub Sponsors e (em português) Pix. Vazia se nada estiver configurado."""
+    pix = PIX_KEY if lang == "pt" else ""
+    if not (KOFI_URL or SPONSORS_URL or pix):
+        return ""
+    links = []
+    if KOFI_URL:
+        links.append(f'<a class="support-btn kofi" href="{escape(KOFI_URL)}" target="_blank" rel="noopener">'
+                     f'{t("foot.kofi", lang)}</a>')
+    if SPONSORS_URL:
+        links.append(f'<a class="support-btn" href="{escape(SPONSORS_URL)}" target="_blank" rel="noopener">'
+                     f'{t("foot.sponsors", lang)}</a>')
+    if pix:
+        links.append(f'<div class="pix"><span>{t("foot.pix", lang)}</span><code>{escape(pix)}</code>'
+                     f'<button type="button" class="pix-copy" data-pix="{escape(pix)}">{t("foot.pix_copy", lang)}</button>'
+                     f'</div>')
+    return f"""    <div class="foot-col foot-support">
+      <h2>{t("foot.support", lang)}</h2>
+      <p>{t("foot.support_p", lang)}</p>
+      {"".join(links)}
+    </div>
+"""
+
+
 def _footer(page: str, lang: str) -> str:
     pages = [("home", "foot.home"), ("optimizer", "nav.optimizer"), ("skills", "nav.skills"),
              ("grind", "foot.grind"), ("tree", "foot.tree")]
@@ -334,13 +368,16 @@ def _footer(page: str, lang: str) -> str:
       <p>{t("foot.data_grind", lang)}</p>
       <a class="foot-gh" href="{GITHUB}" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>{t("foot.code", lang)}</a>
     </div>
-    <div class="foot-col">
+{_support(lang)}    <div class="foot-col">
       <h2 id="foot-lang">{t("foot.lang", lang)}</h2>
       {_lang_links(page, lang, "lang-switch")}
     </div>
   </div>
 </footer>
 <script>
+document.querySelectorAll(".pix-copy").forEach((b) => b.addEventListener("click", async () => {{
+  try {{ await navigator.clipboard.writeText(b.dataset.pix); b.textContent = "✓"; }} catch (e) {{ /* sem área de transferência */ }}
+}}));
 // troca de idioma: leva junto a busca e o # da página (ex.: o Digimon aberto na árvore)
 document.querySelectorAll("[data-lang-switch]").forEach((a) => a.addEventListener("click", () => {{
   const u = new URL(a.href);
@@ -359,7 +396,7 @@ def render(page: str, lang: str) -> str:
     src = (TEMPLATES / PAGES[page][0]).read_text(encoding="utf-8")
     parts = {"@head": lambda: _head(page, lang), "@header": lambda: _header(page, lang),
              "@footer": lambda: _footer(page, lang), "@lang": lambda: HTML_LANG[lang],
-             "@img": lambda: IMG_SUFFIX[lang]}
+             "@img": lambda: IMG_SUFFIX[lang], "@cdn": lambda: CDN}
 
     def sub(m: re.Match) -> str:
         k = m.group(1)

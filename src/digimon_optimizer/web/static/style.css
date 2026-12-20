@@ -910,3 +910,17 @@ html.tema-sistermon .dicon { border-radius: 10px; }
 .espiao-frente.pequeno { width: 88px; }
 .espiao.pequeno .espiao-balao { font-size: 13px; line-height: 17px; min-width: 20px; padding: 0 5px; top: 6px; right: -6px; }
 @media (max-width: 640px) { .espiao.pequeno { width: 64px; } .espiao-frente.pequeno { width: 68px; } }
+
+/* ---------- texto "sobre" no fim das páginas (também é o que o Google lê) ---------- */
+.page-about { max-width: var(--wrap); margin: 8px auto 28px; padding: 0 24px; color: var(--muted); font-size: 14px; line-height: 1.6; }
+.page-about h2 { font-size: 16px; color: var(--ink); margin: 0 0 6px; }
+.page-about p { margin: 0 0 8px; max-width: 80ch; }
+@media (max-width: 640px) { .page-about { padding: 0 12px; } }
+
+/* ---------- apoio no rodapé ---------- */
+.foot-support .support-btn { display: inline-block; margin: 4px 6px 4px 0; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); text-decoration: none; font-size: 13px; font-weight: 600; background: var(--card); }
+.foot-support .support-btn.kofi { background: #ff5e5b; border-color: #ff5e5b; color: #fff; }
+.foot-support .pix { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; font-size: 13px; }
+.foot-support .pix code { padding: 2px 6px; border: 1px solid var(--line); border-radius: 6px; overflow-wrap: anywhere; }
+.foot-support .pix-copy { margin: 0; padding: 2px 10px; font-size: 12px; }
+@media (min-width: 901px) { .foot-in:has(.foot-support) { grid-template-columns: minmax(0, 1.2fr) repeat(4, minmax(0, 1fr)); gap: 28px 32px; } }

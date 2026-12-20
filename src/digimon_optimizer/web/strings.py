@@ -69,6 +69,41 @@ S: dict[str, tuple[str, str]] = {
                         "Grinding spots: guides from GameFAQs and Twinfinite."),
     "foot.code": ("Código no GitHub", "Source code on GitHub"),
     "foot.lang": ("Idioma", "Language"),
+    "foot.support": ("Apoie", "Support"),
+    "foot.support_p": ("O DigiRoute é grátis e sem anúncios. As doações pagam o domínio e a hospedagem.",
+                       "DigiRoute is free and has no ads. Donations pay for the domain and hosting."),
+    "foot.kofi": ("Me pague um café no Ko-fi", "Buy me a coffee on Ko-fi"),
+    "foot.sponsors": ("Patrocine no GitHub", "Sponsor on GitHub"),
+    "foot.pix": ("Pix (chave aleatória):", "Pix (random key):"),
+    "foot.pix_copy": ("Copiar", "Copy"),
+    "opt.about_t": ('Como o otimizador funciona', 'How the optimizer works'),
+    "opt.about_1": (
+        'O DigiRoute testa as digievoluções e devoluções de Digimon Story Cyber Sleuth Complete Edition com o algoritmo A* e acha a rota até o Digimon que você quer, com o ABI e as skills herdáveis que você pediu, gastando o mínimo de EXP. No modo de batalhas, ele minimiza o número de lutas, usando a EXP que uma batalha te dá.',
+        'DigiRoute searches the Digivolutions and De-Digivolutions of Digimon Story Cyber Sleuth Complete Edition with the A* algorithm and finds the route to the Digimon you want, with the ABI and inheritable skills you asked for, spending the least EXP. In battle mode it minimizes the number of fights instead, using the EXP one battle gives you.'),
+    "opt.about_2": (
+        'Ele respeita o limite de CAM que você escolher (só sobe quando o alvo exige mais), conta a volta ao nível 1 a cada troca, avisa quando um requisito de stat pede treino no DigiFarm e pode deixar de fora os Digimon que só aparecem depois do Hacker&#x27;s Memory. Exemplo: Lilithmon com 200 de ABI e Acceleration Boost, Mental Charge, Safety Guard e Spirit Drain.',
+        'It keeps to the CAM limit you choose (raising it only when the target needs more), counts the reset to level 1 on every switch, tells you when a stat requirement needs DigiFarm training and can leave out Digimon that only appear after Hacker&#x27;s Memory. Example: Lilithmon with 200 ABI and Acceleration Boost, Mental Charge, Safety Guard and Spirit Drain.'),
+    "skills.about_t": ('Sobre as skills herdáveis', 'About inheritable skills'),
+    "skills.about_1": (
+        'Skills herdáveis acompanham o Digimon em cada digievolução e devolução, então a rota que você planeja decide quais o Digimon final leva. A recomendação olha os stats do Digimon para escolher um preset físico (ATK) ou mágico (INT) e mostra quem ensina cada skill em Digimon Story Cyber Sleuth Complete Edition.',
+        'Inheritable skills stay with a Digimon through every Digivolution and De-Digivolution, so the route you plan decides which ones your final Digimon keeps. The recommender reads the Digimon&#x27;s stats to pick a physical (ATK) or magic (INT) preset and shows which Digimon teach each skill in Digimon Story Cyber Sleuth Complete Edition.'),
+    "skills.about_2": (
+        'Os presets são seus: crie, edite e reordene as skills em "Meus presets". Depois, mande a lista direto para o otimizador, que acha o caminho mais barato para aprender todas.',
+        'The presets are yours: create, edit and reorder skills under "My presets". Then send the list straight to the optimizer, which finds the cheapest path to learn them all.'),
+    "grind.about_t": ('Sobre os lugares para upar', 'About the grinding spots'),
+    "grind.about_1": (
+        'Esta página reúne os melhores lugares para ganhar EXP em Digimon Story Cyber Sleuth e Hacker&#x27;s Memory, capítulo por capítulo, a partir de guias da comunidade no GameFAQs e na Twinfinite.',
+        'This page collects the best places to earn EXP in Digimon Story Cyber Sleuth and Hacker&#x27;s Memory, chapter by chapter, from community guides on GameFAQs and Twinfinite.'),
+    "grind.about_2": (
+        'Informe quantos PlatinumNumemon e Tactician USBs você tem para ver a EXP de cada batalha. No otimizador, esse valor vira o modo de menos batalhas.',
+        'Enter how many PlatinumNumemon and Tactician USBs you have to see the EXP from each battle. In the optimizer, that number powers the fewest-battles mode.'),
+    "tree.about_t": ('Sobre a árvore de evoluções', 'About the evolution tree'),
+    "tree.about_1": (
+        'Todos os Digimon de Digimon Story Cyber Sleuth Complete Edition, com para quem cada um digievolui e devolve e o que cada troca pede: nível, ABI, CAM e stats. Evoluções que precisam de item, DNA, Mode Change ou do Hacker&#x27;s Memory aparecem com uma estrela.',
+        'Every Digimon in Digimon Story Cyber Sleuth Complete Edition, with what each one Digivolves and De-Digivolves into and what each switch needs: level, ABI, CAM and stats. Evolutions that need an item, DNA, Mode Change or Hacker&#x27;s Memory are marked with a star.'),
+    "tree.about_2": (
+        'Clique em qualquer Digimon para centralizar a árvore nele e ver os detalhes no painel ao lado. Para chegar num Digimon gastando o mínimo de EXP, use o otimizador.',
+        'Click any Digimon to center the tree on it and see its details in the side panel. To reach a Digimon for the least EXP, use the optimizer.'),
     # ---------- início ----------
     "home.hero_alt": ("Arte do DigiRoute com personagens de Cyber Sleuth e Hacker&#39;s Memory",
                       "DigiRoute artwork with characters from Cyber Sleuth and Hacker&#39;s Memory"),
@@ -482,6 +517,9 @@ S: dict[str, tuple[str, str]] = {
     "js.to_opt_all": ("Com as {n} (inclui reserva)", "With all {n} (includes reserve)"),
     # árvore
     "js.req_special": ("★ especial", "★ special"),
+    "js.report": ("Reportar um erro", "Report a problem"),
+    "js.report_title": ("Problema no caminho para {x}", "Problem with the path to {x}"),
+    "js.report_body": ("O que está errado (ex.: requisito, EXP, skill):", "What's wrong (e.g. requirement, EXP, skill):"),
     "js.req_title": (" · requisitos: ", " · requirements: "),
     "js.not_shown": ("+{n} não mostrados", "+{n} not shown"),
     "js.col_from": ("De-digievolui para", "De-Digivolves to"),

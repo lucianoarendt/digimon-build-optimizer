@@ -261,3 +261,22 @@ def test_seo_sitemap_robots_e_dados_estruturados():
             html = client.get(i18n.ROUTES[page][lang]).text
             assert "Cyber Sleuth" in re.search(r"<title>(.*?)</title>", html).group(1)
             assert f'<meta name="description" content="{i18n.t("desc." + page, lang)}">' in html
+
+
+def test_texto_sobre_apoio_e_cdn(monkeypatch):
+    for page in ("optimizer", "skills", "grind", "tree"):
+        for lang in i18n.LANGS:
+            html = client.get(i18n.ROUTES[page][lang]).text
+            assert 'class="page-about"' in html and "{{" not in html
+    # sem configuração não aparece a coluna de apoio; com ela, Pix só em português
+    assert "foot-support" not in client.get("/").text
+    monkeypatch.setattr(i18n, "KOFI_URL", "https://ko-fi.com/exemplo")
+    monkeypatch.setattr(i18n, "PIX_KEY", "chave-aleatoria")
+    en, pt = client.get("/").text, client.get("/pt").text
+    assert "ko-fi.com/exemplo" in en and "chave-aleatoria" not in en
+    assert "ko-fi.com/exemplo" in pt and "chave-aleatoria" in pt
+    # CDN: vazio no PC (imagens do próprio servidor); com commit, as mídias da home vêm do jsDelivr
+    assert 'src="/static/img/otimizador-en.mp4"' in en
+    monkeypatch.setattr(i18n, "CDN", "https://cdn.jsdelivr.net/gh/x/y@abc/src/digimon_optimizer/web")
+    assert 'src="https://cdn.jsdelivr.net/gh/x/y@abc/src/digimon_optimizer/web/static/img/otimizador-en.mp4"' \
+        in client.get("/").text
