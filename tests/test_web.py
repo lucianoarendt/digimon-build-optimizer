@@ -267,7 +267,7 @@ def test_texto_sobre_apoio_e_cdn(monkeypatch):
     for page in ("optimizer", "skills", "grind", "tree"):
         for lang in i18n.LANGS:
             html = client.get(i18n.ROUTES[page][lang]).text
-            assert 'class="page-about"' in html and "{{" not in html
+            assert 'class="card page-about"' in html and "{{" not in html
     # sem configuração não aparece a coluna de apoio; com ela, Pix só em português
     assert "foot-support" not in client.get("/").text
     monkeypatch.setattr(i18n, "KOFI_URL", "https://ko-fi.com/exemplo")
