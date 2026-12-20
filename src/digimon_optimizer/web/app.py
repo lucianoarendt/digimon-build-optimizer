@@ -14,10 +14,12 @@ from typing import Literal
 from fastapi import FastAPI, HTTPException, Request
 from fastapi import Query as Q
 from fastapi.encoders import jsonable_encoder
+from fastapi.exception_handlers import http_exception_handler
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from digimon_optimizer import grinding, skill_reco
 from digimon_optimizer.core.fast import find_binary
@@ -51,6 +53,16 @@ async def _lifespan(_app):
 
 app = FastAPI(title="DigiRoute", version="0.1.0", lifespan=_lifespan)
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
+
+
+@app.exception_handler(StarletteHTTPException)
+async def _not_found(request: Request, exc: StarletteHTTPException):
+    """404 de página vira uma página do site (com links para as outras); a API e os estáticos seguem em JSON."""
+    path = request.url.path
+    if exc.status_code != 404 or path.startswith(("/api/", "/static/")):
+        return await http_exception_handler(request, exc)
+    lang = "pt" if path == "/pt" or path.startswith("/pt/") else i18n.lang_of(request.cookies.get("lang"), "en")
+    return HTMLResponse(i18n.render("notfound", lang), status_code=404)
 
 
 @app.exception_handler(RequestValidationError)

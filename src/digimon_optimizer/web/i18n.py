@@ -42,7 +42,7 @@ LANGS = ("pt", "en")
 HTML_LANG = {"pt": "pt-BR", "en": "en"}
 LOCALE = {"pt": "pt-BR", "en": "en-US"}
 OG_LOCALE = {"pt": "pt_BR", "en": "en_US"}
-CSS_VERSION = 71
+CSS_VERSION = 72
 
 DEFAULT_LANG = "en"  # inglês na raiz; português em /pt/...
 # página -> endereço em cada idioma
@@ -65,6 +65,7 @@ PAGES = {
     "skills": ("skills.html", "title.skills"),
     "grind": ("grind.html", "title.grind"),
     "tree": ("tree.html", "title.tree"),
+    "notfound": ("404.html", "title.notfound"),  # sem rota: servida pelo handler de 404 do app.py
 }
 
 
@@ -179,7 +180,8 @@ def validation_message(errors: list[dict], lang: str) -> str:
 
 # ---------- páginas ----------
 def _url(page: str, lang: str) -> str:
-    return ROUTES[page][lang]
+    # páginas sem endereço próprio (a 404) apontam para a inicial
+    return ROUTES.get(page, ROUTES["home"])[lang]
 
 
 def _head(page: str, lang: str) -> str:
@@ -190,6 +192,11 @@ def _head(page: str, lang: str) -> str:
     other = "en" if lang == "pt" else "pt"
     alternates = "\n".join(
         f'<link rel="alternate" hreflang="{HTML_LANG[x]}" href="{SITE}{_url(page, x)}">' for x in LANGS)
+    if page in ROUTES:
+        links = (f'<link rel="canonical" href="{url}">\n{alternates}\n'
+                 f'<link rel="alternate" hreflang="x-default" href="{SITE}{_url(page, DEFAULT_LANG)}">')
+    else:  # 404: fora do índice do Google
+        links = '<meta name="robots" content="noindex">'
     i18n = {
         "lang": lang, "locale": LOCALE[lang],
         "routes": {p: r[lang] for p, r in ROUTES.items()},
@@ -202,9 +209,7 @@ def _head(page: str, lang: str) -> str:
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
 <meta name="description" content="{desc}">
-<link rel="canonical" href="{url}">
-{alternates}
-<link rel="alternate" hreflang="x-default" href="{SITE}{_url(page, DEFAULT_LANG)}">
+{links}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="{BRAND}">
 <meta property="og:title" content="{title}">

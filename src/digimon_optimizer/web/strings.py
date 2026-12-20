@@ -17,6 +17,7 @@ S: dict[str, tuple[str, str]] = {
                     "Where to Grind EXP in Digimon Cyber Sleuth · DigiRoute"),
     "title.tree": ("Árvore de evoluções de Digimon Cyber Sleuth · DigiRoute",
                    "Digimon Cyber Sleuth Evolution Tree · DigiRoute"),
+    "title.notfound": ("Página não encontrada · DigiRoute", "Page not found · DigiRoute"),
     # descrição (meta description e og:description) de cada página
     "desc.home": (
         "Ache o caminho de digievoluções que gasta menos EXP para chegar no Digimon, ABI e skills herdáveis que você "
@@ -43,6 +44,10 @@ S: dict[str, tuple[str, str]] = {
         "requisitos de nível, ABI e CAM e evoluções especiais de cada Digimon.",
         "Interactive Digimon Cyber Sleuth Complete Edition evolution tree: Digivolutions, De-Digivolutions, "
         "level, ABI and CAM requirements and special evolutions for every Digimon."),
+    "desc.notfound": ("Esta página não existe no DigiRoute.", "This page doesn't exist on DigiRoute."),
+    "nf.h1": ("Página não encontrada", "Page not found"),
+    "nf.p": ("Esse endereço não existe (ou mudou de lugar). Escolha para onde ir:",
+             "This address doesn't exist (or it moved). Pick where to go:"),
     "meta.og_alt": ("DigiRoute, com personagens de Cyber Sleuth e Hacker's Memory",
                     "DigiRoute, with characters from Cyber Sleuth and Hacker's Memory"),
     "nav.label": ("Páginas", "Pages"),
@@ -154,7 +159,7 @@ S: dict[str, tuple[str, str]] = {
     "home.skills_p": ("As skills herdáveis que valem a pena para cada Digimon, com quem ensina cada uma.",
                       "The inheritable skills worth having on each Digimon, and who teaches each one."),
     # ---------- otimizador ----------
-    "opt.h1": ("Otimizador de build", "Build optimizer"),
+    "opt.h1": ("Otimizador de build do Cyber Sleuth", "Cyber Sleuth Build Optimizer"),
     "opt.sub": ("Cyber Sleuth Complete Edition · caminho de digievoluções com menos EXP (ou menos batalhas)",
                 "Cyber Sleuth Complete Edition · the Digivolution path with the least EXP (or the fewest battles)"),
     "opt.want": ("O que você quer montar", "What you want to build"),
@@ -260,7 +265,7 @@ S: dict[str, tuple[str, str]] = {
     "opt.steps_hint": ("Clique num passo para vê-lo destacado no mapa do caminho.",
                        "Click a step to see it highlighted on the path map."),
     # ---------- onde upar ----------
-    "grind.h1": ("Onde upar", "Where to grind"),
+    "grind.h1": ("Onde upar no Cyber Sleuth", "Where to Grind in Cyber Sleuth"),
     "grind.sub": (
         'Os lugares com mais EXP no ponto da história em que você está. "Usar no otimizador" leva a média do '
         'lugar para o modo batalhas.',
@@ -271,7 +276,7 @@ S: dict[str, tuple[str, str]] = {
     "grind.pn": ("PlatinumNumemon na equipe", "PlatinumNumemon in the party"),
     "grind.usb": ("Tactician USBs equipados", "Tactician USBs equipped"),
     # ---------- skills ----------
-    "skills.h1": ("Recomendação de skills", "Skill recommendations"),
+    "skills.h1": ("Recomendação de skills do Cyber Sleuth", "Cyber Sleuth Skill Recommendations"),
     "skills.sub": ("Cyber Sleuth Complete Edition · escolhe as skills herdáveis pelo papel do Digimon, usando os seus presets",
                    "Cyber Sleuth Complete Edition · picks inheritable skills by the Digimon's role, using your presets"),
     "skills.preset": ("Preset", "Preset"),
@@ -304,7 +309,7 @@ S: dict[str, tuple[str, str]] = {
         'Pick a Digimon and a preset (or leave it on automatic). The recommendation uses your presets (you can '
         'create and edit them under "My presets") and shows who teaches each skill.'),
     # ---------- árvore ----------
-    "tree.h1": ("Árvore de evoluções", "Evolution tree"),
+    "tree.h1": ("Árvore de evoluções do Cyber Sleuth", "Cyber Sleuth Evolution Tree"),
     "tree.sub": ("Cyber Sleuth Complete Edition · clique num Digimon para andar pela árvore",
                  "Cyber Sleuth Complete Edition · click a Digimon to move through the tree"),
     "tree.view": ("Ver", "View"),

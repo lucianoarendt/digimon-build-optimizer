@@ -916,6 +916,8 @@ html.tema-sistermon .dicon { border-radius: 10px; }
 .espiao.pequeno .espiao-balao { font-size: 13px; line-height: 17px; min-width: 20px; padding: 0 5px; top: 6px; right: -6px; }
 @media (max-width: 640px) { .espiao.pequeno { width: 64px; } .espiao-frente.pequeno { width: 68px; } }
 
+.notfound p { margin: 0 0 14px; color: var(--muted); }
+
 /* ---------- texto "sobre" no fim das páginas (também é o que o Google lê) ---------- */
 .page-about-wrap { max-width: var(--wrap); margin: 8px auto 28px; padding: 0 24px; }
 .page-about { margin: 0; padding: 22px 24px; }

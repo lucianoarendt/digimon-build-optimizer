@@ -114,7 +114,7 @@ def test_english_pages_and_language_switch():
             assert client.head(path).status_code == 200
     # inglês é o padrão na raiz
     en = client.get("/optimizer").text
-    assert "Build optimizer" in en and 'og:locale" content="en_US"' in en and 'href="/skills"' in en
+    assert "Cyber Sleuth Build Optimizer" in en and 'og:locale" content="en_US"' in en and 'href="/skills"' in en
     assert '<html lang="en">' in client.get("/").text and '<html lang="en">' in client.get("/skills").text
     assert "Otimizador de build" in client.get("/pt/otimizador").text
     # imagens com texto em inglês nas páginas em inglês
@@ -280,3 +280,16 @@ def test_texto_sobre_apoio_e_cdn(monkeypatch):
     monkeypatch.setattr(i18n, "CDN", "https://cdn.jsdelivr.net/gh/x/y@abc/src/digimon_optimizer/web")
     assert 'src="https://cdn.jsdelivr.net/gh/x/y@abc/src/digimon_optimizer/web/static/img/otimizador-en.mp4"' \
         in client.get("/").text
+
+
+def test_pagina_404():
+    r = client.get("/nao-existe")
+    assert r.status_code == 404 and "text/html" in r.headers["content-type"]
+    assert "Page not found" in r.text and '<meta name="robots" content="noindex">' in r.text
+    assert 'rel="canonical"' not in r.text and 'href="/optimizer"' in r.text
+    pt = client.get("/pt/nao-existe")
+    assert pt.status_code == 404 and "Página não encontrada" in pt.text and 'href="/pt/otimizador"' in pt.text
+    # a API e os estáticos continuam respondendo JSON
+    assert client.get("/api/nao-existe").headers["content-type"].startswith("application/json")
+    assert client.get("/static/nao-existe.js").status_code == 404
+    assert "Cyber Sleuth Evolution Tree" in client.get("/evolution-tree").text
