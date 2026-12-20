@@ -1,111 +1,116 @@
+<p align="right"><b>English</b> · <a href="README.pt-BR.md">Português</a></p>
+
 <p align="center">
-  <img src="docs/img/preview.png" alt="DigiRoute: Nokia, Yuuko, Kyoko e Mirei" width="100%">
+  <img src="docs/img/preview.png" alt="DigiRoute: Nokia, Yuuko, Kyoko and Mirei" width="100%">
 </p>
 
 <img src="https://static.wikia.nocookie.net/digimon/images/1/1c/King_Drasil_%28Time_Stranger%29_b.jpg/revision/latest" alt="King Drasil" width="130" align="right">
 
 
-**DigiRoute** (antes Digimon Build Optimizer): otimizador de builds de Digimon usando A*. Começa pelo **Digimon Story Cyber Sleuth: Complete Edition**,
-com a arquitetura pronta para outros jogos (ex.: Time Stranger).
+**DigiRoute** (formerly Digimon Build Optimizer): a Digimon build optimizer using A*. It starts with
+**Digimon Story Cyber Sleuth: Complete Edition**, and the architecture is ready for other games (e.g. Time Stranger).
 
-**🌐 Use online: [digimon-build-optimizer.onrender.com](https://digimon-build-optimizer.onrender.com)** (em inglês; em português: [/pt](https://digimon-build-optimizer.onrender.com/pt)). Plano free do Render: o primeiro acesso depois de um tempo parado leva uns 30-60 s para acordar; depois disso, uma build como a do exemplo abaixo sai em uns 2 s.
+**🌐 Use it online: [digimon-build-optimizer.onrender.com](https://digimon-build-optimizer.onrender.com)** (in English; in Portuguese: [/pt](https://digimon-build-optimizer.onrender.com/pt)). Render free plan: the first visit after it has been idle takes about 30-60 s to wake up; after that, a build like the example below comes out in about 2 s.
 
-Exemplo de pergunta que o otimizador responde:
+An example of the question the optimizer answers:
 
-> Quero uma Lilithmon com 200 de ABI e as skills Acceleration Boost, Mental Charge, Safety Guard e
-> Spirit Drain. Qual o caminho de digievoluções/devoluções que gasta menos EXP, sem passar por nenhum
-> Digimon que exija mais de X de CAM (a não ser que seja obrigatório)?
+> I want a Lilithmon with 200 ABI and the skills Acceleration Boost, Mental Charge, Safety Guard and
+> Spirit Drain. Which path of digivolutions/de-digivolutions costs the least EXP, without going through any
+> Digimon that needs more than X CAM (unless it is mandatory)?
 
 <p align="center">
   <img src="https://media.tenor.com/5W8Z9j4ep5kAAAAC/lilithmon-ojo.gif" alt="Lilithmon" width="380">
 </p>
 
 
-## Plano
+## Roadmap
 
 <p align="center">
-  <img src="https://media.tenor.com/OCJZuz2ew9UAAAAd/digimon-evolution.gif" alt="Digievolução do Gabumon" width="360">
+  <img src="https://media.tenor.com/OCJZuz2ew9UAAAAd/digimon-evolution.gif" alt="Gabumon digivolving" width="360">
 </p>
 
-1. **Base de dados** (feito): espécies, estágios, evoluções, requisitos (nível, stats, ABI, CAM),
-   skills herdáveis por nível e curvas de EXP, em `src/digimon_optimizer/games/cyber_sleuth_ce/data/`.
-2. **A\* em Python (CLI)** (feito): estado = (Digimon, ABI, bônus de nível máximo, skills aprendidas);
-   custo = EXP total; limite de CAM que sobe só quando obrigatório. Heurística = custo exato do problema
-   relaxado (sem ABI e sem nível máximo), calculado com Dijkstra reverso.
-3. **Serviço web** (feito): API (FastAPI) + site em inglês (padrão) e português (`/pt`), com seletor de
-   idioma no rodapé. Detalhes em [O site](#o-site).
-4. **Busca rápida** (feito): heurística calculada por camadas de ABI e cache entre pedidos; a Lilithmon
-   do exemplo caiu de ~19 s para ~0,13 s no PC e de ~4 min para ~2 s no Render.
+1. **Database** (done): species, stages, evolutions, requirements (level, stats, ABI, CAM),
+   inheritable skills by level and EXP curves, in `src/digimon_optimizer/games/cyber_sleuth_ce/data/`.
+2. **A\* in Python (CLI)** (done): state = (Digimon, ABI, max level bonus, learned skills);
+   cost = total EXP; the CAM limit only goes up when mandatory. Heuristic = exact cost of the relaxed
+   problem (no ABI and no max level), computed with a reverse Dijkstra.
+3. **Web service** (done): API (FastAPI) + site in English (default) and Portuguese (`/pt`), with a
+   language switch in the footer. Details in [The site](#the-site).
+4. **Fast search** (done): heuristic computed by ABI layers and a cache between requests; the example
+   Lilithmon went from ~19 s to ~0.13 s on a PC and from ~4 min to ~2 s on Render.
 
-## O site
+## The site
 
 <p align="center">
-  <img src="docs/img/otimizador.gif" alt="Otimizador do site calculando uma build" width="720">
+  <img src="docs/img/otimizador.gif" alt="The site's optimizer computing a build" width="720">
 </p>
 
-| Página | Inglês | Português | O que faz |
+| Page | English | Portuguese | What it does |
 |---|---|---|---|
-| Início | `/` | `/pt` | Apresentação com GIFs de cada ferramenta (gravados em inglês, tema claro) e a animação das Sistermons correndo atrás do Huckmon no fim |
-| Otimizador | `/optimizer` | `/pt/otimizador` | Alvo, ABI, skills, CAM e Digimon inicial; mostra o grafo do caminho (seta dupla nas idas e voltas, nível e CAM nas setas) e o passo a passo |
-| Skills | `/skills` | `/pt/skills` | Recomenda skills herdáveis para um Digimon a partir de presets e manda para o otimizador |
-| Árvore de evoluções | `/evolution-tree` | `/pt/arvore` | Navega pelas digievoluções e devoluções, com requisitos e status base e no nível 99 |
-| Onde upar | `/grinding` | `/pt/onde-upar` | Melhores lugares para upar por capítulo (Cyber Sleuth e Hacker's Memory) |
+| Home | `/` | `/pt` | Overview with a clip of each tool (recorded in English, light theme) and the Sistermon chasing Huckmon at the end |
+| Optimizer | `/optimizer` | `/pt/otimizador` | Target, ABI, skills, CAM and starting Digimon; shows the path graph (double arrow for back-and-forth, level and CAM on the arrows) and the step-by-step |
+| Skills | `/skills` | `/pt/skills` | Recommends inheritable skills for a Digimon from presets and sends them to the optimizer |
+| Evolution tree | `/evolution-tree` | `/pt/arvore` | Browse digivolutions and de-digivolutions, with requirements and base and level 99 stats |
+| Where to grind | `/grinding` | `/pt/onde-upar` | Best places to level up per chapter (Cyber Sleuth and Hacker's Memory) |
 
-Destaques:
+Highlights:
 
-- **Modo batalhas por padrão**: o otimizador abre minimizando o número de batalhas com 45.000 de EXP
-  cada (late game, ex.: Kowloon Lv. 5 com PlatinumNumemon e Tactician USBs). Dá para trocar para "só EXP"
-  ou EXP + custo por troca.
-- **Seletor de Digimons** com busca (ignora acentos), teclado, toque e o ícone de cada Digimon; funciona
-  no celular, onde o `<datalist>` nativo quase não mostra opções. Os outros campos usam números com − e +,
-  opções segmentadas e interruptores. Os ícones aparecem também no passo a passo, nas builds salvas, no
-  grafo do caminho e na árvore.
-- **Sem caminho?** Quando o alvo só é alcançável com item, quest ou DNA, aparece um botão para liberar
-  essas evoluções e buscar de novo.
-- **Presets de skills editáveis**: criar, duplicar, renomear, apagar e escolher o preset padrão de ATK e
-  de INT. Ficam salvos no navegador.
-- **Builds salvas** no navegador (localStorage) e reabertas sem recalcular.
-- **Animação no "Calculando"**: Ciel e Blanc correndo atrás do Huckmon (GSAP).
-- Links antigos em português (`/otimizador`, `/onde-upar`, `/arvore`, `/?alvo=`) levam para `/pt/...`;
-  quem escolheu português no rodapé volta para o português ao abrir `/`.
+- **Battles mode by default**: the optimizer starts minimizing the number of battles at 45,000 EXP
+  each (late game, e.g. Kowloon Lv. 5 with PlatinumNumemon and Tactician USBs). You can switch to "EXP only"
+  or EXP + a cost per switch.
+- **Digimon picker** with search (accent-insensitive), keyboard, touch and each Digimon's icon; works
+  on phones, where the native `<datalist>` barely shows options. Other fields use numbers with − and +,
+  segmented options and toggles. Icons also show up in the step-by-step, saved builds, the path graph
+  and the tree.
+- **No path?** When the target is only reachable with an item, quest or DNA, a button unlocks those
+  evolutions and searches again.
+- **Editable skill presets**: create, duplicate, rename, delete and pick the default ATK and INT preset.
+  Saved in the browser.
+- **Saved builds** in the browser (localStorage), reopened without recomputing.
+- **"Calculating" animation**: Ciel and Blanc chasing Huckmon (GSAP).
+- **Abuse protection**: each search has a time limit, at most 2 run at once and each IP gets 10 new
+  searches per minute (blocked IPs are logged only as a hash).
+- Old Portuguese links (`/otimizador`, `/onde-upar`, `/arvore`, `/?alvo=`) go to `/pt/...`;
+  whoever picked Portuguese in the footer gets Portuguese again when opening `/`.
 
-## Estrutura
+## Structure
 
 <img src="https://media.tenor.com/BZshIGM2H10AAAAd/digimon-digimon-cyber-sleuth.gif" alt="Yuuko Kamishiro" width="260" align="right">
 
 ```
 src/digimon_optimizer/
-  core/models.py               # modelo comum (Species, GameData), sem nada específico de jogo
-  core/rules.py                # interface GameRules que cada jogo implementa
-  core/search.py               # A* (e cache de arestas/treino entre pedidos)
-  core/fast.py                 # ponte para o núcleo em Rust
-  core/present.py              # passos agrupados e grafo do caminho
-  games/__init__.py            # registro de jogos: load_game("cyber_sleuth_ce")
-  games/cyber_sleuth_ce/       # dados e regras do Cyber Sleuth CE
-  grinding/                    # "Onde upar": locais de grind por capítulo (CS e HM), separado do otimizador
-  skill_reco.py                # recomendador de skills e presets padrão
+  core/models.py               # common model (Species, GameData), nothing game-specific
+  core/rules.py                # GameRules interface each game implements
+  core/search.py               # A* (and edge/training cache between requests)
+  core/fast.py                 # bridge to the Rust core
+  core/present.py              # grouped steps and the path graph
+  games/__init__.py            # game registry: load_game("cyber_sleuth_ce")
+  games/cyber_sleuth_ce/       # Cyber Sleuth CE data and rules
+  grinding/                    # "Where to grind": grind spots per chapter (CS and HM), separate from the optimizer
+  skill_reco.py                # skill recommender and default presets
   cli.py
-  web/app.py                   # FastAPI: páginas e API
-  web/i18n.py                  # textos e rotas em inglês e português
-  web/templates/               # páginas (início, otimizador, skills, árvore, onde upar)
-  web/static/                  # JS, CSS, ícones dos Digimon (img/digimon/), GIFs e imagens
-search-rs/                     # núcleo do A* em Rust
-scripts/build_cyber_sleuth_ce_data.py   # regenera o JSON a partir das fontes
-docs/regras-cyber-sleuth.md             # mecânicas usadas e o que ainda falta confirmar
+  web/app.py                   # FastAPI: pages and API
+  web/i18n.py                  # English and Portuguese texts and routes
+  web/templates/               # pages (home, optimizer, skills, tree, where to grind)
+  web/static/                  # JS, CSS, Digimon icons (img/digimon/), clips and images
+search-rs/                     # A* core in Rust
+scripts/build_cyber_sleuth_ce_data.py   # regenerates the JSON from the sources
+docs/regras-cyber-sleuth.md             # mechanics used and what is still unconfirmed
 tests/
 ```
 
-Para adicionar um jogo: crie `games/<jogo>/` com `load()` (devolve `GameData`) e `make_rules()`
-(implementa `GameRules`) e registre em `games/__init__.py`.
+Code comments and internal docs are in Portuguese. To add a game: create `games/<game>/` with `load()`
+(returns `GameData`) and `make_rules()` (implements `GameRules`) and register it in `games/__init__.py`.
+See [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## Rodando
+## Running
 
 <p align="center">
   <img src="https://media.tenor.com/mfaSIVVHQSIAAAAd/digimon-digimon-cyber-sleuth.gif" alt="Nokia Shiramine" width="340">
 </p>
 
-O A* roda num núcleo em Rust (`search-rs/`), chamado pelo Python. Sem o binário, o Python usa a
-implementação própria (bem mais lenta).
+The A* runs in a Rust core (`search-rs/`), called from Python. Without the binary, Python uses its own
+(much slower) implementation.
 
 ```
 cargo build --release --manifest-path search-rs/Cargo.toml
@@ -116,13 +121,13 @@ python -m digimon_optimizer.cli --target Lilithmon --abi 200 --cam 100 \
     --skill "Acceleration Boost" --skill "Mental Charge" --skill "Safety Guard" --skill "Spirit Drain"
 ```
 
-Opções: `--start Agumon --start-abi 10` (Digimon inicial; padrão é o Baby mais próximo),
-`--step-cost 1000` (custo extra em EXP por troca de espécie, evita centenas de ciclos de farm de ABI;
-0 = só EXP), `--exp-per-battle 45000` (late game: minimiza o número de batalhas, cada uma dando essa EXP,
-e só depois a EXP), `--weight 1.0` (A* ponderado; 1.0 garante o ótimo), `--allow-special` (aceita
-evoluções com item/quest/DNA), `--json`.
+Options: `--start Agumon --start-abi 10` (starting Digimon; default is the closest Baby),
+`--step-cost 1000` (extra EXP cost per species switch, avoids hundreds of ABI farming cycles;
+0 = EXP only), `--exp-per-battle 45000` (late game: minimizes the number of battles, each giving that EXP,
+then the EXP), `--weight 1.0` (weighted A*; 1.0 guarantees the optimum), `--allow-special` (accepts
+item/quest/DNA evolutions), `--json`.
 
-### Serviço web
+### Web service
 
 <img src="https://media.tenor.com/IDAo1CPkMCMAAAAd/victory-pose-alphamon.gif" alt="Alphamon" width="260" align="right">
 
@@ -131,104 +136,107 @@ pip install -e .[web]
 uvicorn digimon_optimizer.web.app:app --reload     # http://localhost:8000
 ```
 
-Ou com Docker (compila o núcleo Rust junto):
+Or with Docker (builds the Rust core too):
 
 ```
 docker build -t digimon-build-optimizer .
 docker run -p 8000:8000 digimon-build-optimizer
 ```
 
-A imagem escuta na porta de `$PORT` (padrão 8000), como o Render e outras plataformas esperam.
+The image listens on `$PORT` (default 8000), as Render and other platforms expect.
 
-### Hospedagem no Render (grátis)
+### Hosting on Render (free)
 
 <img src="https://static.wikia.nocookie.net/digimon/images/9/9f/Kyoko_Kuremi_b.jpg/revision/latest" alt="Kyoko Kuremi" width="110" align="right">
 
-O `render.yaml` descreve o serviço (Docker, plano free). No Render: **New > Blueprint**, escolha este
-repositório e confirme. Cada push na `main` faz um deploy novo. O plano free hiberna após ~15 min sem
-acesso (o primeiro acesso depois disso leva uns 30-60 s) e tem só 0,1 de CPU, uns 10x mais lento que um
-núcleo de PC. Para medir algo parecido localmente: `docker run --cpus=0.1 -m 512m ...`.
+`render.yaml` describes the service (Docker, free plan). On Render: **New > Blueprint**, pick this
+repository and confirm. Every push to `main` deploys again. The free plan sleeps after ~15 min without
+visits (the first visit after that takes about 30-60 s) and has only 0.1 CPU, about 10x slower than a
+PC core. To measure something similar locally: `docker run --cpus=0.1 -m 512m ...`.
 
-API: `GET /api/games`, `GET /api/{jogo}/species`, `GET /api/{jogo}/evolutions`, `GET /api/{jogo}/skills`,
-`POST /api/{jogo}/optimize`, `GET /api/skill-presets`, `POST /api/{jogo}/recommend-skills`
-(documentação interativa em `/docs`). O otimizador, as skills e o onde upar aceitam `?lang=en` ou `?lang=pt` (padrão `pt`) para nomes e mensagens.
+Optional environment variables: `SEARCH_TIMEOUT` (seconds per search, default 20), `SEARCH_CONCURRENCY`
+(searches at once, default 2), `LOG_IP_KEY` (secret for the IP hash in the block log).
 
-Ao iniciar, o servidor pré-calcula em segundo plano o cache das buscas, então o primeiro pedido já sai rápido.
+API: `GET /api/games`, `GET /api/{game}/species`, `GET /api/{game}/evolutions`, `GET /api/{game}/skills`,
+`POST /api/{game}/optimize`, `GET /api/skill-presets`, `POST /api/{game}/recommend-skills`
+(interactive docs at `/docs`). The optimizer, skills and grinding accept `?lang=en` or `?lang=pt` (default `pt`) for names and messages.
+
+On startup, the server precomputes the search cache in the background, so the first request is already fast.
 
 <p align="center">
   <img src="https://media.tenor.com/AjuNYIXWZMQAAAAd/special-attack-digimon-special-attack.gif" alt="MetalGarurumon" width="360">
 </p>
 
-A página **Onde upar**: escolha Cyber Sleuth ou Hacker's Memory e o capítulo, e ela
-lista os lugares já liberados com mais EXP por inimigo (e o total com PlatinumNumemon e Tactician USBs),
-o que abre em breve e dicas do ponto do jogo. API: `GET /api/grinding` e
+The **Where to grind** page: pick Cyber Sleuth or Hacker's Memory and the chapter, and it lists the
+unlocked places with the most EXP per enemy (and the total with PlatinumNumemon and Tactician USBs),
+what opens soon and tips for that point of the game. API: `GET /api/grinding` and
 `GET /api/grinding/{cyber_sleuth|hackers_memory}?chapter=8&platinum_numemon=3&tactician_usbs=9`.
 
 <p align="center">
   <img src="https://media.tenor.com/rwanYxzlU7kAAAAd/lilithmon.gif" alt="Lilithmon" width="320">
 </p>
 
-Exemplos (Lilithmon com Acceleration Boost, Mental Charge, Safety Guard e Spirit Drain, CAM 100, todos
-ótimos exatos; tempo do comando inteiro no PC, incluindo abrir o Python):
+Examples (Lilithmon with Acceleration Boost, Mental Charge, Safety Guard and Spirit Drain, CAM 100, all
+exact optimums; time of the whole command on a PC, including starting Python):
 
-| Exemplo | Modo | Resultado | Tempo |
+| Example | Mode | Result | Time |
 |---|---|---|---|
-| [lilithmon-200-abi.txt](examples/lilithmon-200-abi.txt) | ABI 200, só EXP | 521.511 EXP, 289 trocas | ~0,4 s |
-| [lilithmon-200-abi-custo-por-troca.txt](examples/lilithmon-200-abi-custo-por-troca.txt) | ABI 200, 1000 por troca | 533.861 EXP, 81 trocas | ~0,4 s |
-| [lilithmon-abi-0.txt](examples/lilithmon-abi-0.txt) | ABI 0, 1000 por troca | 525.575 EXP, 37 trocas | ~0,4 s |
-| [lilithmon-abi-0-late-game.txt](examples/lilithmon-abi-0-late-game.txt) | ABI 0, 45.000 EXP por batalha | 23 batalhas | ~0,4 s |
+| [lilithmon-200-abi.txt](examples/lilithmon-200-abi.txt) | ABI 200, EXP only | 521,511 EXP, 289 switches | ~0.4 s |
+| [lilithmon-200-abi-custo-por-troca.txt](examples/lilithmon-200-abi-custo-por-troca.txt) | ABI 200, 1000 per switch | 533,861 EXP, 81 switches | ~0.4 s |
+| [lilithmon-abi-0.txt](examples/lilithmon-abi-0.txt) | ABI 0, 1000 per switch | 525,575 EXP, 37 switches | ~0.4 s |
+| [lilithmon-abi-0-late-game.txt](examples/lilithmon-abi-0-late-game.txt) | ABI 0, 45,000 EXP per battle | 23 battles | ~0.4 s |
 
 
-## Como a busca funciona
+## How the search works
 
 <p align="center">
   <img src="https://media.tenor.com/rozlXoSDE8UAAAAd/digimon-story-time-stranger-imperialdramon.gif" alt="Imperialdramon" width="360">
 </p>
 
-- Estado: (espécie, skills-alvo aprendidas, ABI, bônus de nível máximo). Custo: EXP + custo por troca
-  (ou batalhas). Estados dominados (mesmo lugar, menos ABI, menos nível máximo e custo maior) são descartados.
-- Heurística: custo exato do problema relaxado sem nível máximo, sobre (espécie, skills, ABI). É
-  admissível e quase exata: o A* expande poucas dezenas de estados além do caminho.
-- Como o ABI nunca diminui, a heurística é calculada por camadas de ABI, de cima para baixo, em vez de um
-  Dijkstra reverso sobre todos os estados. Dá os mesmos valores (conferido estado a estado) e é ~150x mais
-  rápida: era 6 a 20 s na Lilithmon, agora ~0,13 s.
-- Níveis dominados de cada troca são descartados antes da busca, e limites de CAM em que o alvo nem é
-  alcançável são pulados sem montar a busca.
-- No servidor, arestas, treino e nível de digievolução ficam em cache entre pedidos.
+- State: (species, learned target skills, ABI, max level bonus). Cost: EXP + cost per switch
+  (or battles). Dominated states (same place, less ABI, lower max level and higher cost) are discarded.
+- Heuristic: exact cost of the relaxed problem without max level, over (species, skills, ABI). It is
+  admissible and nearly exact: the A* expands only a few dozen states beyond the path.
+- Since ABI never decreases, the heuristic is computed by ABI layers, top down, instead of a reverse
+  Dijkstra over every state. Same values (checked state by state) and ~150x faster: it was 6 to 20 s for
+  Lilithmon, now ~0.13 s.
+- Dominated levels of each switch are discarded before the search, and CAM limits where the target is
+  not even reachable are skipped without building the search.
+- On the server, edges, training and digivolution levels are cached between requests.
 
-## Fontes dos dados
+## Data sources
 
 <img src="https://static.wikia.nocookie.net/digimon/images/9/9a/Nokia_Shiramine_b.jpg/revision/latest" alt="Nokia Shiramine" width="110" align="right">
 
-Locais de grind (EXP por inimigo e capítulo de cada área), citados em `grinding/data.py`: walkthroughs do
-GameFAQs de Draken70 (Cyber Sleuth), Jadebell e vreaper (Hacker's Memory).
+Grind spots (EXP per enemy and each area's chapter), cited in `grinding/data.py`: GameFAQs walkthroughs
+by Draken70 (Cyber Sleuth), Jadebell and vreaper (Hacker's Memory).
 
-Tabelas extraídas dos arquivos do jogo pela comunidade:
+Tables extracted from the game files by the community:
 
 - [tshadowknight/DigiPathFinder_standalone](https://github.com/tshadowknight/DigiPathFinder_standalone):
-  evoluções, requisitos, skills herdáveis por nível e nomes. Também os ícones dos Digimon
-  (`static/img/digimon/<id>.webp`, de `game_data/unpacked/images/converted/ui_chara_icon_1<id>.png`,
-  desvirados e convertidos para WebP). As imagens são da Bandai Namco, usadas como em qualquer fan-site.
+  evolutions, requirements, inheritable skills by level and names. Also the Digimon icons
+  (`static/img/digimon/<id>.webp`, from `game_data/unpacked/images/converted/ui_chara_icon_1<id>.png`,
+  flipped upright and converted to WebP). The images belong to Bandai Namco, used as on any fan site.
 - [caiocerqueira023-svg/vbhelper](https://github.com/caiocerqueira023-svg/vbhelper) (MIT):
-  curva de EXP de cada espécie e tabelas de EXP (`experience_table.mbe`).
-- Conferência cruzada com a planilha de [Apoppiti93/DSCSCE_Companion](https://github.com/Apoppiti93/DSCSCE_Companion):
-  317 de 325 Digimon com requisitos idênticos; as diferenças parecem erros de digitação da planilha.
+  each species' EXP curve and EXP tables (`experience_table.mbe`).
+- Cross-checked against the spreadsheet from [Apoppiti93/DSCSCE_Companion](https://github.com/Apoppiti93/DSCSCE_Companion):
+  317 of 325 Digimon with identical requirements; the differences look like typos in the spreadsheet.
 
-Animações do site com [GSAP](https://gsap.com/) (`static/vendor/gsap.min.js`).
+Site animations with [GSAP](https://gsap.com/) (`static/vendor/gsap.min.js`).
 
-Digimon é marca da Bandai Namco. Projeto de fã, sem fins comerciais.
+Digimon is a trademark of Bandai Namco. Fan project, non-commercial.
 
-O código está sob a [licença MIT](LICENSE). Os dados, ícones e artes do jogo são da Bandai Namco e não entram
-nessa licença.
+The code is under the [MIT license](LICENSE). Game data, icons and art belong to Bandai Namco and are not
+covered by that license.
 
 <p align="center">
   <img src="https://media.tenor.com/ScrHcV7TWssAAAAd/digimon-digimon-cyber-sleuth.gif" alt="Nokia" width="300">
   <img src="https://media.tenor.com/x7XN-eAAh-wAAAAd/beelzemon-digimon.gif" alt="Beelzemon" width="300">
 </p>
 
-<sub>GIFs hospedados no Tenor e artes oficiais na DigimonWiki (Fandom); nenhum arquivo de terceiros está no repositório.</sub>
+<sub>GIFs hosted on Tenor and official art on the DigimonWiki (Fandom); no third-party file is in the repository.</sub>
 
 
 <p align="center">
-  <img src="docs/img/perseguicao.gif" alt="Sistermon Ciel e Sistermon Blanc correndo atrás do Huckmon" width="640">
+  <img src="docs/img/perseguicao.gif" alt="Sistermon Ciel and Sistermon Blanc chasing Huckmon" width="640">
 </p>
