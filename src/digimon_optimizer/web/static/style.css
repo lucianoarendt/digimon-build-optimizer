@@ -355,6 +355,8 @@ button.link[aria-current=true] { color: var(--ink); }
 .steps-home > li { counter-increment: step; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 20px 40px; align-items: center; padding: 28px 0; border-top: 1px solid var(--line); }
 .steps-home > li:first-child { border-top: 0; }
 .steps-home > li:nth-child(even) .step-text { order: 2; }
+/* nos passos pares a imagem vai à esquerda: ela fica com a coluna larga, como nos ímpares */
+.steps-home > li:nth-child(even) { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
 .step-text h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; font-size: 18px; }
 .step-text h3::before { content: counter(step); display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-size: 14px; }
 .step-text p { margin: 0; color: var(--muted); max-width: 52ch; }
@@ -370,6 +372,7 @@ button.link[aria-current=true] { color: var(--ink); }
 @media (max-width: 760px) {
   .hero-text, .steps-home > li, .more-grid { grid-template-columns: 1fr; }
   .steps-home > li:nth-child(even) .step-text { order: 0; }
+  .steps-home > li:nth-child(even) { grid-template-columns: 1fr; }
   .home h2 { margin-top: 40px; }
 }
 @media (prefers-reduced-motion: reduce) { .adv > summary::before, .sp-toggle::after { transition: none; } }
