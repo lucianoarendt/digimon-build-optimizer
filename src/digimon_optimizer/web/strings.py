@@ -518,6 +518,8 @@ S: dict[str, tuple[str, str]] = {
     # árvore
     "js.req_special": ("★ especial", "★ special"),
     "js.report": ("Reportar um erro", "Report a problem"),
+    "js.report_hint": ("Achou algo errado no caminho? Abre um aviso no GitHub já com a sua busca.",
+                       "Something wrong with this path? Opens a GitHub issue with your search filled in."),
     "js.report_title": ("Problema no caminho para {x}", "Problem with the path to {x}"),
     "js.report_body": ("O que está errado (ex.: requisito, EXP, skill):", "What's wrong (e.g. requirement, EXP, skill):"),
     "js.req_title": (" · requisitos: ", " · requirements: "),

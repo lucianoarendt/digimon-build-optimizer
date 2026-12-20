@@ -254,6 +254,11 @@ a { color: var(--accent); }
 .jump a { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink); font-size: 13px; font-weight: 600; text-decoration: none; }
 .jump a:hover { border-color: var(--accent); color: var(--accent); }
 .jump a.pick { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+/* "Reportar um erro": cor de alerta e uma bandeirinha, à direita dos outros atalhos */
+.jump a.report { margin-left: auto; border-color: color-mix(in srgb, var(--warn) 45%, var(--line)); color: var(--warn); background: color-mix(in srgb, var(--warn) 7%, var(--card)); }
+.jump a.report:hover { border-color: var(--warn); color: var(--warn); background: color-mix(in srgb, var(--warn) 14%, var(--card)); }
+.jump a.report svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+@media (prefers-color-scheme: dark) { .jump a.report, .jump a.report:hover { color: #fdb022; } .jump a.report { border-color: color-mix(in srgb, #fdb022 40%, var(--line)); } }
 #result .jump { margin-top: 12px; }
 /* ---------- árvore de evoluções ---------- */
 .tree-page { max-width: var(--wrap); margin: 0 auto; padding: 16px 24px 16px; }

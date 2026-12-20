@@ -286,7 +286,8 @@ function render(d) {
   const alvo = encodeURIComponent(last.form.target);
   $("jump").innerHTML = `<a href="${R.tree}#${alvo}">${esc(t("see_in_tree", { x: last.form.target }))}</a>`
     + `<a href="${R.skills}?digimon=${alvo}">${t("recommend_skills")}</a>`
-    + `<a href="${reportUrl()}" target="_blank" rel="noopener">${t("report")}</a>`;
+    + `<a class="report" href="${reportUrl()}" target="_blank" rel="noopener" title="${esc(t("report_hint"))}">`
+    + `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>${t("report")}</a>`;
   $("steps").innerHTML = d.steps.map(stepHtml).join("");
   drawGraph(d.graph);
   saveLast();
