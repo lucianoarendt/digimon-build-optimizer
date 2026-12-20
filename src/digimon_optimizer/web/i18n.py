@@ -42,7 +42,7 @@ LANGS = ("pt", "en")
 HTML_LANG = {"pt": "pt-BR", "en": "en"}
 LOCALE = {"pt": "pt-BR", "en": "en-US"}
 OG_LOCALE = {"pt": "pt_BR", "en": "en_US"}
-CSS_VERSION = 72
+CSS_VERSION = 75
 
 DEFAULT_LANG = "en"  # inglês na raiz; português em /pt/...
 # página -> endereço em cada idioma
@@ -75,6 +75,10 @@ def t(key: str, lang: str) -> str:
 
 # ---------- mensagens da API (o núcleo fala português; o inglês sai daqui) ----------
 _MESSAGES = [
+    (r"^Muitas buscas seguidas: espere um minuto e tente de novo$", "Too many searches in a row: wait a minute and try again"),
+    (r"^Servidor ocupado: tente de novo em alguns segundos$", "Server busy: try again in a few seconds"),
+    (r"^A busca demorou demais: tente com menos skills ou menos restrições$",
+     "The search took too long: try fewer skills or fewer constraints"),
     (r"^Digimon não encontrado: ", "Digimon not found: "),
     (r"^Skill não encontrada: ", "Skill not found: "),
     (r"^Jogo desconhecido: ", "Unknown game: "),
@@ -362,6 +366,7 @@ def _footer(page: str, lang: str) -> str:
       <a class="brand" href="{_url("home", lang)}"><span class="logo" aria-hidden="true"></span>{BRAND}</a>
       <p>{t("foot.tagline", lang)}</p>
       <p class="foot-fan">{t("foot.fan", lang)}</p>
+      <p class="foot-fan">{t("foot.privacy", lang)}</p>
     </div>
     <nav class="foot-col foot-pages" aria-label="{t("foot.pages", lang)}">
       <h2>{t("foot.pages", lang)}</h2>

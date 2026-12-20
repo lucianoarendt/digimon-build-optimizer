@@ -20,3 +20,11 @@ Por que as coisas são como são. Antes de "simplificar" algo listado aqui, leia
 | **Builds e opções no `localStorage`** (`dbo:builds:<jogo>`, `dbo:hackers_memory`) | sem banco nem login | mudar o formato exige migrar o que já está salvo |
 | **Cache por jogo** (`game_cache`, `lru_cache` em `app.py`, `_warm_up` no arranque) | o servidor acorda frio e montar arestas custava mais que a busca | dados do jogo são imutáveis depois de carregados |
 | **Render free + Docker** (`render.yaml`, deploy automático da `main`) | grátis; Docker garante o binário Rust | merge na `main` = deploy; arquivo estático novo precisa de `package-data` |
+
+## Proteção da busca (20/12)
+O Render free tem 0,1 CPU: poucas buscas pesadas derrubam o site. Por isso cada busca tem prazo
+(`SEARCH_TIMEOUT`, 20 s, mata o processo do Rust), no máximo `SEARCH_CONCURRENCY` (2) rodam juntas e cada IP
+pode fazer 10 buscas novas por minuto e 60 por hora (as do cache não contam). Tudo em memória, sem serviço externo.
+Bloqueios vão para o log como `rate_limited ip=<hash>`: HMAC do IP com `LOG_IP_KEY` (LGPD: nunca o IP em claro,
+só quem foi bloqueado). A API aceita só o que o site manda (1 Digimon inicial, nomes ≤ 64). Turnstile fica para
+quando houver abuso de verdade.

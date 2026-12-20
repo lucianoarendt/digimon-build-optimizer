@@ -61,6 +61,12 @@ S: dict[str, tuple[str, str]] = {
     "foot.tagline": ("Planeje builds de Digimon Story Cyber Sleuth gastando o mínimo de EXP.",
                      "Plan Digimon Story Cyber Sleuth builds for the least EXP."),
     "foot.fan": ("Projeto de fã, sem vínculo com a Bandai Namco.", "Fan project, not affiliated with Bandai Namco."),
+    "foot.privacy": ("Privacidade: sem cookies de rastreamento nem anúncios. Só guardamos o idioma escolhido e as suas "
+                     "preferências no seu navegador. Para evitar abuso, quem passa do limite de buscas tem o IP "
+                     "registrado de forma irreversível (hash) por poucos dias.",
+                     "Privacy: no tracking cookies or ads. Only your chosen language and preferences are kept, in your "
+                     "browser. To prevent abuse, an irreversible hash of the IP is logged for a few days when "
+                     "someone goes over the search limit."),
     "foot.pages": ("Páginas", "Pages"),
     "foot.home": ("Início", "Home"),
     "foot.tree": ("Árvore de evoluções", "Evolution tree"),
@@ -363,6 +369,10 @@ S: dict[str, tuple[str, str]] = {
     "js.skill_not_found": ("Skill não encontrada: {x}", "Skill not found: {x}"),
     "js.remove": ("Remover {x}", "Remove {x}"),
     "js.error": ("Erro: {x}", "Error: {x}"),
+    "js.slow_title": ("Calma aí, Tamer!", "Easy there, Tamer!"),
+    "js.slow_text": ("Ciel e Blanc ficaram sem fôlego de tanto buscar caminhos. Dá um minutinho para elas descansarem.",
+                     "Ciel and Blanc ran out of breath searching for paths. Give them a minute to rest."),
+    "js.busy_title": ("As Sistermon estão ocupadas!", "The Sistermon are busy!"),
     "js.conn_error": ("Erro de conexão: {x}", "Connection error: {x}"),
     "js.target_missing": ('Preencha "Digimon alvo".', 'Fill in "Target Digimon".'),
     "js.epb_min": ('No modo batalhas, "EXP por batalha" precisa ser pelo menos 1.',

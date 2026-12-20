@@ -80,6 +80,14 @@ function markField(id) {
   setTimeout(() => el.classList.remove("flash"), 2400);
 }
 
+// Limite por IP (429) ou servidor cheio/busca longa (503): card com a Ciel e a Blanc, em vez do erro seco
+function cansadas(status, msg) {
+  const img = (n) => `<img src="/static/icons/${n}.svg" alt="" width="72" height="72">`;
+  return `<div class="cansadas"><div class="cansadas-sis">${img("ciel-frente")}${img("blanc-frente")}</div>`
+    + `<div><b>${esc(t(status === 429 ? "slow_title" : "busy_title"))}</b>`
+    + `<p>${esc(status === 429 ? t("slow_text") : msg)}</p></div></div>`;
+}
+
 function alertStatus(html) {
   pararPerseguicao();
   $("intro").hidden = true;
@@ -255,6 +263,7 @@ $("form").addEventListener("submit", async (e) => {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
     });
     const data = await r.json().catch(() => ({}));
+    if (r.status === 429 || r.status === 503) { alertStatus(cansadas(r.status, apiError(data, r))); return; }
     if (!r.ok) { alertStatus(esc(t("error", { x: apiError(data, r) }))); markField(data.field); return; }
     if (!data.found) { semCaminho(form, data); return; }
     last = { form, data };
@@ -281,11 +290,11 @@ function render(d) {
     [d.cam_used, t("st_cam")],
     [`${d.seconds}s`, t("st_time")],
   ].filter(Boolean);
-  $("summary").innerHTML = stats.map(([v, l]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("")
+  $("summary").innerHTML = stats.map(([v, l]) => `<div class="stat"><b>${esc(String(v))}</b><span>${esc(l)}</span></div>`).join("")
     + d.warnings.map((w) => `<p class="warn">${esc(w)}</p>`).join("");
   const alvo = encodeURIComponent(last.form.target);
   $("jump").innerHTML = `<a href="${R.tree}#${alvo}">${esc(t("see_in_tree", { x: last.form.target }))}</a>`
-    + `<a href="${R.skills}?digimon=${alvo}">${t("recommend_skills")}</a>`
+    + `<a href="${R.skills}?digimon=${alvo}">${esc(t("recommend_skills"))}</a>`
     + `<a class="report" href="${reportUrl()}" target="_blank" rel="noopener" title="${esc(t("report_hint"))}">`
     + `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>${t("report")}</a>`;
   $("steps").innerHTML = d.steps.map(stepHtml).join("");
