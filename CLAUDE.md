@@ -1,4 +1,4 @@
-# Digimon Build Optimizer
+# DigiRoute (repo digimon-build-optimizer)
 
 Acha o caminho de digievoluções/devoluções que leva a um Digimon alvo com ABI e skills herdáveis
 desejadas gastando menos EXP (ou menos batalhas). Hoje só Cyber Sleuth Complete Edition; a estrutura

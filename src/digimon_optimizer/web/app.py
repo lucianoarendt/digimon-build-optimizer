@@ -15,7 +15,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi import Query as Q
 from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -49,7 +49,7 @@ async def _lifespan(_app):
     yield
 
 
-app = FastAPI(title="Digimon Build Optimizer", version="0.1.0", lifespan=_lifespan)
+app = FastAPI(title="DigiRoute", version="0.1.0", lifespan=_lifespan)
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
 
@@ -130,6 +130,16 @@ def _legacy(page: str):
 
 for _old, _p in i18n.LEGACY_PT.items():
     app.add_api_route(_old, _legacy(_p), methods=["GET", "HEAD"], include_in_schema=False)
+
+
+@app.api_route("/robots.txt", methods=["GET", "HEAD"], include_in_schema=False)
+def robots():
+    return PlainTextResponse(i18n.robots_txt())
+
+
+@app.api_route("/sitemap.xml", methods=["GET", "HEAD"], include_in_schema=False)
+def sitemap():
+    return Response(i18n.sitemap_xml(), media_type="application/xml")
 
 
 @app.api_route("/favicon.ico", methods=["GET", "HEAD"], include_in_schema=False)

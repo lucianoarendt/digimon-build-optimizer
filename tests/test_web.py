@@ -242,3 +242,22 @@ def test_evitar_treino_api():
     treinos = {k for p in passos for k in p["training"]}
     assert treinos <= {"int"}
     assert client.post(url, json={"target": "Lilithmon", "training_ok": ["luck"]}).status_code == 422
+
+
+def test_seo_sitemap_robots_e_dados_estruturados():
+    r = client.get("/robots.txt")
+    assert r.status_code == 200 and f"Sitemap: {i18n.SITE}/sitemap.xml" in r.text
+    assert "Disallow: /api/" in r.text
+    sm = client.get("/sitemap.xml")
+    assert sm.status_code == 200 and sm.headers["content-type"].startswith("application/xml")
+    locs = re.findall(r"<loc>([^<]+)</loc>", sm.text)
+    assert len(locs) == len(i18n.ROUTES) * len(i18n.LANGS)
+    assert f"{i18n.SITE}/evolution-tree" in locs and f"{i18n.SITE}/pt/arvore" in locs
+    home = client.get("/").text
+    assert '<script type="application/ld+json">' in home and '"name": "DigiRoute"' in home
+    # título e descrição próprios por página, com o nome do jogo
+    for page in i18n.ROUTES:
+        for lang in i18n.LANGS:
+            html = client.get(i18n.ROUTES[page][lang]).text
+            assert "Cyber Sleuth" in re.search(r"<title>(.*?)</title>", html).group(1)
+            assert f'<meta name="description" content="{i18n.t("desc." + page, lang)}">' in html

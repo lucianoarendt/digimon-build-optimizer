@@ -354,12 +354,12 @@ button.link[aria-current=true] { color: var(--ink); }
 .step-text h3::before { content: counter(step); display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-size: 14px; }
 .step-text p { margin: 0; color: var(--muted); max-width: 52ch; }
 .shot { margin: 0; }
-.shot img, .tool img { display: block; width: 100%; height: auto; }
-.shot img { border-radius: 12px; border: 1px solid var(--line); box-shadow: var(--shadow); }
+.shot img, .tool img, .shot video, .tool video { display: block; width: 100%; height: auto; }
+.shot img, .shot video { border-radius: 12px; border: 1px solid var(--line); box-shadow: var(--shadow); }
 .more-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
 .tool { display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; color: var(--ink); text-decoration: none; box-shadow: var(--shadow); }
 .tool:hover { border-color: var(--accent); }
-.tool img { border-bottom: 1px solid var(--line); }
+.tool img, .tool video { border-bottom: 1px solid var(--line); }
 .tool-text { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px 16px; }
 .tool-text span { color: var(--muted); font-size: 14px; }
 @media (max-width: 760px) {

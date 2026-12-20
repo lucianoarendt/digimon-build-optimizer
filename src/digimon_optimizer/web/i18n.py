@@ -12,6 +12,7 @@ Nomes do jogo (Digimon, skills, lugares, ABI, CAM, Digivolve...) seguem a versã
 from __future__ import annotations
 
 import json
+import os
 import re
 from html import escape
 from pathlib import Path
@@ -19,7 +20,9 @@ from pathlib import Path
 from digimon_optimizer.web.strings import S
 
 TEMPLATES = Path(__file__).parent / "templates"
-SITE = "https://digimon-build-optimizer.onrender.com"
+BRAND = "DigiRoute"
+# endereço público (canonical, hreflang, sitemap); a variável SITE_URL troca sem mexer no código
+SITE = os.environ.get("SITE_URL", "https://digimon-build-optimizer.onrender.com").rstrip("/")
 # imagens com texto: a versão em inglês tem "-en" no nome (hero-dark-en.webp, og-preview-en.jpg)
 IMG_SUFFIX = {"pt": "", "en": "-en"}
 OG_IMAGE = ("https://raw.githubusercontent.com/lucianoarendt/digimon-build-optimizer/main/"
@@ -29,7 +32,7 @@ LANGS = ("pt", "en")
 HTML_LANG = {"pt": "pt-BR", "en": "en"}
 LOCALE = {"pt": "pt-BR", "en": "en-US"}
 OG_LOCALE = {"pt": "pt_BR", "en": "en_US"}
-CSS_VERSION = 65
+CSS_VERSION = 66
 
 DEFAULT_LANG = "en"  # inglês na raiz; português em /pt/...
 # página -> endereço em cada idioma
@@ -171,7 +174,7 @@ def _url(page: str, lang: str) -> str:
 
 def _head(page: str, lang: str) -> str:
     title = t(PAGES[page][1], lang)
-    desc = t("meta.description", lang)
+    desc = t("desc." + page, lang)
     alt = escape(t("meta.og_alt", lang))
     url = SITE + _url(page, lang)
     other = "en" if lang == "pt" else "pt"
@@ -193,7 +196,7 @@ def _head(page: str, lang: str) -> str:
 {alternates}
 <link rel="alternate" hreflang="x-default" href="{SITE}{_url(page, DEFAULT_LANG)}">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Digimon Build Optimizer">
+<meta property="og:site_name" content="{BRAND}">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
 <meta property="og:url" content="{url}">
@@ -219,7 +222,44 @@ def _head(page: str, lang: str) -> str:
 <script>
 window.I18N = {i18n_json};
 window.t = (k, p = {{}}) => (I18N.s[k] ?? k).replace(/\\{{(\\w+)\\}}/g, (m, x) => (x in p ? p[x] : m));
-</script>{_skill_kinds() if page in SKILL_PAGES else ""}"""
+</script>{_json_ld(lang) if page == "home" else ""}{_skill_kinds() if page in SKILL_PAGES else ""}"""
+
+
+def _json_ld(lang: str) -> str:
+    """Dados estruturados (schema.org WebApplication) da página inicial, para o Google entender o site."""
+    data = {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": BRAND,
+        "url": SITE + _url("home", lang),
+        "description": t("desc.home", lang).replace("&#x27;", "'"),
+        "applicationCategory": "GameApplication",
+        "operatingSystem": "Any",
+        "inLanguage": [HTML_LANG[x] for x in LANGS],
+        "isAccessibleForFree": True,
+        "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+        "about": {"@type": "VideoGame", "name": "Digimon Story: Cyber Sleuth Complete Edition"},
+    }
+    js = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
+    return f'\n<script type="application/ld+json">{js}</script>'
+
+
+def sitemap_xml() -> str:
+    """sitemap.xml com todas as páginas nos dois idiomas e os pares hreflang."""
+    urls = []
+    for page in ROUTES:
+        alts = "".join(f'<xhtml:link rel="alternate" hreflang="{HTML_LANG[x]}" href="{SITE}{_url(page, x)}"/>'
+                       for x in LANGS)
+        alts += f'<xhtml:link rel="alternate" hreflang="x-default" href="{SITE}{_url(page, DEFAULT_LANG)}"/>'
+        for lang in LANGS:
+            urls.append(f"<url><loc>{SITE}{_url(page, lang)}</loc>{alts}</url>")
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
+            + "\n".join(urls) + "\n</urlset>\n")
+
+
+def robots_txt() -> str:
+    return f"User-agent: *\nDisallow: /api/\nDisallow: /lang/\nSitemap: {SITE}/sitemap.xml\n"
 
 
 def _skill_kinds() -> str:
@@ -265,7 +305,7 @@ def _header(page: str, lang: str) -> str:
     label = {"pt": "Ver em português", "en": "View in English"}[other]
     return f"""<header class="topbar">
   <div class="topbar-in">
-    <a class="brand" href="{_url("home", lang)}"{brand_cur}><span class="logo" aria-hidden="true"></span><span class="brand-name">Digimon Build Optimizer</span></a>
+    <a class="brand" href="{_url("home", lang)}"{brand_cur}><span class="logo" aria-hidden="true"></span><span class="brand-name">{BRAND}</span></a>
     <nav class="nav" aria-label="{t("nav.label", lang)}">{link("optimizer")}{link("skills")}{link("grind")}{link("tree", ' class="nav-side"')}</nav>
     <a class="lang-top" href="{_switch_href(page, other)}" hreflang="{HTML_LANG[other]}" lang="{HTML_LANG[other]}" aria-label="{label}" data-lang-switch><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg>{other.upper()}</a>
   </div>
@@ -279,7 +319,7 @@ def _footer(page: str, lang: str) -> str:
     return f"""<footer class="foot">
   <div class="foot-in">
     <div class="foot-brand">
-      <a class="brand" href="{_url("home", lang)}"><span class="logo" aria-hidden="true"></span>Digimon Build Optimizer</a>
+      <a class="brand" href="{_url("home", lang)}"><span class="logo" aria-hidden="true"></span>{BRAND}</a>
       <p>{t("foot.tagline", lang)}</p>
       <p class="foot-fan">{t("foot.fan", lang)}</p>
     </div>

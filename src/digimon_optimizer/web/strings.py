@@ -7,18 +7,44 @@ from __future__ import annotations
 
 S: dict[str, tuple[str, str]] = {
     # ---------- comum ----------
-    "title.home": ("Digimon Build Optimizer", "Digimon Build Optimizer"),
-    "title.optimizer": ("Digimon Build Optimizer", "Build optimizer · Digimon Build Optimizer"),
-    "title.skills": ("Recomendação de skills · Digimon Build Optimizer", "Skill recommendations · Digimon Build Optimizer"),
-    "title.grind": ("Onde upar · Digimon Build Optimizer", "Where to grind · Digimon Build Optimizer"),
-    "title.tree": ("Árvore de evoluções · Digimon Build Optimizer", "Evolution tree · Digimon Build Optimizer"),
-    "meta.description": (
+    "title.home": ("DigiRoute · Planejador de digievoluções de Digimon Cyber Sleuth",
+                   "DigiRoute · Digimon Cyber Sleuth Digivolution Planner"),
+    "title.optimizer": ("Otimizador de digievolução para Digimon Cyber Sleuth · DigiRoute",
+                        "Digivolution Path Optimizer for Digimon Cyber Sleuth · DigiRoute"),
+    "title.skills": ("Recomendação de skills para Digimon Cyber Sleuth · DigiRoute",
+                     "Skill Recommendations for Digimon Cyber Sleuth · DigiRoute"),
+    "title.grind": ("Onde upar EXP em Digimon Cyber Sleuth · DigiRoute",
+                    "Where to Grind EXP in Digimon Cyber Sleuth · DigiRoute"),
+    "title.tree": ("Árvore de evoluções de Digimon Cyber Sleuth · DigiRoute",
+                   "Digimon Cyber Sleuth Evolution Tree · DigiRoute"),
+    # descrição (meta description e og:description) de cada página
+    "desc.home": (
         "Ache o caminho de digievoluções que gasta menos EXP para chegar no Digimon, ABI e skills herdáveis que você "
-        "quer. Digimon Story Cyber Sleuth e Hacker&#x27;s Memory.",
+        "quer. Grátis, para Digimon Story Cyber Sleuth e Hacker&#x27;s Memory.",
         "Find the Digivolution path that costs the least EXP to reach the Digimon, ABI and inheritable skills you "
-        "want. Digimon Story Cyber Sleuth and Hacker&#x27;s Memory."),
-    "meta.og_alt": ("Digimon Build Optimizer, com personagens de Cyber Sleuth e Hacker's Memory",
-                    "Digimon Build Optimizer, with characters from Cyber Sleuth and Hacker's Memory"),
+        "want. Free planner for Digimon Story Cyber Sleuth and Hacker&#x27;s Memory."),
+    "desc.optimizer": (
+        "Escolha o Digimon, o ABI e as skills herdáveis: o otimizador monta a sequência de digievoluções e "
+        "devoluções com menos EXP ou menos batalhas, respeitando o limite de CAM. Digimon Cyber Sleuth CE.",
+        "Pick the Digimon, ABI and inheritable skills: the optimizer builds the Digivolution and De-Digivolution "
+        "sequence with the least EXP or fewest battles, within your CAM limit. Digimon Cyber Sleuth CE."),
+    "desc.skills": (
+        "Quais skills herdáveis colocar em cada Digimon de Cyber Sleuth, pelo papel dele (físico ou mágico, com "
+        "presets que você edita), e quem ensina cada uma.",
+        "Which inheritable skills to put on each Digimon in Cyber Sleuth, based on its role (physical or magic, with "
+        "presets you can edit), and which Digimon teach them."),
+    "desc.grind": (
+        "Os melhores lugares para upar EXP em Digimon Story Cyber Sleuth e Hacker&#x27;s Memory, capítulo por "
+        "capítulo, com PlatinumNumemon e Tactician USBs.",
+        "The best places to grind EXP in Digimon Story Cyber Sleuth and Hacker&#x27;s Memory, chapter by chapter, "
+        "with PlatinumNumemon and Tactician USBs."),
+    "desc.tree": (
+        "Árvore de evoluções interativa de Digimon Cyber Sleuth Complete Edition: digievoluções, devoluções, "
+        "requisitos de nível, ABI e CAM e evoluções especiais de cada Digimon.",
+        "Interactive Digimon Cyber Sleuth Complete Edition evolution tree: Digivolutions, De-Digivolutions, "
+        "level, ABI and CAM requirements and special evolutions for every Digimon."),
+    "meta.og_alt": ("DigiRoute, com personagens de Cyber Sleuth e Hacker's Memory",
+                    "DigiRoute, with characters from Cyber Sleuth and Hacker's Memory"),
     "nav.label": ("Páginas", "Pages"),
     "nav.optimizer": ("Otimizador", "Optimizer"),
     "nav.skills": ("Skills", "Skills"),
@@ -44,8 +70,8 @@ S: dict[str, tuple[str, str]] = {
     "foot.code": ("Código no GitHub", "Source code on GitHub"),
     "foot.lang": ("Idioma", "Language"),
     # ---------- início ----------
-    "home.hero_alt": ("Arte do Digimon Build Optimizer com personagens de Cyber Sleuth e Hacker&#39;s Memory",
-                      "Digimon Build Optimizer artwork with characters from Cyber Sleuth and Hacker&#39;s Memory"),
+    "home.hero_alt": ("Arte do DigiRoute com personagens de Cyber Sleuth e Hacker&#39;s Memory",
+                      "DigiRoute artwork with characters from Cyber Sleuth and Hacker&#39;s Memory"),
     "home.h1": ("Monte o Digimon que você quer gastando o mínimo de EXP.",
                 "Build the Digimon you want for the least EXP."),
     "home.lead": (

@@ -1,11 +1,11 @@
 <p align="center">
-  <img src="docs/img/preview.png" alt="Digimon Build Optimizer: Nokia, Yuuko, Kyoko e Mirei" width="100%">
+  <img src="docs/img/preview.png" alt="DigiRoute: Nokia, Yuuko, Kyoko e Mirei" width="100%">
 </p>
 
 <img src="https://static.wikia.nocookie.net/digimon/images/1/1c/King_Drasil_%28Time_Stranger%29_b.jpg/revision/latest" alt="King Drasil" width="130" align="right">
 
 
-Otimizador de builds de Digimon usando A*. Começa pelo **Digimon Story Cyber Sleuth: Complete Edition**,
+**DigiRoute** (antes Digimon Build Optimizer): otimizador de builds de Digimon usando A*. Começa pelo **Digimon Story Cyber Sleuth: Complete Edition**,
 com a arquitetura pronta para outros jogos (ex.: Time Stranger).
 
 **🌐 Use online: [digimon-build-optimizer.onrender.com](https://digimon-build-optimizer.onrender.com)** (em inglês; em português: [/pt](https://digimon-build-optimizer.onrender.com/pt)). Plano free do Render: o primeiro acesso depois de um tempo parado leva uns 30-60 s para acordar; depois disso, uma build como a do exemplo abaixo sai em uns 2 s.
@@ -40,7 +40,7 @@ Exemplo de pergunta que o otimizador responde:
 ## O site
 
 <p align="center">
-  <img src="src/digimon_optimizer/web/static/img/otimizador-en.gif" alt="Otimizador do site calculando uma build" width="720">
+  <img src="docs/img/otimizador.gif" alt="Otimizador do site calculando uma build" width="720">
 </p>
 
 | Página | Inglês | Português | O que faz |
@@ -217,6 +217,9 @@ Tabelas extraídas dos arquivos do jogo pela comunidade:
 Animações do site com [GSAP](https://gsap.com/) (`static/vendor/gsap.min.js`).
 
 Digimon é marca da Bandai Namco. Projeto de fã, sem fins comerciais.
+
+O código está sob a [licença MIT](LICENSE). Os dados, ícones e artes do jogo são da Bandai Namco e não entram
+nessa licença.
 
 <p align="center">
   <img src="https://media.tenor.com/ScrHcV7TWssAAAAd/digimon-digimon-cyber-sleuth.gif" alt="Nokia" width="300">

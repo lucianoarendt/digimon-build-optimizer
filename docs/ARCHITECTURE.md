@@ -54,6 +54,10 @@ No arranque, `app._warm_up` roda uma busca em segundo plano para encher os cache
 `templates/<pagina>.html` e troca `{{chave}}` por `strings.S` e `{{@...}}` por head/header/footer. Textos `js.*`
 vão para `window.I18N`. Páginas com skills recebem `window.SKILL_KINDS` e `skillIcon()`.
 
+SEO: cada página tem título (`title.*`) e descrição (`desc.*`) próprios em `strings.py`; a home leva dados
+estruturados (`WebApplication`). `/robots.txt` e `/sitemap.xml` saem de `i18n.robots_txt()` e `i18n.sitemap_xml()`.
+O endereço público é `i18n.SITE` (variável de ambiente `SITE_URL`, padrão o do Render). Nome do site: `i18n.BRAND`.
+
 ## API
 
 | Rota | Uso |
