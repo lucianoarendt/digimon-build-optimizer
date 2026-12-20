@@ -35,13 +35,16 @@ def test_campos_fora_do_limite(body):
     assert client.post(URL, json=body).status_code == 422
 
 
-def test_limite_por_ip(monkeypatch):
+def test_limite_por_ip(monkeypatch, caplog):
     monkeypatch.setattr(web, "RATE_LIMITS", ((2, 60),))
     for abi in (0, 1):
         assert client.post(URL, json={"target": "Agumon", "target_abi": abi}).status_code == 200
     # repetida vem do cache: não conta, mas com o limite estourado é recusada mesmo assim
     r = client.post(URL, json={"target": "Agumon", "target_abi": 2})
     assert r.status_code == 429 and r.headers["Retry-After"] == "60"
+    # log de bloqueio sem o IP em claro (LGPD)
+    linha = next(m for m in caplog.messages if m.startswith("rate_limited"))
+    assert "testclient" not in linha and web._ip_hash("testclient") in linha
 
 
 def test_cache_nao_conta(monkeypatch):

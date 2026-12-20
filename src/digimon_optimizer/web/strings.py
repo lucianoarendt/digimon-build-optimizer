@@ -61,6 +61,12 @@ S: dict[str, tuple[str, str]] = {
     "foot.tagline": ("Planeje builds de Digimon Story Cyber Sleuth gastando o mínimo de EXP.",
                      "Plan Digimon Story Cyber Sleuth builds for the least EXP."),
     "foot.fan": ("Projeto de fã, sem vínculo com a Bandai Namco.", "Fan project, not affiliated with Bandai Namco."),
+    "foot.privacy": ("Privacidade: sem cookies de rastreamento nem anúncios. Só guardamos o idioma escolhido e as suas "
+                     "preferências no seu navegador. Para evitar abuso, quem passa do limite de buscas tem o IP "
+                     "registrado de forma irreversível (hash) por poucos dias.",
+                     "Privacy: no tracking cookies or ads. Only your chosen language and preferences are kept, in your "
+                     "browser. To prevent abuse, an irreversible hash of the IP is logged for a few days when "
+                     "someone goes over the search limit."),
     "foot.pages": ("Páginas", "Pages"),
     "foot.home": ("Início", "Home"),
     "foot.tree": ("Árvore de evoluções", "Evolution tree"),

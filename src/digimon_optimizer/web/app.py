@@ -4,7 +4,11 @@ Rodar:  uvicorn digimon_optimizer.web.app:app --reload
 """
 from __future__ import annotations
 
+import hashlib
+import hmac
+import logging
 import os
+import secrets
 import threading
 import time
 from collections import defaultdict, deque
@@ -398,6 +402,16 @@ _ip_hits: dict[str, deque[float]] = defaultdict(deque)
 _ip_lock = threading.Lock()
 
 
+# Log de bloqueios (LGPD: mínimo necessário). Só quem passou do limite, e nunca o IP em claro: HMAC com chave
+# secreta (env LOG_IP_KEY; sem ela, uma chave aleatória por processo). Dá para ver se é sempre o mesmo endereço.
+_log = logging.getLogger("uvicorn.error")
+_IP_KEY = (os.environ.get("LOG_IP_KEY") or secrets.token_hex(16)).encode()
+
+
+def _ip_hash(ip: str) -> str:
+    return hmac.new(_IP_KEY, ip.encode(), hashlib.sha256).hexdigest()[:12]
+
+
 def _client_ip(request: Request) -> str:
     # o uvicorn roda com --proxy-headers: request.client já é o IP real que o Render repassa
     return request.client.host if request.client else "?"
@@ -437,6 +451,7 @@ def optimize_endpoint(game: str, req: OptimizeRequest, request: Request, lang: s
            frozenset(req.training_ok) if req.avoid_training else frozenset())
     ip = _client_ip(request)
     if _over_limit(ip):
+        _log.warning("rate_limited ip=%s game=%s", _ip_hash(ip), game)
         raise HTTPException(429, i18n.message("Muitas buscas seguidas: espere um minuto e tente de novo", lang),
                             headers={"Retry-After": "60"})
     # fila curta: se as vagas estão ocupadas por alguns segundos, o servidor está sobrecarregado

@@ -366,6 +366,7 @@ def _footer(page: str, lang: str) -> str:
       <a class="brand" href="{_url("home", lang)}"><span class="logo" aria-hidden="true"></span>{BRAND}</a>
       <p>{t("foot.tagline", lang)}</p>
       <p class="foot-fan">{t("foot.fan", lang)}</p>
+      <p class="foot-fan">{t("foot.privacy", lang)}</p>
     </div>
     <nav class="foot-col foot-pages" aria-label="{t("foot.pages", lang)}">
       <h2>{t("foot.pages", lang)}</h2>
