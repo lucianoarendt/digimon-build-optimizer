@@ -42,7 +42,7 @@ LANGS = ("pt", "en")
 HTML_LANG = {"pt": "pt-BR", "en": "en"}
 LOCALE = {"pt": "pt-BR", "en": "en-US"}
 OG_LOCALE = {"pt": "pt_BR", "en": "en_US"}
-CSS_VERSION = 68
+CSS_VERSION = 69
 
 DEFAULT_LANG = "en"  # inglês na raiz; português em /pt/...
 # página -> endereço em cada idioma
@@ -330,15 +330,15 @@ def _support(lang: str) -> str:
     links = []
     if KOFI_URL:
         links.append(f'<a class="support-btn kofi" href="{escape(KOFI_URL)}" target="_blank" rel="noopener">'
-                     f'{t("foot.kofi", lang)}</a>')
+                     f'<span class="sup-ico cup" aria-hidden="true"></span>{t("foot.kofi", lang)}</a>')
     if SPONSORS_URL:
         links.append(f'<a class="support-btn" href="{escape(SPONSORS_URL)}" target="_blank" rel="noopener">'
-                     f'{t("foot.sponsors", lang)}</a>')
+                     f'<span class="sup-ico heart" aria-hidden="true"></span>{t("foot.sponsors", lang)}</a>')
     if pix:
         # botão no mesmo formato dos outros: copia a chave (que fica no title) e confirma no próprio botão
         links.append(f'<button type="button" class="support-btn pix-copy" data-pix="{escape(pix)}" '
                      f'data-done="{t("foot.pix_done", lang)}" title="{escape(pix)}">'
-                     f'<span class="pix-ico" aria-hidden="true"></span>{t("foot.pix", lang)}</button>')
+                     f'<span class="sup-ico pix" aria-hidden="true"></span>{t("foot.pix", lang)}</button>')
     return f"""    <div class="foot-col foot-support">
       <h2>{t("foot.support", lang)}</h2>
       <p>{t("foot.support_p", lang)}</p>

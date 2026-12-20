@@ -72,7 +72,7 @@ S: dict[str, tuple[str, str]] = {
     "foot.support": ("Apoie", "Support"),
     "foot.support_p": ("O DigiRoute é grátis e sem anúncios. As doações pagam o domínio e a hospedagem.",
                        "DigiRoute is free and has no ads. Donations pay for the domain and hosting."),
-    "foot.kofi": ("Me pague um café no Ko-fi", "Buy me a coffee on Ko-fi"),
+    "foot.kofi": ("Um café no Ko-fi", "Buy me a coffee"),
     "foot.sponsors": ("Patrocine no GitHub", "Sponsor on GitHub"),
     "foot.pix": ("Copiar chave Pix", "Copy Pix key"),
     "foot.pix_done": ("Chave Pix copiada", "Pix key copied"),
