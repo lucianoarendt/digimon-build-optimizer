@@ -337,6 +337,12 @@ def test_arvore_todos_os_digimon_abrem():
     assert "agumon-2" not in tree_page.sitemap_slugs()
 
 
+def test_verificacao_do_search_console():
+    r = client.get("/googlec61da9d1e6d451ae.html", follow_redirects=False)
+    assert r.status_code == 200
+    assert r.text == "google-site-verification: googlec61da9d1e6d451ae.html"
+
+
 def test_arvore_trilha_do_google():
     for path, base, tree_name in (("/evolution-tree/metalgreymon-blue", "/evolution-tree", "Evolution Tree"),
                                   ("/pt/arvore/metalgreymon-blue", "/pt/arvore", "Árvore de evoluções")):
