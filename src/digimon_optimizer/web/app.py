@@ -32,7 +32,7 @@ from digimon_optimizer.core.fast import DEADLINE, SearchTimeout, find_binary
 from digimon_optimizer.core.present import group_steps, path_graph
 from digimon_optimizer.core.search import Query, optimize, training_unlocks
 from digimon_optimizer.games import GAMES, load_rules, locked_reason
-from digimon_optimizer.web import i18n, tree_page
+from digimon_optimizer.web import grind_page, i18n, tree_page
 
 STATIC = Path(__file__).parent / "static"
 
@@ -133,7 +133,9 @@ def _rules(game: str, lang: str = "pt"):
 
 
 def _page(page: str, lang: str):
-    return HTMLResponse(tree_page.index_page(lang) if page == "tree" else i18n.render(page, lang))
+    if page == "tree":
+        return HTMLResponse(tree_page.index_page(lang))
+    return HTMLResponse(grind_page.page(lang) if page == "grind" else i18n.render(page, lang))
 
 
 def _with_query(path: str, request: Request) -> str:

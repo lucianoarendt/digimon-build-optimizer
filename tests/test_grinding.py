@@ -1,6 +1,8 @@
+from html import escape
+
 from fastapi.testclient import TestClient
 
-from digimon_optimizer.grinding import GAMES, multiplier, recommend
+from digimon_optimizer.grinding import GAMES, by_chapter, multiplier, recommend
 from digimon_optimizer.web.app import app
 
 client = TestClient(app)
@@ -42,3 +44,23 @@ def test_api():
     assert r.status_code == 200 and r.json()["multiplier"] == 40
     assert client.get("/api/grinding/cyber_sleuth", params={"chapter": 22}).status_code == 400
     assert client.get("/api/grinding/time_stranger", params={"chapter": 1}).status_code == 404
+
+
+def test_table_by_chapter_is_in_the_html():
+    """A tabela sai pronta no HTML (o Google não escolhe capítulo no menu), com todos os lugares dos dois jogos."""
+    for path, ch, exp in (("/grinding", "Chapter 10", "15,088"), ("/pt/onde-upar", "Capítulo 10", "15.088")):
+        html = client.get(path).text
+        table = html[html.index('id="all-title"'):]
+        assert ch in table and f"PlatinumNumemon {exp}" in table and "<details open" not in table
+        assert table.count('scope="row"') == sum(len(g["areas"]) for g in GAMES.values())
+        for g in GAMES.values():
+            assert all(escape(a["name"]) in table for a in g["areas"])
+
+
+def test_table_matches_the_tool():
+    for game, g in GAMES.items():
+        tool = {a["name"]: a for ch in range(1, g["chapters"] + 2) for a in recommend(game, ch, top=50)["areas"]}
+        for ch, areas in by_chapter(game):
+            for a in areas:
+                t = tool[a["name"]]
+                assert (ch, a["avg_exp"], a["max_exp"]) == (t["chapter"], t["avg_exp"], t["max_exp"])

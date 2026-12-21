@@ -962,3 +962,30 @@ html.tema-sistermon .dicon { border-radius: 10px; }
 @keyframes cansadas-pula { 50% { transform: translateY(-6px) rotate(-4deg); } }
 @media (prefers-reduced-motion: reduce) { .cansadas-sis img { animation: none; } }
 @media (max-width: 480px) { .cansadas { flex-direction: column; text-align: center; } }
+
+/* ---------- onde upar: todos os lugares por capítulo (HTML de grind_page.py) ---------- */
+.gt-note { margin: 0 0 14px; max-width: 110ch; text-wrap: pretty; }
+.gt-game { border-top: 1px solid var(--line); padding: 12px 0; }
+.gt-game:last-child { padding-bottom: 0; }
+.gt-game h3 { display: inline; margin: 0; font-size: 15px; }
+.gt { width: 100%; border-collapse: collapse; font-size: 13px; }
+.gt th, .gt td { padding: 8px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+.gt thead th { font-size: 12px; color: var(--muted); font-weight: 600; white-space: nowrap; }
+.gt tbody th[scope=row] { width: 28%; font-weight: 600; }
+.gt small { display: block; margin-top: 3px; font-size: 12px; font-weight: 400; color: var(--muted); }
+.gt .gt-num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.gt .gt-en { color: var(--muted); }
+.gt-en span { white-space: nowrap; }
+@media (prefers-color-scheme: dark) { .gt .rare { color: var(--target); } }
+.gt .gt-ch th { padding: 16px 10px 6px; font-size: 13px; color: var(--accent); }
+@media (max-width: 640px) {
+  /* celular: cada lugar vira um bloco, com os nomes das colunas junto dos números */
+  .gt, .gt tbody { display: block; }
+  .gt thead { display: none; }
+  .gt tr { display: flex; flex-wrap: wrap; gap: 2px 16px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .gt th, .gt td, .gt .gt-ch th { padding: 0; border: 0; }
+  .gt tbody th[scope], .gt .gt-en { width: 100%; flex: none; }
+  .gt .gt-ch { padding: 16px 0 6px; }
+  .gt .gt-num { text-align: left; }
+  .gt .gt-num::before { content: attr(data-l) " "; color: var(--muted); }
+}

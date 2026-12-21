@@ -101,6 +101,15 @@ S: dict[str, tuple[str, str]] = {
     "skills.about_2": (
         'Os presets são seus: crie, edite e reordene as skills em "Meus presets". Depois, mande a lista direto para o otimizador, que acha o caminho mais barato para aprender todas.',
         'The presets are yours: create, edit and reorder skills under "My presets". Then send the list straight to the optimizer, which finds the cheapest path to learn them all.'),
+    "grind.all_t": ("Todos os lugares por capítulo", "All grinding spots by chapter"),
+    "grind.all_note": (
+        "Cada lugar aparece no capítulo em que abre. A EXP é a base de cada inimigo, sem PlatinumNumemon nem Tactician USB, por isso pode ser menor que a mostrada acima. Inimigos raros, em laranja, não entram na média nem na maior EXP.",
+        "Each spot is listed under the chapter where it opens. EXP is the base value per enemy, without PlatinumNumemon or Tactician USBs, so it can be lower than the numbers above. Rare enemies, in orange, are left out of the average and the highest EXP."),
+    "grind.all_count": ("{n} lugares", "{n} spots"),
+    "grind.all_place": ("Lugar", "Spot"),
+    "grind.all_avg": ("EXP média", "Average EXP"),
+    "grind.all_max": ("Maior EXP", "Highest EXP"),
+    "grind.all_enemies": ("Inimigos e EXP de cada um", "Enemies and EXP for each"),
     "grind.about_t": ('Sobre os lugares para upar', 'About the grinding spots'),
     "grind.about_1": (
         'Esta página reúne os melhores lugares para ganhar EXP em Digimon Story Cyber Sleuth e Hacker&#x27;s Memory, capítulo por capítulo, a partir de guias da comunidade no GameFAQs e na Twinfinite.',
