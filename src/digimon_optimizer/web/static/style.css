@@ -676,6 +676,13 @@ html.graph-fs, html.graph-fs body { overflow: hidden; }
 #tree-history .link[aria-current=true] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--bg)); }
 #tree-history .link .dicon { width: 22px; height: 22px; margin: 0; border-radius: 999px; vertical-align: 0; }
 
+/* lista de todos os Digimons por estágio, recolhida no fim da página */
+.ta-stage { border-top: 1px solid var(--line); }
+.ta-stage > summary { align-items: center; padding: 10px 2px; font-size: 14px; }
+.ta-dot { width: 12px; height: 12px; border-radius: 4px; border: 1px solid var(--line); }
+.ta-list { list-style: none; margin: 0; padding: 0 0 14px; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 2px 14px; }
+.ta-list .link { display: flex; align-items: center; min-height: 32px; font-size: 13.5px; font-weight: 500; color: var(--ink); }
+.ta-list .link:hover { color: var(--accent); }
 .tree-box { margin-bottom: 16px; }
 .tree-box[hidden] { display: none; }
 .tree-view { position: relative; min-width: 0; background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; box-shadow: var(--shadow); }
@@ -792,6 +799,8 @@ html.graph-fs, html.graph-fs body { overflow: hidden; }
   .tree-depth .seg-opts label.inline { min-height: 40px; padding: 6px 4px; }
   #tree-history { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
   #tree-history .link { flex: none; min-height: 34px; }
+  .ta-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 10px; }
+  .ta-list .link { min-height: 40px; overflow-wrap: anywhere; }
   .tree-view { border-radius: 12px; }
   .tree-bar { padding: 6px; }
   .tree-legend { display: none; }

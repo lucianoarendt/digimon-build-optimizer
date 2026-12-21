@@ -429,6 +429,8 @@ document.addEventListener("click", (e) => {
     return;
   }
   show(b.dataset.id);
+  // a lista por estágio fica no fim da página: volta para a árvore
+  if (b.closest("#tree-all")) $("tree-box").scrollIntoView({ behavior: "smooth", block: "start" });
 });
 const canHover = matchMedia("(hover: hover)");
 $("tree-cols").addEventListener("mouseover", (e) => { if (canHover.matches && !drag) hover(e.target.closest(".tnode")?.dataset.id || ""); });

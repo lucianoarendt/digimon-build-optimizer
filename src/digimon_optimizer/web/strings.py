@@ -332,6 +332,8 @@ S: dict[str, tuple[str, str]] = {
     "tree.d_from": ("Digievolui de {x}.", "Digivolves from {x}."),
     "tree.d_req": ("Requisitos: {x}.", "Requirements: {x}."),
     "tree.d_end": ("Veja a árvore de evoluções, stats e skills.", "See its evolution tree, stats and skills."),
+    "tree.all_t": ("Todos os Digimons por estágio", "All Digimon by stage"),
+    "tree.all_n": ("{n} Digimons", "{n} Digimon"),
     "tree.view": ("Ver", "View"),
     "tree.depth": ("Níveis de cada lado", "Levels on each side"),
     "tree.visited": ("Visitados:", "Visited:"),
