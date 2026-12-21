@@ -282,9 +282,14 @@ def sitemap_xml(subs: dict[str, list[str]] | None = None) -> str:
             + "\n".join(urls) + "\n</urlset>\n")
 
 
+ROBOTS_ALLOW = ("/api/*/evolutions", "/api/*/species", "/api/*/skills", "/api/grinding", "/api/skill-presets")
+
+
 def robots_txt() -> str:
-    # a árvore carrega /evolutions: sem o Allow, o Google desenharia a página com erro de carregamento
-    return f"User-agent: *\nAllow: /api/*/evolutions\nDisallow: /api/\nDisallow: /lang/\nSitemap: {SITE}/sitemap.xml\n"
+    # as leituras que as páginas fazem ao abrir ficam liberadas (sem elas o Google desenha a página vazia ou com
+    # erro); o resto da API, como os cálculos do otimizador, segue bloqueado
+    allow = "".join(f"Allow: {p}\n" for p in ROBOTS_ALLOW)
+    return f"User-agent: *\n{allow}Disallow: /api/\nDisallow: /lang/\nSitemap: {SITE}/sitemap.xml\n"
 
 
 def _skill_kinds() -> str:

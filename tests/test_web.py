@@ -248,6 +248,10 @@ def test_seo_sitemap_robots_e_dados_estruturados():
     r = client.get("/robots.txt")
     assert r.status_code == 200 and f"Sitemap: {i18n.SITE}/sitemap.xml" in r.text
     assert "Disallow: /api/" in r.text
+    # o Google pode ler os dados que as páginas carregam ao abrir, mas não os cálculos
+    for path in ("/api/*/evolutions", "/api/*/species", "/api/*/skills", "/api/grinding", "/api/skill-presets"):
+        assert f"Allow: {path}\n" in r.text
+    assert "/optimize\n" not in r.text and "recommend-skills" not in r.text
     sm = client.get("/sitemap.xml")
     assert sm.status_code == 200 and sm.headers["content-type"].startswith("application/xml")
     locs = re.findall(r"<loc>([^<]+)</loc>", sm.text)
