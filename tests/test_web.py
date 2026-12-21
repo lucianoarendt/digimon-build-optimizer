@@ -3,7 +3,7 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
-from digimon_optimizer.web import i18n
+from digimon_optimizer.web import i18n, tree_page
 from digimon_optimizer.web.app import app
 
 client = TestClient(app)
@@ -251,7 +251,8 @@ def test_seo_sitemap_robots_e_dados_estruturados():
     sm = client.get("/sitemap.xml")
     assert sm.status_code == 200 and sm.headers["content-type"].startswith("application/xml")
     locs = re.findall(r"<loc>([^<]+)</loc>", sm.text)
-    assert len(locs) == len(i18n.ROUTES) * len(i18n.LANGS)
+    digimon = tree_page.sitemap_slugs()
+    assert len(locs) == len(set(locs)) == (len(i18n.ROUTES) + len(digimon)) * len(i18n.LANGS)
     assert f"{i18n.SITE}/evolution-tree" in locs and f"{i18n.SITE}/pt/arvore" in locs
     home = client.get("/").text
     assert '<script type="application/ld+json">' in home and '"name": "DigiRoute"' in home
@@ -293,3 +294,39 @@ def test_pagina_404():
     assert client.get("/api/nao-existe").headers["content-type"].startswith("application/json")
     assert client.get("/static/nao-existe.js").status_code == 404
     assert "Cyber Sleuth Evolution Tree" in client.get("/evolution-tree").text
+
+
+def test_arvore_um_endereco_por_digimon():
+    en, pt = client.get("/evolution-tree/lilithmon"), client.get("/pt/arvore/lilithmon")
+    assert en.status_code == pt.status_code == 200
+    # título, descrição, endereço oficial e o par no outro idioma
+    assert "<title>How to get Lilithmon in Digimon Cyber Sleuth" in en.text
+    assert "<title>Como conseguir Lilithmon em Digimon Cyber Sleuth" in pt.text
+    assert "Digivolves from" in re.search(r'<meta name="description" content="([^"]+)"', en.text).group(1)
+    assert f'rel="canonical" href="{i18n.SITE}/evolution-tree/lilithmon"' in en.text
+    assert f'hreflang="pt-BR" href="{i18n.SITE}/pt/arvore/lilithmon"' in en.text
+    assert "/lang/pt?next=/pt/arvore/lilithmon" in en.text
+    # os detalhes já vêm no HTML, com links para as evoluções
+    assert "To Digivolve into Lilithmon" in en.text and 'href="/evolution-tree/ladydevimon"' in en.text
+    assert client.head("/evolution-tree/lilithmon").status_code == 200
+    # outras grafias vão para o endereço certo; o que não existe é 404
+    r = client.get("/pt/arvore/MetalGreymon%20(Blue)", follow_redirects=False)
+    assert r.status_code == 301 and r.headers["location"] == "/pt/arvore/metalgreymon-blue"
+    assert client.get("/evolution-tree/pikachu").status_code == 404
+    # sem Digimon: os Baby são links de verdade
+    assert 'href="/evolution-tree/kuramon"' in client.get("/evolution-tree").text
+
+
+def test_arvore_todos_os_digimon_abrem():
+    slugs = tree_page.slugs()
+    assert len(set(slugs.values())) == len(slugs)
+    species = client.get("/api/cyber_sleuth_ce/evolutions").json()["species"]
+    assert {i: s["slug"] for i, s in species.items()} == slugs
+    for sid in slugs:
+        for lang in i18n.LANGS:
+            html = tree_page.digimon_page(sid, lang)
+            assert "{{" not in html and not re.search(r"\{\w+\}", html[html.index('id="tree-detail"'):html.index("page-about")])
+    # Agumon de DLC: endereço próprio, mas o oficial é o do Agumon normal
+    assert slugs["50"] == "agumon"
+    assert f'rel="canonical" href="{i18n.SITE}/evolution-tree/agumon"' in client.get("/evolution-tree/agumon-2").text
+    assert "agumon-2" not in tree_page.sitemap_slugs()

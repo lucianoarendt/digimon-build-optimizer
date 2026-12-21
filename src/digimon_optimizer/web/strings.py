@@ -318,6 +318,11 @@ S: dict[str, tuple[str, str]] = {
     "tree.h1": ("Árvore de evoluções do Cyber Sleuth", "Cyber Sleuth Evolution Tree"),
     "tree.sub": ("Cyber Sleuth Complete Edition · clique num Digimon para andar pela árvore",
                  "Cyber Sleuth Complete Edition · click a Digimon to move through the tree"),
+    # descrição (meta description) do endereço de cada Digimon
+    "tree.d_intro": ("{x} ({stage}) em Digimon Cyber Sleuth.", "{x} ({stage}) in Digimon Cyber Sleuth."),
+    "tree.d_from": ("Digievolui de {x}.", "Digivolves from {x}."),
+    "tree.d_req": ("Requisitos: {x}.", "Requirements: {x}."),
+    "tree.d_end": ("Veja a árvore de evoluções, stats e skills.", "See its evolution tree, stats and skills."),
     "tree.view": ("Ver", "View"),
     "tree.depth": ("Níveis de cada lado", "Levels on each side"),
     "tree.visited": ("Visitados:", "Visited:"),
@@ -546,7 +551,10 @@ S: dict[str, tuple[str, str]] = {
     "js.col_to": ("Digievolui para", "Digivolves to"),
     "js.col_fwd": ("{n} passos à frente", "{n} steps ahead"),
     "js.col_to_none": ("Nada: fim da linha.", "Nothing: end of the line."),
-    "js.tree_doc_title": ("{x} · Árvore de evoluções", "{x} · Evolution tree"),
+    "js.tree_title": ("Árvore de evoluções de Digimon Cyber Sleuth · DigiRoute",
+                      "Digimon Cyber Sleuth Evolution Tree · DigiRoute"),  # igual ao title.tree
+    "js.tree_doc_title": ("Como conseguir {x} em Digimon Cyber Sleuth · DigiRoute",
+                          "How to get {x} in Digimon Cyber Sleuth · DigiRoute"),
     "js.none_m": ("Nenhum.", "None."),
     "js.none_f": ("Nenhuma.", "None."),
     "js.f_stage": ("Estágio", "Stage"),

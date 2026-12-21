@@ -7,11 +7,15 @@ const REQ_ORDER = ["level", "abi", "cam", "hp", "sp", "atk", "def", "int", "spd"
 const REQ_NAMES = { level: t("lv"), abi: "ABI", cam: "CAM", hp: "HP", sp: "SP", atk: "ATK", def: "DEF", int: "INT", spd: "SPD" };
 const MAX_COL = 40;  // evita colunas gigantes no 3º nível
 
-let tree = null, byName = new Map(), current = null, history = [];
+let tree = null, byName = new Map(), bySlug = new Map(), current = null, history = [];
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const cap = (s) => s ? s[0].toUpperCase() + s.slice(1) : "";
 const stageName = (s) => STAGE_NAMES[s] || s;
+// cada Digimon tem o próprio endereço (/evolution-tree/lilithmon); os links são de verdade (abrir em outra aba
+// funciona), mas o clique normal só anda na árvore, sem recarregar
+const urlOf = (id) => `${I18N.routes.tree}/${tree.species[id].slug}`;
+const link = (id, attrs = "") => `<a class="link" href="${esc(urlOf(id))}" data-id="${esc(id)}"${attrs}>${icon(id)}${esc(tree.species[id].name)}</a>`;
 const icon = (id, cls = "dicon") => `<img class="${cls}" src="/static/img/digimon/${encodeURIComponent(id)}.webp" alt="" loading="lazy" decoding="async">`;
 const stageIdx = (s) => Math.max(0, tree.stages.indexOf(s));
 const byStageName = (a, b) => stageIdx(tree.species[a].stage) - stageIdx(tree.species[b].stage)
@@ -29,13 +33,12 @@ function reqText(sp, { html = true, special = true } = {}) {
 
 // o que o requisito especial pede, em frases: Hacker's Memory, item, DNA ou Mode Change
 function specialHtml(sp) {
-  const name = (id) => `<button type="button" class="link" data-id="${esc(id)}">${icon(id)}${esc(tree.species[id].name)}</button>`;
   const hasNumbers = REQ_ORDER.some((k) => (sp.requirements || {})[k]);
   const lines = (sp.special_detail || []).map((c) => {
     if (c.kind === "hm") return t("sp_hm");
     if (c.kind === "item") return t("sp_item", { x: esc(c.item), n: c.hm_chapter });
-    if (c.kind === "dna") return t("sp_dna", { a: name(c.with[0]), b: name(c.with[1]) });
-    if (c.kind === "mode") return t(hasNumbers ? "sp_mode_partial" : "sp_mode", { x: name(c.from) });
+    if (c.kind === "dna") return t("sp_dna", { a: link(c.with[0]), b: link(c.with[1]) });
+    if (c.kind === "mode") return t(hasNumbers ? "sp_mode_partial" : "sp_mode", { x: link(c.from) });
     return "";
   }).filter(Boolean);
   const kinds = (sp.special_detail || []).map((c) => c.kind);
@@ -73,7 +76,7 @@ function buildColumns(center, depth) {
 function nodeCard(id, role) {
   const sp = tree.species[id];
   const req = role === "to" ? reqText(sp) : "";
-  return `<button type="button" class="tnode s${stageIdx(sp.stage)}${role === "center" ? " center" : ""}" data-id="${esc(id)}"
+  return `<a href="${esc(urlOf(id))}" class="tnode s${stageIdx(sp.stage)}${role === "center" ? " center" : ""}" data-id="${esc(id)}"
     title="${esc(sp.name)}${role === "to" && reqText(sp, { html: false }) ? t("req_title") + esc(reqText(sp, { html: false })) : ""}">
     ${icon(id, "dicon tnode-ic")}
     <span class="tnode-txt">
@@ -81,7 +84,7 @@ function nodeCard(id, role) {
       <span class="tstage">${esc(stageName(sp.stage))}${sp.special && role !== "to" ? " ★" : ""}</span>
       ${req ? `<span class="treq">${req}</span>` : ""}
     </span>
-  </button>`;
+  </a>`;
 }
 
 function column(ids, role, title, extra = 0) {
@@ -117,11 +120,10 @@ function show(id, { push = true } = {}) {
   document.dispatchEvent(new CustomEvent("arvore:detalhes", { detail: id })); // tema-sistermon.js escuta
   if (push) {
     history = [id, ...history.filter((h) => h !== id)].slice(0, 12);
-    const hash = "#" + encodeURIComponent(sp.name);
-    if (location.hash !== hash) window.history.pushState(null, "", hash);
+    if (location.pathname !== urlOf(id)) window.history.pushState(null, "", urlOf(id));
   }
   renderHistory();
-  document.title = t("tree_doc_title", { x: sp.name });
+  syncHead(id);
   measure();
   drawLines();
   if (first) zoom = sheet.matches ? 0.8 : 1;
@@ -131,10 +133,26 @@ function show(id, { push = true } = {}) {
   canvasEl.classList.remove("enter"); void canvasEl.offsetWidth; canvasEl.classList.add("enter");
 }
 
+// título, endereço oficial (é o que o celular compartilha) e troca de idioma acompanham o Digimon aberto
+function syncHead(id) {
+  const sp = tree.species[id];
+  document.title = sp ? t("tree_doc_title", { x: sp.name }) : t("tree_title");
+  // os Agumon de DLC têm como oficial o endereço do Agumon normal
+  const canon = document.querySelector('link[rel="canonical"]');
+  const main = sp && byName.get(sp.name.toLowerCase());
+  if (canon) canon.href = new URL(main ? urlOf(main) : I18N.routes.tree, canon.href).href;
+  document.querySelectorAll("[data-lang-switch]").forEach((a) => {
+    const u = new URL(a.href);
+    const base = I18N.tree_urls[u.pathname.split("/").pop()];  // /lang/pt?next=...
+    u.searchParams.set("next", sp ? `${base}/${sp.slug}` : base);
+    a.href = u.href;
+  });
+}
+
 function renderHistory() {
   document.querySelector(".tree-hist").hidden = history.length < 2;
   $("tree-history").innerHTML = history.map((h) =>
-    `<button type="button" class="link" data-id="${esc(h)}"${h === current ? ' aria-current="true"' : ""}>${icon(h)}${esc(tree.species[h].name)}</button>`).join("");
+    link(h, h === current ? ' aria-current="true"' : "")).join("");
 }
 
 function linkList(ids, withReq) {
@@ -142,7 +160,7 @@ function linkList(ids, withReq) {
   return `<ul class="tlist">${[...ids].sort(byStageName).map((n) => {
     const s = tree.species[n];
     const req = withReq ? reqText(s) : "";
-    return `<li><button type="button" class="link" data-id="${esc(n)}">${icon(n)}${esc(s.name)}</button>
+    return `<li>${link(n)}
       <span class="muted">${esc(stageName(s.stage))}</span>${req ? ` <span class="treq">${req}</span>` : ""}</li>`;
   }).join("")}</ul>`;
 }
@@ -403,6 +421,8 @@ function go(name) {
 document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-id]");
   if (!b || !tree || !(b.classList.contains("tnode") || b.classList.contains("link"))) return;
+  if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;  // abrir em outra aba ou janela
+  e.preventDefault();
   if (b.dataset.id === current && b.classList.contains("tnode")) {
     // clicar no selecionado leva aos detalhes, que ficam embaixo da árvore
     if (!$("tree-box").classList.contains("fs")) $("tree-detail").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -427,7 +447,7 @@ $("tree-form").addEventListener("submit", (e) => { e.preventDefault(); go($("tre
 // redesenhava a árvore embaixo do mouse e o clique se perdia
 $("tree-search").addEventListener("change", () => { const id = byName.get($("tree-search").value.trim().toLowerCase()); if (id && id !== current) go($("tree-search").value); });
 $("tree-depth").addEventListener("change", () => current && show(current, { push: false }));
-window.addEventListener("popstate", () => fromHash());
+window.addEventListener("popstate", () => { if (tree && !fromUrl()) reset(); });
 
 // ---------- navegação: zoom, caber na tela, centralizar, tela cheia, arrastar, pinça ----------
 $("tz-in").addEventListener("click", () => setZoom(zoom * 1.25));
@@ -504,35 +524,60 @@ window.addEventListener("pointerup", () => { drag = null; wrapEl.classList.remov
 wrapEl.addEventListener("click", (e) => { if (dragged) { e.stopPropagation(); e.preventDefault(); dragged = false; } }, true);
 wrapEl.addEventListener("dragstart", (e) => e.preventDefault());
 
-function fromHash() {
-  const name = decodeURIComponent(location.hash.slice(1));
-  const id = name && byName.get(name.toLowerCase());
-  if (id) show(id, { push: false });
+function slugInPath() {
+  const base = I18N.routes.tree + "/";
+  return location.pathname.startsWith(base) ? location.pathname.slice(base.length) : "";
+}
+
+// abre o Digimon do endereço; links antigos (/evolution-tree#Lilithmon) passam para o endereço novo
+function fromUrl() {
+  let id = bySlug.get(slugInPath());
+  if (!id && location.hash) {
+    let name = "";
+    try { name = decodeURIComponent(location.hash.slice(1)).toLowerCase(); } catch { /* # quebrado */ }
+    id = byName.get(name);
+    if (id) window.history.replaceState(null, "", urlOf(id));
+  }
+  if (id && id !== current) show(id, { push: false });
   return !!id;
+}
+
+// sem Digimon no endereço (voltar até o começo): só o convite para escolher um
+function reset() {
+  if ($("tree-box").classList.contains("fs")) setFullscreen(false);
+  current = null;
+  $("tree-box").hidden = $("tree-detail").hidden = true;
+  $("tree-search").value = "";
+  syncHead(null);
+  renderHistory();
+  const starters = Object.keys(tree.species).filter((id) => tree.species[id].stage === tree.stages[0])
+    .sort((a, b) => tree.species[a].name.localeCompare(tree.species[b].name));
+  $("tree-status").innerHTML = `${t("tree_pick")} ${starters.map((id) => link(id)).join(" · ")}`;
 }
 
 (async function init() {
   const back = backToPath();
   if (back) { $("tree-back").innerHTML = back; $("tree-back").hidden = false; }
-  $("tree-status").textContent = t("tree_loading");
+  // o endereço de um Digimon já vem com os detalhes no HTML; aqui só falta desenhar a árvore
+  if (location.hash) $("tree-status").textContent = t("tree_loading");
   try {
     const r = await fetch(`/api/${GAME}/evolutions?lang=${I18N.lang}`);
     if (!r.ok) throw new Error(r.statusText);
     tree = await r.json();
   } catch (err) {
     $("tree-status").textContent = t("tree_load_err", { x: err.message });
+    $("tree-box").hidden = true;
     return;
   }
   const ids = Object.keys(tree.species).sort((a, b) => tree.species[a].name.localeCompare(tree.species[b].name));
-  for (const id of ids) byName.set(tree.species[id].name.toLowerCase(), id);
+  for (const id of ids) {
+    const s = tree.species[id], name = s.name.toLowerCase();
+    if (!byName.has(name)) byName.set(name, id);  // Agumon é o normal, não um dos de DLC (ids maiores)
+    bySlug.set(s.slug, id);
+  }
   $("species-list").innerHTML = ids.map((id) => {
     const s = tree.species[id];
     return `<option value="${esc(s.name)}" data-id="${esc(id)}" data-meta="${esc(stageName(s.stage))}"></option>`;
   }).join("");
-  if (!fromHash()) {
-    $("tree-status").textContent = t("tree_pick");
-    const starters = ids.filter((id) => tree.species[id].stage === tree.stages[0]);
-    $("tree-status").insertAdjacentHTML("beforeend", " " + starters.map((id) =>
-      `<button type="button" class="link" data-id="${esc(id)}">${icon(id)}${esc(tree.species[id].name)}</button>`).join(" · "));
-  }
+  if (!fromUrl()) reset();
 })();
