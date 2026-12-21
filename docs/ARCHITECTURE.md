@@ -68,6 +68,9 @@ de `grinding.by_chapter`. É só leitura; a recomendação do capítulo continua
 
 ### Árvore: um endereço por Digimon
 
+A lista recolhida "Todos os Digimons por estágio" (`tree_page._all_html`) vai no HTML de toda página da árvore, com um
+link por endereço oficial; o clique passa pelo `tree.js` como qualquer outro link.
+
 `/evolution-tree/{slug}` e `/pt/arvore/{slug}` saem de `web/tree_page.py`: título, descrição, canonical e os detalhes
 do Digimon já no HTML (o Google não depende do JS). `tree.js` redesenha os detalhes, monta o grafo e, a cada clique,
 troca o endereço com `pushState`, sem pedir página nova. Os slugs vêm de `tree_page.slugs()` e chegam ao navegador no

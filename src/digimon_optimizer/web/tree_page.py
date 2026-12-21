@@ -215,6 +215,24 @@ def _description(d: GameData, sp: Species, lang: str) -> str:
     return escape(out + " " + i18n.t("tree.d_end", lang))
 
 
+@lru_cache(maxsize=4)
+def _all_html(lang: str) -> str:
+    """Lista recolhida com todos os Digimons por estágio: todo endereço fica a um clique, também para o Google."""
+    d = load_game(GAME)
+    main = [d.species[sid] for sid, slug in slugs().items() if slug == _canonical_slug(sid)]  # sem os Agumon de DLC
+    groups = ""
+    for i, stage in enumerate(d.stages):
+        group = sorted((s for s in main if s.stage == stage), key=lambda s: s.name.lower())
+        if group:
+            links = "".join(f"<li>{_link(d, s.id, lang)}</li>" for s in group)
+            groups += (f'<details class="adv ta-stage"><summary><i class="ta-dot" style="background:var(--stage{i})"></i>'
+                       f'<span>{STAGE_NAMES.get(stage, stage)}</span><span class="adv-sum muted">{len(group)}</span>'
+                       f'</summary><ul class="ta-list">{links}</ul></details>')
+    return (f'<details class="card adv" id="tree-all"><summary><span>{i18n.t("tree.all_t", lang)}</span>'
+            f'<span class="adv-sum muted">{i18n.t("tree.all_n", lang).format(n=len(main))}</span></summary>'
+            f'{groups}</details>')
+
+
 def digimon_page(sid: str, lang: str) -> str:
     """HTML da árvore aberta num Digimon."""
     d = load_game(GAME)
@@ -222,7 +240,7 @@ def digimon_page(sid: str, lang: str) -> str:
     return i18n.render("tree", lang, sub=_canonical_slug(sid), title=escape(_js("tree_doc_title", lang, x=sp.name)),
                        desc=_description(d, sp, lang),
                        parts={"@tree_box": "", "@tree_detail": _detail_html(d, sp, lang), "@tree_detail_attr": "",
-                              "@tree_status": _js("tree_loading", lang)})
+                              "@tree_status": _js("tree_loading", lang), "@tree_all": _all_html(lang)})
 
 
 def index_page(lang: str) -> str:
@@ -232,4 +250,4 @@ def index_page(lang: str) -> str:
                     key=lambda s: s.name.lower())
     start = _js("tree_pick", lang) + " " + " · ".join(_link(d, s.id, lang) for s in babies)
     return i18n.render("tree", lang, parts={"@tree_box": " hidden", "@tree_detail": "", "@tree_detail_attr": " hidden",
-                                            "@tree_status": start})
+                                            "@tree_status": start, "@tree_all": _all_html(lang)})

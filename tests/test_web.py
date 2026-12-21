@@ -334,3 +334,11 @@ def test_arvore_todos_os_digimon_abrem():
     assert slugs["50"] == "agumon"
     assert f'rel="canonical" href="{i18n.SITE}/evolution-tree/agumon"' in client.get("/evolution-tree/agumon-2").text
     assert "agumon-2" not in tree_page.sitemap_slugs()
+
+
+def test_arvore_lista_todos_por_estagio():
+    for path, base in (("/evolution-tree", "/evolution-tree"), ("/pt/arvore/lilithmon", "/pt/arvore")):
+        html = client.get(path).text
+        block = html[html.index('id="tree-all"'):html.index("page-about")]
+        assert sorted(re.findall(rf'href="{base}/([^"]+)"', block)) == tree_page.sitemap_slugs()
+        assert "<details open" not in block and block.count("ta-stage") == 7
