@@ -33,9 +33,9 @@
     </div>
   </form>
 
-  <p id="tree-status" class="muted" aria-live="polite"></p>
+  <p id="tree-status" class="muted" aria-live="polite">{{@tree_status}}</p>
 
-  <section class="tree-box" id="tree-box" hidden>
+  <section class="tree-box" id="tree-box"{{@tree_box}}>
     <div class="tree-view">
       <div class="tree-bar">
         <p class="legend tree-legend">
@@ -79,7 +79,7 @@
     </div>
   </section>
 
-  <section class="card" id="tree-detail" hidden></section>
+  <section class="card" id="tree-detail"{{@tree_detail_attr}}>{{@tree_detail}}</section>
 </div>
 
 <div class="page-about-wrap">
@@ -94,6 +94,6 @@
 
 <datalist id="species-list"></datalist>
 {{@footer}}
-<script src="/static/tree.js?v=28"></script>
+<script src="/static/tree.js?v=29"></script>
 </body>
 </html>

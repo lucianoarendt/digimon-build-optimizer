@@ -61,6 +61,15 @@ Apoio no rodapé: só aparece com `KOFI_URL`, `SPONSORS_URL` ou `PIX_KEY` (Pix s
 usam `{{@cdn}}`: jsDelivr no commit de `RENDER_GIT_COMMIT` (`STATIC_CDN=0` desliga). Cada página termina com
 um texto "sobre" (`<chave>.about_*`), que é o que o Google indexa.
 
+### Árvore: um endereço por Digimon
+
+`/evolution-tree/{slug}` e `/pt/arvore/{slug}` saem de `web/tree_page.py`: título, descrição, canonical e os detalhes
+do Digimon já no HTML (o Google não depende do JS). `tree.js` redesenha os detalhes, monta o grafo e, a cada clique,
+troca o endereço com `pushState`, sem pedir página nova. Os slugs vêm de `tree_page.slugs()` e chegam ao navegador no
+campo `slug` de `/evolutions`. Os Agumon de DLC são `agumon-2`...`agumon-6`, com canonical em `agumon` e fora do
+sitemap. Links antigos (`/evolution-tree#Lilithmon`) são trocados pelo endereço novo no navegador. Mudou o
+`renderDetail` do `tree.js`? Mude também o `_detail_html`.
+
 ## API
 
 | Rota | Uso |
@@ -73,7 +82,7 @@ um texto "sobre" (`<chave>.about_*`), que é o que o Google indexa.
 | `GET /api/skill-presets`, `POST /api/{game}/recommend-skills` | recomendador de skills |
 | `GET /api/grinding`, `GET /api/grinding/{game}?chapter=..` | onde upar |
 
-Páginas: `/`, `/optimizer`, `/skills`, `/grinding`, `/evolution-tree` (EN) e `/pt/...` (PT); `/lang/{lang}` troca
+Páginas: `/`, `/optimizer`, `/skills`, `/grinding`, `/evolution-tree`, `/evolution-tree/{digimon}` (EN) e `/pt/...` (PT); `/lang/{lang}` troca
 o idioma; endereços antigos só PT redirecionam (`LEGACY_PT`).
 
 ## Deploy

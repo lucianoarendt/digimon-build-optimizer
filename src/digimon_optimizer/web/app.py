@@ -32,7 +32,7 @@ from digimon_optimizer.core.fast import DEADLINE, SearchTimeout, find_binary
 from digimon_optimizer.core.present import group_steps, path_graph
 from digimon_optimizer.core.search import Query, optimize, training_unlocks
 from digimon_optimizer.games import GAMES, load_rules, locked_reason
-from digimon_optimizer.web import i18n
+from digimon_optimizer.web import i18n, tree_page
 
 STATIC = Path(__file__).parent / "static"
 
@@ -133,7 +133,7 @@ def _rules(game: str, lang: str = "pt"):
 
 
 def _page(page: str, lang: str):
-    return HTMLResponse(i18n.render(page, lang))
+    return HTMLResponse(tree_page.index_page(lang) if page == "tree" else i18n.render(page, lang))
 
 
 def _with_query(path: str, request: Request) -> str:
@@ -181,7 +181,7 @@ def robots():
 
 @app.api_route("/sitemap.xml", methods=["GET", "HEAD"], include_in_schema=False)
 def sitemap():
-    return Response(i18n.sitemap_xml(), media_type="application/xml")
+    return Response(i18n.sitemap_xml({"tree": tree_page.sitemap_slugs()}), media_type="application/xml")
 
 
 @app.api_route("/favicon.ico", methods=["GET", "HEAD"], include_in_schema=False)
@@ -198,6 +198,24 @@ for _p, _routes in i18n.ROUTES.items():
         if _path not in ("/", "/skills"):
             _add_page(_p, _lang, _path)
 _add_page("home", "pt", "/pt/")
+
+
+def _add_tree_digimon(lang: str, base: str):
+    """Um endereço por Digimon na árvore: /evolution-tree/lilithmon e /pt/arvore/lilithmon."""
+    def page(slug: str, request: Request):
+        sid = tree_page.find(slug)
+        if sid:
+            return HTMLResponse(tree_page.digimon_page(sid, lang))
+        # /evolution-tree/Sistermon%20Blanc ou com maiúsculas: vai para o endereço certo
+        fixed = tree_page.slugify(slug)
+        if tree_page.find(fixed):
+            return RedirectResponse(_with_query(f"{base}/{fixed}", request), status_code=301)
+        raise HTTPException(404)
+    app.add_api_route(base + "/{slug}", page, methods=["GET", "HEAD"], name=f"tree_digimon_{lang}")
+
+
+for _lang, _path in i18n.ROUTES["tree"].items():
+    _add_tree_digimon(_lang, _path)
 
 
 @app.get("/lang/{lang}", include_in_schema=False)
@@ -293,6 +311,7 @@ def _own_skill(info: dict | None, lang: str) -> dict | None:
 def _evolutions(game: str, lang: str = "en") -> dict:
     rules = load_rules(game)
     d = rules.data
+    slugs = tree_page.slugs(game)
     out = {}
     for s in d.species.values():
         if not (s.evolves_to or s.evolves_from):
@@ -304,7 +323,7 @@ def _evolutions(game: str, lang: str = "en") -> dict:
             stats = None
         own = d.own_skills.get(s.id, {})
         out[s.id] = {
-            "name": s.name, "stage": s.stage, "max_level": s.max_level, "memory": s.memory,
+            "name": s.name, "slug": slugs[s.id], "stage": s.stage, "max_level": s.max_level, "memory": s.memory,
             "attribute": s.attribute, "type": s.type,
             "requirements": s.requirements, "special": s.special_requirement,
             # o que o requisito especial pede (item, DNA, Mode Change...) e se a espécie exige o Hacker's Memory

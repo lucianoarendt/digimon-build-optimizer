@@ -42,7 +42,7 @@ LANGS = ("pt", "en")
 HTML_LANG = {"pt": "pt-BR", "en": "en"}
 LOCALE = {"pt": "pt-BR", "en": "en-US"}
 OG_LOCALE = {"pt": "pt_BR", "en": "en_US"}
-CSS_VERSION = 76
+CSS_VERSION = 77
 
 DEFAULT_LANG = "en"  # inglês na raiz; português em /pt/...
 # página -> endereço em cada idioma
@@ -183,27 +183,30 @@ def validation_message(errors: list[dict], lang: str) -> str:
 
 
 # ---------- páginas ----------
-def _url(page: str, lang: str) -> str:
+def page_url(page: str, lang: str, sub: str = "") -> str:
+    """Endereço da página; `sub` é o que vem depois (o Digimon, na árvore: /evolution-tree/lilithmon)."""
     # páginas sem endereço próprio (a 404) apontam para a inicial
-    return ROUTES.get(page, ROUTES["home"])[lang]
+    url = ROUTES.get(page, ROUTES["home"])[lang]
+    return f"{url}/{sub}" if sub else url
 
 
-def _head(page: str, lang: str) -> str:
-    title = t(PAGES[page][1], lang)
-    desc = t("desc." + page, lang)
+def _head(page: str, lang: str, sub: str = "", title: str = "", desc: str = "") -> str:
+    title = title or t(PAGES[page][1], lang)
+    desc = desc or t("desc." + page, lang)
     alt = escape(t("meta.og_alt", lang))
-    url = SITE + _url(page, lang)
+    url = SITE + page_url(page, lang, sub)
     other = "en" if lang == "pt" else "pt"
     alternates = "\n".join(
-        f'<link rel="alternate" hreflang="{HTML_LANG[x]}" href="{SITE}{_url(page, x)}">' for x in LANGS)
+        f'<link rel="alternate" hreflang="{HTML_LANG[x]}" href="{SITE}{page_url(page, x, sub)}">' for x in LANGS)
     if page in ROUTES:
         links = (f'<link rel="canonical" href="{url}">\n{alternates}\n'
-                 f'<link rel="alternate" hreflang="x-default" href="{SITE}{_url(page, DEFAULT_LANG)}">')
+                 f'<link rel="alternate" hreflang="x-default" href="{SITE}{page_url(page, DEFAULT_LANG, sub)}">')
     else:  # 404: fora do índice do Google
         links = '<meta name="robots" content="noindex">'
     i18n = {
         "lang": lang, "locale": LOCALE[lang],
         "routes": {p: r[lang] for p, r in ROUTES.items()},
+        "tree_urls": ROUTES["tree"],  # a árvore atualiza a troca de idioma com o Digimon aberto
         "s": {k[3:]: v[LANGS.index(lang)] for k, v in S.items() if k.startswith("js.")},
     }
     # "</" quebraria o <script>: escapa a barra
@@ -250,7 +253,7 @@ def _json_ld(lang: str) -> str:
         "@context": "https://schema.org",
         "@type": "WebApplication",
         "name": BRAND,
-        "url": SITE + _url("home", lang),
+        "url": SITE + page_url("home", lang),
         "description": t("desc.home", lang).replace("&#x27;", "'"),
         "applicationCategory": "GameApplication",
         "operatingSystem": "Any",
@@ -263,22 +266,30 @@ def _json_ld(lang: str) -> str:
     return f'\n<script type="application/ld+json">{js}</script>'
 
 
-def sitemap_xml() -> str:
-    """sitemap.xml com todas as páginas nos dois idiomas e os pares hreflang."""
+def sitemap_xml(subs: dict[str, list[str]] | None = None) -> str:
+    """sitemap.xml com todas as páginas nos dois idiomas e os pares hreflang.
+
+    `subs`: página -> endereços abaixo dela (os Digimon da árvore)."""
     urls = []
-    for page in ROUTES:
-        alts = "".join(f'<xhtml:link rel="alternate" hreflang="{HTML_LANG[x]}" href="{SITE}{_url(page, x)}"/>'
+    for page, sub in [(p, "") for p in ROUTES] + [(p, s) for p, ss in (subs or {}).items() for s in ss]:
+        alts = "".join(f'<xhtml:link rel="alternate" hreflang="{HTML_LANG[x]}" href="{SITE}{page_url(page, x, sub)}"/>'
                        for x in LANGS)
-        alts += f'<xhtml:link rel="alternate" hreflang="x-default" href="{SITE}{_url(page, DEFAULT_LANG)}"/>'
+        alts += f'<xhtml:link rel="alternate" hreflang="x-default" href="{SITE}{page_url(page, DEFAULT_LANG, sub)}"/>'
         for lang in LANGS:
-            urls.append(f"<url><loc>{SITE}{_url(page, lang)}</loc>{alts}</url>")
+            urls.append(f"<url><loc>{SITE}{page_url(page, lang, sub)}</loc>{alts}</url>")
     return ('<?xml version="1.0" encoding="UTF-8"?>\n'
             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
             + "\n".join(urls) + "\n</urlset>\n")
 
 
+ROBOTS_ALLOW = ("/api/*/evolutions", "/api/*/species", "/api/*/skills", "/api/grinding", "/api/skill-presets")
+
+
 def robots_txt() -> str:
-    return f"User-agent: *\nDisallow: /api/\nDisallow: /lang/\nSitemap: {SITE}/sitemap.xml\n"
+    # as leituras que as páginas fazem ao abrir ficam liberadas (sem elas o Google desenha a página vazia ou com
+    # erro); o resto da API, como os cálculos do otimizador, segue bloqueado
+    allow = "".join(f"Allow: {p}\n" for p in ROBOTS_ALLOW)
+    return f"User-agent: *\n{allow}Disallow: /api/\nDisallow: /lang/\nSitemap: {SITE}/sitemap.xml\n"
 
 
 def _skill_kinds() -> str:
@@ -300,33 +311,33 @@ window.skillIcon = (n, cls = "sicon") => {{
 </script>"""
 
 
-def _switch_href(page: str, lang: str) -> str:
-    return f"/lang/{lang}?next={_url(page, lang)}"
+def _switch_href(page: str, lang: str, sub: str = "") -> str:
+    return f"/lang/{lang}?next={page_url(page, lang, sub)}"
 
 
-def _lang_links(page: str, lang: str, cls: str) -> str:
+def _lang_links(page: str, lang: str, cls: str, sub: str = "") -> str:
     names = {"pt": "Português", "en": "English"}
     out = []
     for x in LANGS:
         cur = ' aria-current="true"' if x == lang else ""
-        out.append(f'<a href="{_switch_href(page, x)}" hreflang="{HTML_LANG[x]}" lang="{HTML_LANG[x]}" '
+        out.append(f'<a href="{_switch_href(page, x, sub)}" hreflang="{HTML_LANG[x]}" lang="{HTML_LANG[x]}" '
                    f'data-lang-switch{cur}>{names[x]}</a>')
     return f'<div class="{cls}">' + "".join(out) + "</div>"
 
 
-def _header(page: str, lang: str) -> str:
+def _header(page: str, lang: str, sub: str = "") -> str:
     def link(p: str, extra: str = "") -> str:
         cur = ' aria-current="page"' if p == page else ""
-        return f'<a href="{_url(p, lang)}"{extra}{cur}>{t("nav." + p, lang)}</a>'
+        return f'<a href="{page_url(p, lang)}"{extra}{cur}>{t("nav." + p, lang)}</a>'
 
     brand_cur = ' aria-current="page"' if page == "home" else ""
     other = "en" if lang == "pt" else "pt"
     label = {"pt": "Ver em português", "en": "View in English"}[other]
     return f"""<header class="topbar">
   <div class="topbar-in">
-    <a class="brand" href="{_url("home", lang)}"{brand_cur}><span class="logo" aria-hidden="true"></span><span class="brand-name">{BRAND}</span></a>
+    <a class="brand" href="{page_url("home", lang)}"{brand_cur}><span class="logo" aria-hidden="true"></span><span class="brand-name">{BRAND}</span></a>
     <nav class="nav" aria-label="{t("nav.label", lang)}">{link("optimizer")}{link("skills")}{link("grind")}{link("tree", ' class="nav-side"')}</nav>
-    <a class="lang-top" href="{_switch_href(page, other)}" hreflang="{HTML_LANG[other]}" lang="{HTML_LANG[other]}" aria-label="{label}" data-lang-switch><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg>{other.upper()}</a>
+    <a class="lang-top" href="{_switch_href(page, other, sub)}" hreflang="{HTML_LANG[other]}" lang="{HTML_LANG[other]}" aria-label="{label}" data-lang-switch><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg>{other.upper()}</a>
   </div>
 </header>"""
 
@@ -356,14 +367,14 @@ def _support(lang: str) -> str:
 """
 
 
-def _footer(page: str, lang: str) -> str:
+def _footer(page: str, lang: str, sub: str = "") -> str:
     pages = [("home", "foot.home"), ("optimizer", "nav.optimizer"), ("skills", "nav.skills"),
              ("grind", "foot.grind"), ("tree", "foot.tree")]
-    links = "".join(f'<li><a href="{_url(p, lang)}">{t(k, lang)}</a></li>' for p, k in pages)
+    links = "".join(f'<li><a href="{page_url(p, lang)}">{t(k, lang)}</a></li>' for p, k in pages)
     return f"""<footer class="foot">
   <div class="foot-in">
     <div class="foot-brand">
-      <a class="brand" href="{_url("home", lang)}"><span class="logo" aria-hidden="true"></span>{BRAND}</a>
+      <a class="brand" href="{page_url("home", lang)}"><span class="logo" aria-hidden="true"></span>{BRAND}</a>
       <p>{t("foot.tagline", lang)}</p>
       <p class="foot-fan">{t("foot.fan", lang)}</p>
       <p class="foot-fan">{t("foot.privacy", lang)}</p>
@@ -381,7 +392,7 @@ def _footer(page: str, lang: str) -> str:
     </div>
 {_support(lang)}    <div class="foot-col">
       <h2 id="foot-lang">{t("foot.lang", lang)}</h2>
-      {_lang_links(page, lang, "lang-switch")}
+      {_lang_links(page, lang, "lang-switch", sub)}
     </div>
   </div>
 </footer>
@@ -392,7 +403,7 @@ document.querySelectorAll(".pix-copy").forEach((b) => b.addEventListener("click"
   b.lastChild.textContent = b.dataset.done; b.classList.add("ok");
   setTimeout(() => {{ b.lastChild.textContent = txt; b.classList.remove("ok"); }}, 2000);
 }}));
-// troca de idioma: leva junto a busca e o # da página (ex.: o Digimon aberto na árvore)
+// troca de idioma: leva junto a busca e o # da página (a árvore atualiza o next com o Digimon aberto)
 document.querySelectorAll("[data-lang-switch]").forEach((a) => a.addEventListener("click", () => {{
   const u = new URL(a.href);
   u.searchParams.set("next", u.searchParams.get("next") + location.search);
@@ -405,19 +416,26 @@ document.querySelectorAll("[data-lang-switch]").forEach((a) => a.addEventListene
 _TOKEN = re.compile(r"\{\{(@?[\w.:]+)\}\}")
 
 
-def render(page: str, lang: str) -> str:
-    """Página pronta no idioma pedido. Lê o modelo a cada chamada: editar o HTML não exige reiniciar."""
-    src = (TEMPLATES / PAGES[page][0]).read_text(encoding="utf-8")
-    parts = {"@head": lambda: _head(page, lang), "@header": lambda: _header(page, lang),
-             "@footer": lambda: _footer(page, lang), "@lang": lambda: HTML_LANG[lang],
-             "@img": lambda: IMG_SUFFIX[lang], "@cdn": lambda: CDN}
+def render(page: str, lang: str, sub: str = "", title: str = "", desc: str = "",
+           parts: dict[str, str] | None = None) -> str:
+    """Página pronta no idioma pedido. Lê o modelo a cada chamada: editar o HTML não exige reiniciar.
 
-    def sub(m: re.Match) -> str:
+    `sub`, `title` e `desc` (já escapados) são de um endereço abaixo da página; `parts` preenche marcadores {{@...}}
+    que só essa página tem."""
+    src = (TEMPLATES / PAGES[page][0]).read_text(encoding="utf-8")
+    extra = parts or {}
+    common = {"@head": lambda: _head(page, lang, sub, title, desc), "@header": lambda: _header(page, lang, sub),
+              "@footer": lambda: _footer(page, lang, sub), "@lang": lambda: HTML_LANG[lang],
+              "@img": lambda: IMG_SUFFIX[lang], "@cdn": lambda: CDN}
+
+    def fill(m: re.Match) -> str:
         k = m.group(1)
         if k.startswith("@url:"):
-            return _url(k[5:], lang)
-        if k in parts:
-            return parts[k]()
+            return page_url(k[5:], lang)
+        if k in extra:
+            return extra[k]
+        if k in common:
+            return common[k]()
         return t(k, lang)
 
-    return _TOKEN.sub(sub, src)
+    return _TOKEN.sub(fill, src)
