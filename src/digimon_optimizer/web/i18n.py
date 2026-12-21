@@ -190,7 +190,7 @@ def page_url(page: str, lang: str, sub: str = "") -> str:
     return f"{url}/{sub}" if sub else url
 
 
-def _head(page: str, lang: str, sub: str = "", title: str = "", desc: str = "") -> str:
+def _head(page: str, lang: str, sub: str = "", title: str = "", desc: str = "", crumb: str = "") -> str:
     title = title or t(PAGES[page][1], lang)
     desc = desc or t("desc." + page, lang)
     alt = escape(t("meta.og_alt", lang))
@@ -244,7 +244,7 @@ def _head(page: str, lang: str, sub: str = "", title: str = "", desc: str = "") 
 <script>
 window.I18N = {i18n_json};
 window.t = (k, p = {{}}) => (I18N.s[k] ?? k).replace(/\\{{(\\w+)\\}}/g, (m, x) => (x in p ? p[x] : m));
-</script>{_json_ld(lang) if page == "home" else ""}{_skill_kinds() if page in SKILL_PAGES else ""}"""
+</script>{_json_ld(lang) if page == "home" else ""}{_breadcrumb(page, lang, sub, crumb) if crumb else ""}{_skill_kinds() if page in SKILL_PAGES else ""}"""
 
 
 def _json_ld(lang: str) -> str:
@@ -262,6 +262,23 @@ def _json_ld(lang: str) -> str:
         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
         "about": {"@type": "VideoGame", "name": "Digimon Story: Cyber Sleuth Complete Edition"},
     }
+    return _ld_script(data)
+
+
+def _breadcrumb(page: str, lang: str, sub: str, name: str) -> str:
+    """Trilha (schema.org BreadcrumbList) de um endereço abaixo da página: "Evolution Tree > Lilithmon" no Google.
+
+    Não aparece no site. `name` é o texto puro do último item (o json.dumps escapa)."""
+    trail = [(t(f"{page}.crumb", lang), page_url(page, lang)), (name, page_url(page, lang, sub))]
+    return _ld_script({
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [{"@type": "ListItem", "position": i, "name": n, "item": SITE + url}
+                            for i, (n, url) in enumerate(trail, 1)],
+    })
+
+
+def _ld_script(data: dict) -> str:
     js = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
     return f'\n<script type="application/ld+json">{js}</script>'
 
@@ -416,15 +433,15 @@ document.querySelectorAll("[data-lang-switch]").forEach((a) => a.addEventListene
 _TOKEN = re.compile(r"\{\{(@?[\w.:]+)\}\}")
 
 
-def render(page: str, lang: str, sub: str = "", title: str = "", desc: str = "",
+def render(page: str, lang: str, sub: str = "", title: str = "", desc: str = "", crumb: str = "",
            parts: dict[str, str] | None = None) -> str:
     """Página pronta no idioma pedido. Lê o modelo a cada chamada: editar o HTML não exige reiniciar.
 
-    `sub`, `title` e `desc` (já escapados) são de um endereço abaixo da página; `parts` preenche marcadores {{@...}}
-    que só essa página tem."""
+    `sub`, `title` e `desc` (já escapados) são de um endereço abaixo da página; `crumb` é o nome dele na
+    trilha do Google (texto puro); `parts` preenche marcadores {{@...}} que só essa página tem."""
     src = (TEMPLATES / PAGES[page][0]).read_text(encoding="utf-8")
     extra = parts or {}
-    common = {"@head": lambda: _head(page, lang, sub, title, desc), "@header": lambda: _header(page, lang, sub),
+    common = {"@head": lambda: _head(page, lang, sub, title, desc, crumb), "@header": lambda: _header(page, lang, sub),
               "@footer": lambda: _footer(page, lang, sub), "@lang": lambda: HTML_LANG[lang],
               "@img": lambda: IMG_SUFFIX[lang], "@cdn": lambda: CDN}
 

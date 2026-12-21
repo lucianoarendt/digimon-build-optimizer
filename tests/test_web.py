@@ -1,3 +1,4 @@
+import json
 import re
 from pathlib import Path
 
@@ -334,6 +335,21 @@ def test_arvore_todos_os_digimon_abrem():
     assert slugs["50"] == "agumon"
     assert f'rel="canonical" href="{i18n.SITE}/evolution-tree/agumon"' in client.get("/evolution-tree/agumon-2").text
     assert "agumon-2" not in tree_page.sitemap_slugs()
+
+
+def test_arvore_trilha_do_google():
+    for path, base, tree_name in (("/evolution-tree/metalgreymon-blue", "/evolution-tree", "Evolution Tree"),
+                                  ("/pt/arvore/metalgreymon-blue", "/pt/arvore", "Árvore de evoluções")):
+        blocks = re.findall(r'<script type="application/ld\+json">(.*?)</script>', client.get(path).text)
+        assert len(blocks) == 1
+        data = json.loads(blocks[0])
+        assert data["@type"] == "BreadcrumbList"
+        assert [(x["position"], x["name"], x["item"]) for x in data["itemListElement"]] == [
+            (1, tree_name, i18n.SITE + base), (2, "MetalGreymon (Blue)", i18n.SITE + path)]
+    # Agumon de DLC: a trilha aponta para o endereço oficial
+    assert f'"item": "{i18n.SITE}/evolution-tree/agumon"' in client.get("/evolution-tree/agumon-2").text
+    # a árvore sem Digimon não tem trilha
+    assert "BreadcrumbList" not in client.get("/evolution-tree").text
 
 
 def test_arvore_lista_todos_por_estagio():

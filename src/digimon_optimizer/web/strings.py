@@ -324,6 +324,7 @@ S: dict[str, tuple[str, str]] = {
         'Pick a Digimon and a preset (or leave it on automatic). The recommendation uses your presets (you can '
         'create and edit them under "My presets") and shows who teaches each skill.'),
     # ---------- árvore ----------
+    "tree.crumb": ("Árvore de evoluções", "Evolution Tree"),  # trilha no resultado do Google
     "tree.h1": ("Árvore de evoluções do Cyber Sleuth", "Cyber Sleuth Evolution Tree"),
     "tree.sub": ("Cyber Sleuth Complete Edition · clique num Digimon para andar pela árvore",
                  "Cyber Sleuth Complete Edition · click a Digimon to move through the tree"),
