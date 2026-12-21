@@ -9,7 +9,7 @@ from statistics import mean, median
 from . import en
 from .data import GAMES, SOURCES
 
-__all__ = ["GAMES", "SOURCES", "multiplier", "recommend"]
+__all__ = ["GAMES", "SOURCES", "by_chapter", "multiplier", "recommend"]
 
 
 def multiplier(platinum_numemon: int = 0, tactician_usbs: int = 0) -> int:
@@ -24,6 +24,20 @@ def _summary(area: dict) -> dict:
     rare = [e for e in area["enemies"] if e["exp"] > 3 * med]
     common = [e for e in area["enemies"] if e not in rare]
     return {"avg": round(mean(e["exp"] for e in common)), "max": max(e["exp"] for e in common), "rare": rare}
+
+
+def by_chapter(game: str, lang: str = "pt") -> list[tuple[int, list[dict]]]:
+    """Todas as áreas do jogo, agrupadas pelo capítulo em que abrem; em cada um, da maior para a menor EXP média.
+
+    EXP base. Capítulos sem área nova ficam de fora."""
+    out: dict[int, list[dict]] = {}
+    for a in GAMES[game]["areas"]:
+        s = _summary(a)
+        out.setdefault(a["chapter"], []).append({
+            "name": a["name"], "avg_exp": s["avg"], "max_exp": s["max"], "rare": s["rare"],
+            "enemies": sorted(a["enemies"], key=lambda e: -e["exp"]), "note": en.text(a["note"], lang, en.NOTES),
+        })
+    return [(c, sorted(areas, key=lambda a: (-a["avg_exp"], -a["max_exp"], a["name"]))) for c, areas in sorted(out.items())]
 
 
 def recommend(game: str, chapter: int, platinum_numemon: int = 0, tactician_usbs: int = 0, top: int = 5,

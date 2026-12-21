@@ -26,7 +26,7 @@ Regra de dependência: `core/` só importa `core/`; `games/` importa `core/model
 | `games/__init__.py` | registro de jogos e travas | `GAMES`, `load_game`, `load_rules(game, locks)`, `locked_reason` |
 | `games/cyber_sleuth_ce/` | dados (`data/game_data.json`), regras (`rules.py`), travas do Hacker's Memory, DNA, Mode Change (`__init__.py`) | `load()`, `make_rules()` |
 | `skill_reco.py` | skills recomendadas por papel (físico/mágico/suporte) | `recommend`, `default_presets`, `skill_sources` |
-| `grinding/` | onde upar por capítulo (CS e HM); `data.py` = tabela com fontes, `en.py` = traduções | `recommend`, `multiplier`, `GAMES` |
+| `grinding/` | onde upar por capítulo (CS e HM); `data.py` = tabela com fontes, `en.py` = traduções | `recommend`, `by_chapter`, `multiplier`, `GAMES` |
 | `cli.py` | linha de comando | `python -m digimon_optimizer.cli --target X ...` |
 | `web/app.py` | rotas de página e API, cache de resultados | ver tabela da API |
 | `web/i18n.py` | rotas por idioma, head/header/footer, `render`, tradução de mensagens | `render(page, lang)`, `t`, `message`, `ROUTES`, `PAGES` |
@@ -60,6 +60,11 @@ O endereço público é `i18n.SITE` (variável de ambiente `SITE_URL`, padrão o
 Apoio no rodapé: só aparece com `KOFI_URL`, `SPONSORS_URL` ou `PIX_KEY` (Pix só em PT). Mídias pesadas da home
 usam `{{@cdn}}`: jsDelivr no commit de `RENDER_GIT_COMMIT` (`STATIC_CDN=0` desliga). Cada página termina com
 um texto "sobre" (`<chave>.about_*`), que é o que o Google indexa.
+
+### Onde upar: tabela por capítulo
+
+`web/grind_page.py` põe no HTML uma tabela recolhida (`<details>`) por jogo, com todos os lugares e a EXP base, vindos
+de `grinding.by_chapter`. É só leitura; a recomendação do capítulo continua no `grind.js`, pela API.
 
 ### Árvore: um endereço por Digimon
 
