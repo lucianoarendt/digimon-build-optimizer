@@ -289,6 +289,22 @@ function drawLines() {
       paths.push(`<path class="tedge${hot ? " hot" : ""}" data-a="${esc(a.dataset.id)}" data-b="${esc(b.dataset.id)}" d="M${p.r},${p.y} C${mx},${p.y} ${mx},${q.y} ${q.l - 2},${q.y}"/>`);
     }
   }
+  // relação dentro da mesma coluna (ex.: GoldNumemon → BlackKingNumemon e PlatinumNumemon, e
+  // BlackKingNumemon → PlatinumNumemon): o nó fica na coluna mais próxima do centro, então a ligação
+  // vira um arco pelo lado de fora da coluna (direita nas colunas "para", esquerda nas "de")
+  cols.forEach((c, i) => {
+    if (i === centerCol) return;
+    const out = i > centerCol ? 1 : -1;
+    const nodes = [...c.querySelectorAll(".tnode")];
+    for (const a of nodes) for (const b of nodes) {
+      if (a === b || !tree.species[a.dataset.id].to.includes(b.dataset.id)) continue;
+      const p = nodePos(a), q = nodePos(b), x = out > 0 ? p.r : p.l;
+      const bend = x + out * Math.min(30, 14 + Math.abs(q.y - p.y) / 12);
+      const hot = a.dataset.id === current || b.dataset.id === current;
+      edges.push({ a: a.dataset.id, b: b.dataset.id });
+      paths.push(`<path class="tedge${hot ? " hot" : ""}" data-a="${esc(a.dataset.id)}" data-b="${esc(b.dataset.id)}" d="M${x},${p.y} C${bend},${p.y} ${bend},${q.y} ${x + out * 2},${q.y}"/>`);
+    }
+  });
   svg.innerHTML = paths.join("");
 }
 
