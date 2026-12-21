@@ -238,7 +238,7 @@ def digimon_page(sid: str, lang: str) -> str:
     d = load_game(GAME)
     sp = d.species[sid]
     return i18n.render("tree", lang, sub=_canonical_slug(sid), title=escape(_js("tree_doc_title", lang, x=sp.name)),
-                       desc=_description(d, sp, lang),
+                       desc=_description(d, sp, lang), crumb=sp.name,
                        parts={"@tree_box": "", "@tree_detail": _detail_html(d, sp, lang), "@tree_detail_attr": "",
                               "@tree_status": _js("tree_loading", lang), "@tree_all": _all_html(lang)})
 

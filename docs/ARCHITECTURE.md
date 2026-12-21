@@ -78,6 +78,9 @@ campo `slug` de `/evolutions`. Os Agumon de DLC são `agumon-2`...`agumon-6`, co
 sitemap. Links antigos (`/evolution-tree#Lilithmon`) são trocados pelo endereço novo no navegador. Mudou o
 `renderDetail` do `tree.js`? Mude também o `_detail_html`.
 
+Cada página de Digimon leva também a trilha para o Google (JSON-LD `BreadcrumbList`, `i18n._breadcrumb`): "Evolution
+Tree > Lilithmon" ou "Árvore de evoluções > Lilithmon". Não aparece no site.
+
 ## API
 
 | Rota | Uso |
