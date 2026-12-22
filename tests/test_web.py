@@ -343,6 +343,16 @@ def test_verificacao_do_search_console():
     assert r.text == "google-site-verification: googlec61da9d1e6d451ae.html"
 
 
+def test_health_para_o_ping():
+    r = client.get("/api/health", follow_redirects=False)
+    assert (r.status_code, r.json()) == (200, {"status": "ok"})
+    assert r.headers["cache-control"] == "no-store"
+    h = client.head("/api/health", follow_redirects=False)
+    assert (h.status_code, h.content) == (200, b"")
+    assert "/health" not in client.get("/sitemap.xml").text
+    assert "/health" not in client.get("/robots.txt").text  # segue no bloqueio geral de /api/
+
+
 def test_arvore_trilha_do_google():
     for path, base, tree_name in (("/evolution-tree/metalgreymon-blue", "/evolution-tree", "Evolution Tree"),
                                   ("/pt/arvore/metalgreymon-blue", "/pt/arvore", "Árvore de evoluções")):

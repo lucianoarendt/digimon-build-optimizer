@@ -279,6 +279,13 @@ def recommend_skills(game: str, req: RecommendRequest, lang: str = "pt"):
         raise HTTPException(400, i18n.message(str(e), lang)) from None
 
 
+# ping do cron (a cada 10 min) para o Render free não dormir: resposta mínima, sem dados do jogo nem threadpool.
+# O health check do Render segue em /api/games, que só responde se os dados do jogo carregarem.
+@app.api_route("/api/health", methods=["GET", "HEAD"])
+async def health():
+    return JSONResponse({"status": "ok"}, headers={"Cache-Control": "no-store"})
+
+
 @app.get("/api/games")
 def games():
     return [{"id": g, "title": load_rules(g).data.title} for g in GAMES]
