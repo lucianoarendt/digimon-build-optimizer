@@ -114,14 +114,8 @@ def plan(game: str, obtained: set[str], scan: dict[str, int], owned: set[str], h
         if scan.get(sid, 0) >= 100:
             item["how"] = "convert"
         elif sp is not None and sp.stage == "armor":
-            # Armor: Digi-Egg (não é gasto) + um dos Digimon de origem (que ele tem, ou o mais barato de alcançar).
-            # Vem antes de "path" porque o ovo existe nos dois jogos, e a trava de item do grafo é a dos Espíritos.
-            it = next(k for k in d.special.get(sid, ()) if k["kind"] == "item")
-            srcs = sorted(sp.evolves_from, key=lambda f: (f not in owned, dist.get(f, 1 << 62)))
-            where = {w["game"]: {"pt": w["pt"], "en": w["en"]} for w in it["where"]}
-            item.update(how="armor", egg=it["item"], req=dict(sp.requirements),
-                        where={"cs": where["Cyber Sleuth"], "hm": where["Hacker's Memory"]},
-                        sources=[{"id": f, "owned": f in owned, "reach": f in dist} for f in srcs])
+            # Armor: Digi-Egg (existe nos dois jogos). Fica com DNA e itens; a página na Árvore diz onde achar.
+            item.update(how="special", special=d.special.get(sid, []))
         elif sid in dist:
             steps = []
             cur = sid
@@ -145,7 +139,7 @@ def plan(game: str, obtained: set[str], scan: dict[str, int], owned: set[str], h
         else:
             item["how"] = "scan"
         items.append(item)
-    order = {"convert": 0, "path": 1, "armor": 2, "special": 3, "hm": 4, "scan": 5}
+    order = {"convert": 0, "path": 1, "special": 2, "hm": 3, "scan": 4}
     items.sort(key=lambda x: (order[x["how"]], x.get("exp", 0), -x["scan"]))
     seen = seen or set()
     return {
