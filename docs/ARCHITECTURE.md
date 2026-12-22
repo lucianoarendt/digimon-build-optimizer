@@ -26,6 +26,8 @@ Regra de dependência: `core/` só importa `core/`; `games/` importa `core/model
 | `games/__init__.py` | registro de jogos e travas | `GAMES`, `load_game`, `load_rules(game, locks)`, `locked_reason` |
 | `games/cyber_sleuth_ce/` | dados (`data/game_data.json`), regras (`rules.py`), travas do Hacker's Memory, DNA, Mode Change (`__init__.py`) | `load()`, `make_rules()` |
 | `skill_reco.py` | skills recomendadas por papel (físico/mágico/suporte) | `recommend`, `default_presets`, `skill_sources` |
+| `field_guide.py` | Field Guide: para cada Digimon que falta, digiconverter, caminho a partir dos que o jogador tem (Dijkstra estimado), DNA/item, HM ou scan | `plan` |
+| `games/cyber_sleuth_ce/save.py` | lê o save do PC (cripto do DSCSTools e layout); o site faz o mesmo no navegador (`static/fieldguide.js`) | `read`, `decrypt`, `parse` |
 | `grinding/` | onde upar por capítulo (CS e HM); `data.py` = tabela com fontes, `en.py` = traduções | `recommend`, `by_chapter`, `multiplier`, `GAMES` |
 | `cli.py` | linha de comando | `python -m digimon_optimizer.cli --target X ...` |
 | `web/app.py` | rotas de página e API, cache de resultados | ver tabela da API |
@@ -94,8 +96,9 @@ Tree > Lilithmon" ou "Árvore de evoluções > Lilithmon". Não aparece no site.
 | `POST /api/{game}/optimize` | otimização (fluxo 1) |
 | `GET /api/skill-presets`, `POST /api/{game}/recommend-skills` | recomendador de skills |
 | `GET /api/grinding`, `GET /api/grinding/{game}?chapter=..` | onde upar |
+| `POST /api/{game}/field-guide` | `{obtained, scan, owned, hackers_memory}` (ids lidos do save no navegador) → como conseguir cada Digimon que falta |
 
-Páginas: `/`, `/optimizer`, `/skills`, `/grinding`, `/evolution-tree`, `/evolution-tree/{digimon}` (EN) e `/pt/...` (PT); `/lang/{lang}` troca
+Páginas: `/`, `/optimizer`, `/skills`, `/grinding`, `/field-guide`, `/evolution-tree`, `/evolution-tree/{digimon}` (EN) e `/pt/...` (PT); `/lang/{lang}` troca
 o idioma; endereços antigos só PT redirecionam (`LEGACY_PT`).
 
 ## Deploy

@@ -43,6 +43,74 @@ MODE_CHANGE = {
     "MagnaGarurumon (SV)": "MagnaGarurumon", "MagnaGarurumon": "MagnaGarurumon (SV)",
 }
 
+# Ordem e números do Field Guide do jogo (No. 001 a 341), da aba Field Guide da mesma planilha
+# (lá "Breakdramon"; aqui o nome dos dados, Brakedramon; o nome mostrado é sempre o dos dados). As 5 Agumon de DLC não têm número próprio.
+FIELD_GUIDE = (
+    "Kuramon", "Pabumon", "Punimon", "Botamon", "Poyomon", "Arcadiamon In-Tr.", "Koromon", "Tanemon",
+    "Tsunomon", "Tsumemon", "Tokomon", "Nyaromon", "Pagumon", "Yokomon", "Bukamon", "Motimon", "Wanyamon",
+    "Agumon", "Agumon (Blk)", "Arcadiamon Rookie", "Armadillomon", "Impmon", "Elecmon", "Otamamon", "Gaomon",
+    "Gazimon", "Gabumon", "Gabumon (Blk)", "Guilmon", "Kudamon", "Keramon", "Gotsumon", "Goblimon", "Gomamon",
+    "Syakomon", "Zubamon", "Solarmon", "Chuumon", "Terriermon", "Tentomon", "ToyAgumon", "Dracmon", "Dracomon",
+    "Dorumon", "Hagurumon", "Patamon", "Hackmon", "Palmon", "DemiDevimon", "Biyomon", "Falcomon", "FanBeemon",
+    "Veemon", "Salamon", "Betamon", "Hawkmon", "Mushroomon", "Monodramon", "Lalamon", "Lucemon", "Lunamon",
+    "Renamon", "Lopmon", "Wormmon", "IceDevimon", "Icemon", "Aquilamon", "Agunimon", "Arcadiamon Champion",
+    "Ankylomon", "Ikkakumon", "Wizardmon", "Lobomon", "Woodmon", "Airdramon", "ExVeemon", "Angemon", "Ogremon",
+    "Guardromon", "Guardromon (Gold)", "GaoGamon", "Kabuterimon", "ShellNumemon", "Gargomon", "Garurumon",
+    "Garurumon (Blk)", "Kyubimon", "Growlmon", "Kurisarimon", "Greymon", "Greymon (Blue)", "Clockmon",
+    "Kuwagamon", "Gekomon", "Geremon", "Coredramon (Blue)", "Coredramon (Green)", "GoldNumemon", "Golemon",
+    "Cyclonemon", "Sangloupmon", "Sunflowmon", "Seadramon", "Coelamon", "GeoGreymon", "Sukamon", "Starmon",
+    "Stingmon", "Strikedramon", "Zubaeagermon", "Socerimon", "Tankmon", "MudFrigimon", "Tyrannomon", "Gatomon",
+    "Devimon", "Turuiemon", "Togemon", "Dorugamon", "Nanimon", "Numemon", "Birdramon", "BaoHuckmon", "Bakemon",
+    "Veedramon", "Hudiemon", "PlatinumSukamon", "BlackGatomon", "Vegiemon", "Peckmon", "Meramon",
+    "Monochromon", "Frigimon", "Unimon", "Raptordramon", "Raremon", "Leomon", "Lekismon", "Reppamon",
+    "Waspmon", "MegaKabuterimon", "Arcadiamon Ultimate", "Antylamon", "Andromon", "Meteormon", "Infermon",
+    "Myotismon", "Wingdramon", "BurningGreymon", "AeroVeedramon", "Etemon", "Angewomon", "Okuwamon",
+    "Garudamon", "KendoGarurumon", "Gigadramon", "CatchMamemon", "CannonBeemon", "Groundramon", "GrapLeomon",
+    "Grademon", "Crescemon", "Cyberdramon", "Shakkoumon", "Cherrymon", "Silphymon", "SuperStarmon",
+    "SkullGreymon", "SkullSatamon", "Zudomon", "SaviorHuckmon", "Taomon", "Dragomon", "Chirinmon",
+    "Dinobeemon", "Digitamamon", "SkullMeramon", "Duramon", "ShogunGekomon", "Triceramon", "DoruGreymon",
+    "Knightmon", "Datamon", "Paildramon", "Panjyamon", "Pandamon", "Pumpkinmon", "Piximon", "HippoGryphonmon",
+    "Phantomon", "BlackKingNumemon", "BlueMeramon", "Vademon", "Whamon", "MagnaAngemon", "Volcanomon",
+    "Matadormon", "MachGaogamon", "Mamemon", "MegaSeadramon", "Megadramon", "WarGrowlmon", "MetalGreymon",
+    "MetalGreymon (Blue)", "MetalTyrannomon", "MetalMamemon", "Monzaemon", "Crowmon", "RizeGreymon", "Lilamon",
+    "Rapidmon", "Lillymon", "Lucemon FM", "LadyDevimon", "WereGarurumon", "WereGarurumon (Blk)", "Wisemon",
+    "Arcadiamon Mega", "Alphamon", "UlforceVeedramon", "Ebemon", "Imperialdramon DM", "Imperialdramon FM",
+    "Vikemon", "Valkyrimon", "Varodurumon", "VenomMyotismon", "WarGreymon", "Ophanimon", "Gaiomon",
+    "KaiserGreymon", "ChaosGallantmon", "Chaosdramon", "Gankoomon", "KingEtemon", "Kuzuhamon", "GranKuwagamon",
+    "GranDracmon", "GroundLocomon", "Gryphonmon", "Craniamon", "Kerpymon (Blk)", "Kerpymon (Good)",
+    "Goldramon", "SaberLeomon", "Sakuyamon", "Jesmon", "ShineGreymon", "ShineGreymon BM", "Justimon",
+    "Kentaurosmon", "Slayerdramon", "Seraphimon", "MegaGargomon", "Darkdramon", "TigerVespamon", "Titamon",
+    "TyrantKabuterimon", "Dianamon", "Diaboromon", "Creepymon", "Gallantmon", "Dynasmon", "Durandamon",
+    "Leopardmon", "Leopardmon LM", "Dorugoramon", "Neptunemon", "HiAndromon", "PileVolcamon", "Barbamon",
+    "BanchoLeomon", "Piedmon", "Puppetmon", "PlatinumNumemon", "BlackWarGreymon", "PrinceMamemon",
+    "Brakedramon", "Plesiomon", "HerculesKabuterimon", "Beelzemon", "Beelzemon BM", "Belphemon SM", "Hououmon",
+    "Magnadramon", "Boltmon", "MagnaGarurumon", "MagnaGarurumon (SV)", "Mastemon", "MarineAngemon",
+    "Minervamon", "MirageGaogamon", "MirageGaogamon BM", "Machinedramon", "Megidramon", "MetalEtemon",
+    "MetalGarurumon", "MetalGarurumon (Blk)", "MetalSeadramon", "Merukimon", "RustTyranomon", "Leviamon",
+    "Lilithmon", "Ravemon", "Ravemon BM", "Crusadermon", "Rosemon", "Rosemon BM", "Lotosmon", "Armageddemon",
+    "Arcadiamon Ultra", "Alphamon Ouryuken", "Imperialdramon PM", "Examon", "Omnimon", "Omnimon Zwart",
+    "Chaosmon", "Chaosmon VA", "Susanomon", "Gallantmon CM", "Belphemon RM", "Lucemon SM", "Flamedramon",
+    "Magnamon", "Rapidmon (Armor)", "Shoutmon", "OmniShoutmon", "Ryudamon", "Ginryumon", "Hisyaryumon",
+    "Ouryumon", "Apocalymon", "Sistermon Blanc", "Sistermon B (Awake.)", "Sistermon Ciel",
+    "Sistermon C (Awake.)", "Alphamon NX", "Crusadermon NX", "Leopardmon NX", "Omnimon NX", "Gallantmon NX",
+)
+# Os 3 Armor não digievoluem nem devolvem (ficam fora de species); só entram no Field Guide. Id = o do jogo.
+ARMOR = {"Flamedramon": "716", "Magnamon": "382", "Rapidmon (Armor)": "751"}
+
+
+def _field_guide(species: dict[str, Species]) -> list[dict]:
+    by_name: dict[str, str] = {}
+    for sid, s in species.items():
+        by_name.setdefault(s.name.lower(), sid)  # a primeira Agumon é a normal (as de DLC vêm depois)
+    out = []
+    for no, name in enumerate(FIELD_GUIDE, 1):
+        if name in ARMOR:
+            out.append({"no": no, "id": ARMOR[name], "name": name, "stage": "armor"})
+        else:
+            sid = by_name[name.lower()]  # a planilha às vezes muda maiúsculas (Zubaeagermon)
+            out.append({"no": no, "id": sid, "name": species[sid].name, "stage": species[sid].stage})
+    return out
+
 
 def _special(species: dict[str, Species]) -> dict[str, list[dict]]:
     by_name = {s.name: sid for sid, s in species.items()}
@@ -95,6 +163,7 @@ def load() -> GameData:
         skill_kinds=raw.get("skill_kinds", {}),
         locks={"hackers_memory": tuple(by_name[n] for n in HACKERS_MEMORY)},
         special=_special(species),
+        field_guide=_field_guide(species),
         support_skills=raw.get("support_skills", {}),
         signature_moves=raw.get("signature_moves", {}),
         own_skills={sid: {"support": s.get("support_skill"), "signature": list(s.get("signature_moves", {}))}

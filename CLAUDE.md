@@ -18,6 +18,7 @@ aceita outros jogos. Site: FastAPI (PT e EN) hospedado no Render (Docker, plano 
 | `src/digimon_optimizer/games/<jogo>/` | dados (`data/game_data.json`, gerado) e regras de cada jogo |
 | `src/digimon_optimizer/grinding/` | "Onde upar" (independente do otimizador) |
 | `src/digimon_optimizer/skill_reco.py` | recomendador de skills |
+| `src/digimon_optimizer/field_guide.py` | página Field Guide (o save é lido no navegador; formato em `games/cyber_sleuth_ce/save.py`) |
 | `src/digimon_optimizer/web/` | `app.py` (rotas e API), `i18n.py` (render), `strings.py` (textos PT/EN), `templates/`, `static/` |
 | `search-rs/src/main.rs` | A* em Rust (mesmo algoritmo do `search.py`) |
 | `scripts/` | gerar dados, inspecionar dados, mapa do repo |

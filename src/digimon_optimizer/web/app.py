@@ -27,7 +27,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, StringConstraints
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from digimon_optimizer import grinding, skill_reco
+from digimon_optimizer import field_guide, grinding, skill_reco
 from digimon_optimizer.core.fast import DEADLINE, SearchTimeout, find_binary
 from digimon_optimizer.core.present import group_steps, path_graph
 from digimon_optimizer.core.search import Query, optimize, training_unlocks
@@ -420,6 +420,23 @@ def _cached(game: str, key: tuple):
         "steps": group_steps(res, d),
         "graph": path_graph(res, d),
     }
+
+
+class FieldGuideRequest(BaseModel):
+    # lido do save no navegador (o arquivo não vem para o servidor): ids de espécie do jogo
+    obtained: list[int] = Field(default_factory=list, max_length=2000, description="espécies obtidas no Field Guide")
+    seen: list[int] = Field(default_factory=list, max_length=2000, description="espécies já vistas (sem obter)")
+    scan: dict[int, int] = Field(default_factory=dict, max_length=2000, description="espécie -> % de scan")
+    owned: list[int] = Field(default_factory=list, max_length=300, description="espécie de cada Digimon do jogador")
+    hackers_memory: bool = Field(False, description="já completou o Hacker's Memory")
+
+
+@app.post("/api/{game}/field-guide")
+def field_guide_endpoint(game: str, req: FieldGuideRequest, lang: str = "pt"):
+    """Para cada Digimon que falta no Field Guide, o jeito mais fácil de conseguir (ver field_guide.py)."""
+    _rules(game, i18n.lang_of(lang))
+    return field_guide.plan(game, {str(x) for x in req.obtained}, {str(k): v for k, v in req.scan.items()},
+                            {str(x) for x in req.owned}, req.hackers_memory, {str(x) for x in req.seen})
 
 
 @lru_cache(maxsize=8)

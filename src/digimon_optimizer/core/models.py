@@ -50,6 +50,9 @@ class GameData:
     # id -> lista de {"kind": "hm"} | {"kind": "item", "item", "hm_chapter"} | {"kind": "dna", "with": [ids]}
     #       | {"kind": "mode", "from": id}
     special: dict[str, list[dict]] = field(default_factory=dict)
+    # Field Guide do jogo, na ordem dele: [{"no", "id", "name", "stage"}]. Pode ter entradas fora de `species`
+    # (os Armor do Cyber Sleuth, stage "armor"). Vazio = o jogo não tem (a página usa as espécies).
+    field_guide: list[dict] = field(default_factory=list)
     # Só para mostrar no site (a busca não usa). Support Skill e skills próprias (Special Moves):
     # support_skills: id -> {"name", "desc", "desc_pt"}; signature_moves: id -> {..., "kind", "sp"};
     # own_skills: espécie -> {"support": id, "signature": [ids]}

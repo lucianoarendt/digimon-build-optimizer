@@ -3,7 +3,7 @@
 Os textos ficam em strings.py (chave -> (português, inglês)); aqui ficam head, header, footer e render.
 Os modelos em templates/ usam:
   {{chave}}        texto da tabela (pode ter HTML)
-  {{@url:pagina}}  endereço de uma página no idioma atual (home, optimizer, skills, grind, tree)
+  {{@url:pagina}}  endereço de uma página no idioma atual (home, optimizer, skills, grind, fieldguide, tree)
   {{@lang}}        pt-BR ou en
   {{@cdn}}         prefixo da CDN para imagens/vídeos pesados (vazio no PC): {{@cdn}}/static/img/...
   {{@head}} {{@header}} {{@footer}}  partes comuns a todas as páginas
@@ -45,7 +45,7 @@ LANGS = ("pt", "en")
 HTML_LANG = {"pt": "pt-BR", "en": "en"}
 LOCALE = {"pt": "pt-BR", "en": "en-US"}
 OG_LOCALE = {"pt": "pt_BR", "en": "en_US"}
-CSS_VERSION = 80
+CSS_VERSION = 81
 
 DEFAULT_LANG = "en"  # inglês na raiz; português em /pt/...
 # página -> endereço em cada idioma
@@ -54,6 +54,7 @@ ROUTES = {
     "optimizer": {"pt": "/pt/otimizador", "en": "/optimizer"},
     "skills": {"pt": "/pt/skills", "en": "/skills"},
     "grind": {"pt": "/pt/onde-upar", "en": "/grinding"},
+    "fieldguide": {"pt": "/pt/field-guide", "en": "/field-guide"},
     "tree": {"pt": "/pt/arvore", "en": "/evolution-tree"},
 }
 # endereços antigos (do site só em português) -> página em português
@@ -67,6 +68,7 @@ PAGES = {
     "optimizer": ("optimizer.html", "title.optimizer"),
     "skills": ("skills.html", "title.skills"),
     "grind": ("grind.html", "title.grind"),
+    "fieldguide": ("fieldguide.html", "title.fieldguide"),
     "tree": ("tree.html", "title.tree"),
     "notfound": ("404.html", "title.notfound"),  # sem rota: servida pelo handler de 404 do app.py
 }
@@ -122,7 +124,7 @@ _FIELD_LABELS = {
     "count_target_leveling": "opt.count_target", "avoid_training": "opt.avoid_training", "training_ok": "opt.train_ok",
     "chapter": "grind.chapter", "platinum_numemon": "grind.pn", "tactician_usbs": "grind.usb", "top": "err.f.top",
     "digimon": "err.f.digimon", "preset": "skills.preset", "side": "skills.side", "presets": "err.f.presets",
-    "name": "err.f.preset_name",
+    "name": "err.f.preset_name", "obtained": "err.f.save", "seen": "err.f.save", "scan": "err.f.save", "owned": "err.f.save",
 }
 _INT_ERRORS = {"int_parsing", "int_type", "int_from_float", "float_parsing", "float_type", "finite_number"}
 
@@ -420,6 +422,8 @@ def _footer(page: str, lang: str, sub: str = "") -> str:
     <nav class="foot-col foot-pages" aria-label="{t("foot.pages", lang)}">
       <h2>{t("foot.pages", lang)}</h2>
       <ul>{links}</ul>
+      <h2 class="foot-extra">{t("foot.extras", lang)}</h2>
+      <ul class="foot-extra"><li><a href="{page_url("fieldguide", lang)}">{t("foot.fieldguide", lang)}</a></li></ul>
     </nav>
     <div class="foot-col">
       <h2>{t("foot.data", lang)}</h2>

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="{{@lang}}">
+<head>
+{{@head}}
+</head>
+<body>
+{{@header}}
+<div class="page-head">
+  <h1 class="ti ti-par ti-ciel">{{fg.h1}}</h1>
+  <p class="sub">{{fg.sub}}</p>
+</div>
+
+<div class="narrow-page fg-page">
+<section class="card fg-load" id="fg-load">
+  <h2 class="ti ti-blanc">{{fg.load}}</h2>
+  <p>{{fg.where}}</p>
+  <div class="fg-path">
+    <code id="fg-dir">%LOCALAPPDATA%\BANDAI NAMCO Entertainment\Digimon Story Cyber Sleuth Complete Edition\Saved\SaveGames</code>
+    <button type="button" id="fg-copy">{{fg.copy}}</button>
+  </div>
+  <p class="muted">{{fg.slots}}</p>
+  <div class="fg-drop" id="fg-drop">
+    <label class="fg-pick">{{fg.pick}}<input id="fg-file" type="file" accept=".bin"></label>
+    <span class="muted">{{fg.drop}}</span>
+  </div>
+  <label class="inline"><input id="fg-hm" type="checkbox"> {{js.hackers_memory}}</label>
+  <p class="muted fg-private">{{fg.private}} {{fg.only_cs}}</p>
+  <p id="fg-msg" class="fg-msg" role="status" aria-live="polite"></p>
+</section>
+
+<div id="fg-out"></div>
+</div>
+
+{{@footer}}
+<script src="/static/fieldguide.js?v=6"></script>
+</body>
+</html>
