@@ -18,6 +18,7 @@ import re
 from html import escape
 from pathlib import Path
 
+from digimon_optimizer.web.pix import br_code, qr_svg
 from digimon_optimizer.web.strings import S
 
 TEMPLATES = Path(__file__).parent / "templates"
@@ -33,6 +34,8 @@ GITHUB = "https://github.com/lucianoarendt/digimon-build-optimizer"
 KOFI_URL = os.environ.get("KOFI_URL", "")  # ex.: https://ko-fi.com/<usuario>
 SPONSORS_URL = os.environ.get("SPONSORS_URL", "")  # ex.: https://github.com/sponsors/<usuario>
 PIX_KEY = os.environ.get("PIX_KEY", "")  # chave aleatória (nunca CPF, telefone ou e-mail); só na versão em português
+# o código do QR exige uma cidade; o nome que vai nele é BRAND (o app do banco mostra o nome registrado na chave)
+PIX_CITY = os.environ.get("PIX_CITY", "") or "BRASILIA"
 # CDN para as imagens e vídeos pesados da home: o jsDelivr serve o arquivo do GitHub no commit que está no ar.
 # O Render informa o commit em RENDER_GIT_COMMIT; sem ele (no PC), o próprio servidor serve. STATIC_CDN=0 desliga.
 _COMMIT = os.environ.get("RENDER_GIT_COMMIT", "")
@@ -42,7 +45,7 @@ LANGS = ("pt", "en")
 HTML_LANG = {"pt": "pt-BR", "en": "en"}
 LOCALE = {"pt": "pt-BR", "en": "en-US"}
 OG_LOCALE = {"pt": "pt_BR", "en": "en_US"}
-CSS_VERSION = 79
+CSS_VERSION = 80
 
 DEFAULT_LANG = "en"  # inglês na raiz; português em /pt/...
 # página -> endereço em cada idioma
@@ -359,6 +362,25 @@ def _header(page: str, lang: str, sub: str = "") -> str:
 </header>"""
 
 
+def _pix_dialog(key: str, lang: str) -> str:
+    """Janela do Pix: QR code para ler de outro aparelho e botões que copiam o código ou a chave."""
+    code = br_code(key, BRAND, PIX_CITY)
+
+    def copy(value: str, text: str, done: str, cls: str) -> str:
+        return (f'<button type="button" class="pix-copy {cls}" data-pix="{escape(value)}" '
+                f'data-done="{t(done, lang)}">{t(text, lang)}</button>')
+
+    return f"""<dialog class="pix-dialog" aria-labelledby="pix-t">
+        <form method="dialog"><button class="pix-close" aria-label="{t("js.pop_close", lang)}">&times;</button></form>
+        <h2 id="pix-t">{t("foot.pix_t", lang)}</h2>
+        <p>{t("foot.pix_p", lang)}</p>
+        {qr_svg(code, t("foot.pix_alt", lang))}
+        <p>{t("foot.pix_phone", lang)}</p>
+        {copy(code, "foot.pix_code", "foot.pix_code_done", "main")}
+        {copy(key, "foot.pix_key", "foot.pix_done", "plain")}
+      </dialog>"""
+
+
 def _support(lang: str) -> str:
     """Coluna "Apoie" do rodapé: Ko-fi, GitHub Sponsors e (em português) Pix. Vazia se nada estiver configurado."""
     pix = PIX_KEY if lang == "pt" else ""
@@ -372,10 +394,9 @@ def _support(lang: str) -> str:
         links.append(f'<a class="support-btn" href="{escape(SPONSORS_URL)}" target="_blank" rel="noopener">'
                      f'<span class="sup-ico heart" aria-hidden="true"></span>{t("foot.sponsors", lang)}</a>')
     if pix:
-        # botão no mesmo formato dos outros: copia a chave (que fica no title) e confirma no próprio botão
-        links.append(f'<button type="button" class="support-btn pix-copy" data-pix="{escape(pix)}" '
-                     f'data-done="{t("foot.pix_done", lang)}" title="{escape(pix)}">'
+        links.append(f'<button type="button" class="support-btn pix-open" aria-haspopup="dialog">'
                      f'<span class="sup-ico pix" aria-hidden="true"></span>{t("foot.pix", lang)}</button>')
+        links.append(_pix_dialog(pix, lang))
     return f"""    <div class="foot-col foot-support">
       <h2>{t("foot.support", lang)}</h2>
       <p>{t("foot.support_p", lang)}</p>
@@ -414,11 +435,18 @@ def _footer(page: str, lang: str, sub: str = "") -> str:
   </div>
 </footer>
 <script>
+// Pix: o botão abre a janela do QR code; clicar fora dela fecha
+document.querySelectorAll(".pix-open").forEach((b) => {{
+  const d = b.parentElement.querySelector(".pix-dialog");
+  b.addEventListener("click", () => d.showModal());
+  d.addEventListener("click", (e) => {{ if (e.target === d) d.close(); }});
+}});
 document.querySelectorAll(".pix-copy").forEach((b) => b.addEventListener("click", async () => {{
   try {{ await navigator.clipboard.writeText(b.dataset.pix); }} catch (e) {{ prompt("Pix", b.dataset.pix); return; }}
-  const txt = b.lastChild.textContent;
-  b.lastChild.textContent = b.dataset.done; b.classList.add("ok");
-  setTimeout(() => {{ b.lastChild.textContent = txt; b.classList.remove("ok"); }}, 2000);
+  b.dataset.txt ??= b.textContent;
+  b.textContent = b.dataset.done; b.classList.add("ok");
+  clearTimeout(b._volta);
+  b._volta = setTimeout(() => {{ b.textContent = b.dataset.txt; b.classList.remove("ok"); }}, 2000);
 }}));
 // troca de idioma: leva junto a busca e o # da página (a árvore atualiza o next com o Digimon aberto)
 document.querySelectorAll("[data-lang-switch]").forEach((a) => a.addEventListener("click", () => {{
