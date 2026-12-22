@@ -1115,7 +1115,7 @@ html.tema-sistermon .dicon { border-radius: 10px; }
 .dex-dot.now { background: var(--dx-cyan); border-color: var(--dx-cyan); }
 .dex-dot.got { background: #2c5d8a; }
 .dex-dot.conv { background: #4a8fb0; border-color: var(--dx-cyan); box-shadow: 0 0 6px rgba(73, 211, 255, .8); }
-.dex-dot.devo { background: #b08a2c; border-color: #ffc94a; box-shadow: 0 0 6px rgba(255, 201, 74, .8); }
+.dex-dot.devo { background: #6e5a2a; border-color: rgba(255, 201, 74, .55); }
 .dex-dot.seen { background: #3a4a5c; }
 .dex-dot.miss { background: transparent; border-style: dashed; }
 .dex-body { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 14px; padding: 12px 18px 18px; align-items: start; }
@@ -1136,11 +1136,11 @@ html.tema-sistermon .dicon { border-radius: 10px; }
 .dex-tile.conv button { background: rgba(14, 40, 68, .95); border-color: var(--dx-cyan); box-shadow: 0 0 10px rgba(73, 211, 255, .4), inset 0 0 12px rgba(73, 211, 255, .15); }
 .dex-tile.conv .dex-ico { filter: brightness(0) invert(.75) sepia(1) hue-rotate(160deg) saturate(2.5) drop-shadow(0 0 4px rgba(73, 211, 255, .8)); opacity: .85; }
 .dex-tile.conv .dex-name { color: var(--dx-cyan); font-weight: 600; }
-/* sai só devolvendo (0 batalhas): silhueta dourada brilhando e seta para baixo */
-.dex-tile.devo button { background: rgba(48, 36, 10, .9); border-color: #ffc94a; box-shadow: 0 0 10px rgba(255, 201, 74, .4), inset 0 0 12px rgba(255, 201, 74, .15); }
-.dex-tile.devo .dex-ico { filter: brightness(0) invert(.7) sepia(1) saturate(3) drop-shadow(0 0 4px rgba(255, 201, 74, .8)); opacity: .85; }
-.dex-tile.devo .dex-name { color: #ffc94a; font-weight: 600; }
-.dex-devo { position: absolute; top: 2px; right: 6px; font-size: 10px; color: #ffc94a; }
+/* sai só devolvendo (0 batalhas): discreto, sem brilho (menos que o ciano de digiconverter): borda e silhueta douradas apagadas e seta para baixo */
+.dex-tile.devo button { border-color: rgba(255, 201, 74, .4); }
+.dex-tile.devo .dex-ico { filter: brightness(0) invert(.55) sepia(1) saturate(1.6); opacity: .6; }
+.dex-tile.devo .dex-name { color: rgba(255, 214, 120, .75); }
+.dex-devo { position: absolute; top: 2px; right: 6px; font-size: 10px; color: rgba(255, 201, 74, .7); }
 /* só visto: silhueta cinza discreta, sem brilho, olho apagado no canto */
 .dex-tile.seen button { background: rgba(10, 24, 42, .85); }
 .dex-tile.seen .dex-ico { filter: brightness(0) invert(.55); opacity: .35; }
@@ -1161,8 +1161,8 @@ html.tema-sistermon .dicon { border-radius: 10px; }
   background: radial-gradient(circle, rgba(73, 211, 255, .25), rgba(10, 26, 46, .9) 70%); }
 .dex-big { width: 64px; height: 64px; }
 .dex-frame.conv .dex-big { filter: brightness(0) invert(.75) sepia(1) hue-rotate(160deg) saturate(2.5) drop-shadow(0 0 5px rgba(73, 211, 255, .8)); opacity: .85; }
-.dex-frame.devo { border-color: #ffc94a; background: radial-gradient(circle, rgba(255, 201, 74, .25), rgba(30, 24, 10, .9) 70%); }
-.dex-frame.devo .dex-big { filter: brightness(0) invert(.7) sepia(1) saturate(3) drop-shadow(0 0 5px rgba(255, 201, 74, .8)); opacity: .85; }
+.dex-frame.devo { border-color: rgba(255, 201, 74, .45); }
+.dex-frame.devo .dex-big { filter: brightness(0) invert(.55) sepia(1) saturate(1.6); opacity: .65; }
 .dex-frame.seen { border-color: var(--dx-line); background: rgba(10, 24, 42, .85); }
 .dex-frame.seen .dex-big { filter: brightness(0) invert(.55); opacity: .35; }
 .dex-frame.miss { border-style: dashed; border-color: var(--dx-line); background: rgba(4, 10, 20, .6); }
