@@ -85,6 +85,7 @@ Tree > Lilithmon" ou "Árvore de evoluções > Lilithmon". Não aparece no site.
 
 | Rota | Uso |
 |---|---|
+| `GET /api/health` | `{"status":"ok"}`, para o ping do cron que mantém o Render acordado (não carrega dados do jogo) |
 | `GET /api/games` | jogos disponíveis |
 | `GET /api/{game}/species` | lista para o seletor (id, nome, estágio) |
 | `GET /api/{game}/skills` | nomes das skills |
