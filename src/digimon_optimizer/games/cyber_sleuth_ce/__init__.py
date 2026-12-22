@@ -94,8 +94,19 @@ FIELD_GUIDE = (
     "Ouryumon", "Apocalymon", "Sistermon Blanc", "Sistermon B (Awake.)", "Sistermon Ciel",
     "Sistermon C (Awake.)", "Alphamon NX", "Crusadermon NX", "Leopardmon NX", "Omnimon NX", "Gallantmon NX",
 )
-# Os 3 Armor não digievoluem nem devolvem (ficam fora de species); só entram no Field Guide. Id = o do jogo.
+# Os 3 Armor ficam fora de species (o otimizador não os usa); só entram no Field Guide. Id = o do jogo.
 ARMOR = {"Flamedramon": "716", "Magnamon": "382", "Rapidmon (Armor)": "751"}
+# Como se chega a cada Armor: digievolução com um Digi-Egg (item), a partir de um destes Digimon, com estes
+# requisitos. Dados do jogo via DigiPathFinder (game_data.json, digiData 716/382/751: neighBours.prev e
+# conditions, com "Other" = o Digi-Egg). Não há volta: Armor não devolve nem digievolui.
+ARMOR_EVOLUTION = {
+    "716": {"egg": "Digi-Egg of Courage", "from": ["114"],
+            "req": {"level": 14, "atk": 40, "spd": 40, "cam": 25}},
+    "382": {"egg": "Digi-Egg of Miracles", "from": ["114", "760"],
+            "req": {"level": 60, "atk": 120, "def": 145, "abi": 80, "cam": 50}},
+    "751": {"egg": "Digi-Egg of Destiny", "from": ["701", "760"],
+            "req": {"level": 50, "atk": 100, "def": 120, "int": 120, "abi": 40, "cam": 50}},
+}
 
 
 def _field_guide(species: dict[str, Species]) -> list[dict]:
@@ -105,7 +116,7 @@ def _field_guide(species: dict[str, Species]) -> list[dict]:
     out = []
     for no, name in enumerate(FIELD_GUIDE, 1):
         if name in ARMOR:
-            out.append({"no": no, "id": ARMOR[name], "name": name, "stage": "armor"})
+            out.append({"no": no, "id": ARMOR[name], "name": name, "stage": "armor", "armor": ARMOR_EVOLUTION[ARMOR[name]]})
         else:
             sid = by_name[name.lower()]  # a planilha às vezes muda maiúsculas (Zubaeagermon)
             out.append({"no": no, "id": sid, "name": species[sid].name, "stage": species[sid].stage})

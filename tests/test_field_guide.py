@@ -111,7 +111,10 @@ def test_field_guide_order():
     assert fg[0]["name"] == "Kuramon" and fg[-1]["name"] == "Gallantmon NX"
     assert [e["name"] for e in fg if e["stage"] == "armor"] == ["Flamedramon", "Magnamon", "Rapidmon (Armor)"]
     r = field_guide.plan(GAME, set(), {}, set())
-    assert r["total"] == 341 and {m["how"] for m in r["missing"] if m["stage"] == "armor"} == {"scan"}
+    assert r["total"] == 341 and {m["how"] for m in r["missing"] if m["stage"] == "armor"} == {"armor"}
+    mag = next(m for m in r["missing"] if m["name"] == "Magnamon")
+    names = r["names"]
+    assert mag["egg"] == "Digi-Egg of Miracles" and {names[s["id"]] for s in mag["sources"]} == {"Veemon", "Guardromon (Gold)"}
 
 
 def test_plan_devolve_and_hm():

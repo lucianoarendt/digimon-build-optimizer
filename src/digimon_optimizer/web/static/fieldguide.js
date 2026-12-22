@@ -134,7 +134,7 @@
   }
 
   // ---------- mostrar ----------
-  const GROUPS = ["convert", "path", "special", "hm", "scan"];
+  const GROUPS = ["convert", "path", "armor", "special", "hm", "scan"];
   let filter = "";
 
   function stage(st) { return `<span class="fg-stage">${STAGE_NAMES[st] || st}</span>`; }
@@ -157,6 +157,17 @@
     }).filter(Boolean).join(" · ");
   }
 
+  // Armor: Digi-Egg (onde achar depende do jogo escolhido), Digimon de origem e requisitos
+  const EGG_KEY = { "Digi-Egg of Courage": "courage", "Digi-Egg of Miracles": "miracles", "Digi-Egg of Destiny": "destiny" };
+  const REQ_NAMES = { level: "Lv.", atk: "ATK", def: "DEF", int: "INT", spd: "SPD", abi: "ABI", cam: "CAM" };
+  function armor(m, names) {
+    const src = m.sources.map((s) => `<span class="fg-node${s.owned ? " fg-target" : ""}" title="${esc(names[s.id])}${s.owned ? ` (${esc(t("fg_you_have"))})` : ""}">${icon(s.id)}</span>`).join(`<span class="fg-arrow">/</span>`);
+    const egg = `<span class="fg-req" title="${esc(t(`fg_egg_${EGG_KEY[m.egg]}_${side}`))}">${esc(m.egg)}</span>`;
+    const reqs = Object.entries(m.req).map(([k, v]) => `<span class="fg-req">${REQ_NAMES[k]} ${v}</span>`).join("");
+    return { src, egg, reqs, where: t(`fg_egg_${EGG_KEY[m.egg]}_${side}`),
+      from: m.sources.map((s) => esc(names[s.id]) + (s.owned ? ` (${t("fg_you_have")})` : "")).join(t("fg_or")) };
+  }
+
   function row(m, names) {
     const tree = `${R.tree}#${encodeURIComponent(m.name)}`;
     let meta = [], extra = "", links = `<a href="${tree}">${t("fg_tree")}</a>`;
@@ -170,6 +181,12 @@
       if (m.also.length) req.push(`<span class="fg-req fg-good" title="${esc(m.also.map((x) => names[x]).join(", "))}">${m.also.length === 1 ? t("fg_also1") : t("fg_also", { n: m.also.length })}</span>`);
       extra = chain(m, names) + (req.length ? `<div class="fg-reqs">${req.join("")}</div>` : "");
       if (m.exp) links = `<a href="${R.optimizer}?${new URLSearchParams({ alvo: m.name, de: names[m.origin] })}">${t("fg_exact")}</a> · ${links}`;
+    } else if (m.how === "armor") {
+      const a = armor(m, names);
+      meta.push(t("fg_armor_from", { x: a.from }));
+      extra = `<div class="fg-chain">${a.src}<span class="fg-arrow up">↑</span>${a.egg}</div><div class="fg-reqs">${a.reqs}</div>
+        <div class="fg-reqs fg-where">${t("fg_egg_where")} ${esc(a.where)}</div>`;
+      links = `<a href="${R.tree}#${encodeURIComponent(names[m.sources[0].id])}">${t("fg_tree_of", { x: esc(names[m.sources[0].id]) })}</a>`;
     } else if (m.how === "special") {
       const sp = special(m, names);
       if (sp) meta.push(sp);
@@ -252,6 +269,7 @@
       if (m.how === "convert") line = t("fg_scan", { x: m.scan });
       else if (m.how === "path") line = `${m.exp ? t("fg_exp", { x: fmt(m.exp) }) : t("fg_no_exp")} · ${t("fg_from_owned", { x: esc(result.names[m.origin]) })}${chain(m, result.names)}`;
       else if (m.how === "special") line = special(m, result.names);
+      else if (m.how === "armor") { const a = armor(m, result.names); line = `${esc(m.egg)} · ${t("fg_armor_from", { x: a.from })}<div class="fg-chain">${a.src}<span class="fg-arrow up">↑</span></div>`; }
       else if (m.how === "scan" && m.scan) line = t("fg_scan", { x: m.scan });
       how = `<div class="dex-how"><b>${label}</b>${line ? `<div>${line}</div>` : ""}<button type="button" class="link" data-goto="${esc(e.id)}">${t("fg_see_how")}</button></div>`;
     }

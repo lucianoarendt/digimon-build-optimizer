@@ -1064,6 +1064,7 @@ html.tema-sistermon .dicon { border-radius: 10px; }
 .fg-arrow.up { color: var(--start); }
 .fg-arrow small { margin: 0; font-size: 10px; font-weight: 600; color: var(--muted); }
 .fg-req { font-size: 12px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); }
+.fg-where { font-size: 13px; color: var(--muted); }
 .fg-req.fg-warn { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 45%, var(--line)); }
 .fg-req.fg-good { color: var(--start); border-color: color-mix(in srgb, var(--start) 45%, var(--line)); }
 @media (max-width: 640px) {

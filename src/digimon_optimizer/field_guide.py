@@ -113,6 +113,11 @@ def plan(game: str, obtained: set[str], scan: dict[str, int], owned: set[str], h
         item: dict = {"id": sid, "name": e["name"], "stage": e["stage"], "scan": scan.get(sid, 0)}
         if scan.get(sid, 0) >= 100:
             item["how"] = "convert"
+        elif "armor" in e:  # Armor: Digi-Egg + um dos Digimon de origem (que ele tem, ou o mais barato de alcançar)
+            a = e["armor"]
+            srcs = sorted(a["from"], key=lambda f: (f not in owned, dist.get(f, 1 << 62)))
+            item.update(how="armor", egg=a["egg"], req=a["req"],
+                        sources=[{"id": f, "owned": f in owned, "reach": f in dist} for f in srcs])
         elif sid in dist:
             steps = []
             cur = sid
@@ -133,10 +138,10 @@ def plan(game: str, obtained: set[str], scan: dict[str, int], owned: set[str], h
             item["how"] = "hm"
         elif sp is not None and sp.special_requirement:
             item.update(how="special", special=d.special.get(sid, []))
-        else:  # inclui os Armor, que só vêm por scan e digiconversão
+        else:
             item["how"] = "scan"
         items.append(item)
-    order = {"convert": 0, "path": 1, "special": 2, "hm": 3, "scan": 4}
+    order = {"convert": 0, "path": 1, "armor": 2, "special": 3, "hm": 4, "scan": 5}
     items.sort(key=lambda x: (order[x["how"]], x.get("exp", 0), -x["scan"]))
     seen = seen or set()
     return {
