@@ -344,8 +344,9 @@ def _evolutions(game: str, lang: str = "en") -> dict:
             "name": s.name, "slug": slugs[s.id], "stage": s.stage, "max_level": s.max_level, "memory": s.memory,
             "attribute": s.attribute, "type": s.type,
             "requirements": s.requirements, "special": s.special_requirement,
-            # o que o requisito especial pede (item, DNA, Mode Change...) e se a espécie exige o Hacker's Memory
-            "special_detail": d.special.get(s.id, []),
+            # o que o requisito especial pede (item, DNA, Mode Change...), onde conseguir e com que fontes;
+            # e se a espécie exige o Hacker's Memory
+            "special_detail": tree_page.special_detail(d, s.id, lang),
             "hackers_memory": s.id in d.locks.get("hackers_memory", ()),
             "to": [x for x in s.evolves_to if x in d.species],
             "from": [x for x in s.evolves_from if x in d.species],

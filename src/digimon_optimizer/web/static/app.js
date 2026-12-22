@@ -336,6 +336,7 @@ function stepText(s) {
   if (s.action === "finish") return h + t("step_done");
   h += t(s.action === "evolve" ? "step_evolve" : "step_devolve", { x: named(s.to, s.to_id) });
   if (s.cam_required > 0) h += ` <span class="cam-badge">CAM ${s.cam_required}</span>`;
+  if (s.item) h += ` <span class="badge">${esc(s.item)}</span>`;
   return h;
 }
 

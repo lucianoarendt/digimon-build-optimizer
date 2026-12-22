@@ -115,6 +115,7 @@ def test_field_guide_order():
     mag = next(m for m in r["missing"] if m["name"] == "Magnamon")
     names = r["names"]
     assert mag["egg"] == "Digi-Egg of Miracles" and {names[s["id"]] for s in mag["sources"]} == {"Veemon", "Guardromon (Gold)"}
+    assert "Kazuyoshi" in mag["where"]["hm"]["en"] and mag["req"]["abi"] == 80
 
 
 def test_plan_devolve_and_hm():

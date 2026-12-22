@@ -113,10 +113,14 @@ def plan(game: str, obtained: set[str], scan: dict[str, int], owned: set[str], h
         item: dict = {"id": sid, "name": e["name"], "stage": e["stage"], "scan": scan.get(sid, 0)}
         if scan.get(sid, 0) >= 100:
             item["how"] = "convert"
-        elif "armor" in e:  # Armor: Digi-Egg + um dos Digimon de origem (que ele tem, ou o mais barato de alcançar)
-            a = e["armor"]
-            srcs = sorted(a["from"], key=lambda f: (f not in owned, dist.get(f, 1 << 62)))
-            item.update(how="armor", egg=a["egg"], req=a["req"],
+        elif sp is not None and sp.stage == "armor":
+            # Armor: Digi-Egg (não é gasto) + um dos Digimon de origem (que ele tem, ou o mais barato de alcançar).
+            # Vem antes de "path" porque o ovo existe nos dois jogos, e a trava de item do grafo é a dos Espíritos.
+            it = next(k for k in d.special.get(sid, ()) if k["kind"] == "item")
+            srcs = sorted(sp.evolves_from, key=lambda f: (f not in owned, dist.get(f, 1 << 62)))
+            where = {w["game"]: {"pt": w["pt"], "en": w["en"]} for w in it["where"]}
+            item.update(how="armor", egg=it["item"], req=dict(sp.requirements),
+                        where={"cs": where["Cyber Sleuth"], "hm": where["Hacker's Memory"]},
                         sources=[{"id": f, "owned": f in owned, "reach": f in dist} for f in srcs])
         elif sid in dist:
             steps = []

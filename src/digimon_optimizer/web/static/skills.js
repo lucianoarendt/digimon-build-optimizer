@@ -2,7 +2,7 @@ const GAME = "cyber_sleuth_ce";
 const $ = (id) => document.getElementById(id);
 const R = I18N.routes;
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const STAGE = { baby: "Baby", in_training: "In-Training", rookie: "Rookie", champion: "Champion", ultimate: "Ultimate", mega: "Mega", ultra: "Ultra" };
+const STAGE = { baby: "Baby", in_training: "In-Training", rookie: "Rookie", champion: "Champion", ultimate: "Ultimate", mega: "Mega", ultra: "Ultra", armor: "Armor" };
 const STORE = `dbo:skill-presets-v2:${GAME}`;
 const OLD_STORE = `dbo:skill-presets:${GAME}`;  // formato antigo: {todos, fisico, magico, suporte}
 let defaults = null, state = null, editing = null, skillNames = new Set(), last = null;

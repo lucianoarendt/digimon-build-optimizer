@@ -158,13 +158,13 @@
   }
 
   // Armor: Digi-Egg (onde achar depende do jogo escolhido), Digimon de origem e requisitos
-  const EGG_KEY = { "Digi-Egg of Courage": "courage", "Digi-Egg of Miracles": "miracles", "Digi-Egg of Destiny": "destiny" };
   const REQ_NAMES = { level: "Lv.", atk: "ATK", def: "DEF", int: "INT", spd: "SPD", abi: "ABI", cam: "CAM" };
   function armor(m, names) {
     const src = m.sources.map((s) => `<span class="fg-node${s.owned ? " fg-target" : ""}" title="${esc(names[s.id])}${s.owned ? ` (${esc(t("fg_you_have"))})` : ""}">${icon(s.id)}</span>`).join(`<span class="fg-arrow">/</span>`);
-    const egg = `<span class="fg-req" title="${esc(t(`fg_egg_${EGG_KEY[m.egg]}_${side}`))}">${esc(m.egg)}</span>`;
+    const where = m.where[side][I18N.lang] || m.where[side].en;
+    const egg = `<span class="fg-req" title="${esc(where)}">${esc(m.egg)}</span>`;
     const reqs = Object.entries(m.req).map(([k, v]) => `<span class="fg-req">${REQ_NAMES[k]} ${v}</span>`).join("");
-    return { src, egg, reqs, where: t(`fg_egg_${EGG_KEY[m.egg]}_${side}`),
+    return { src, egg, reqs, where,
       from: m.sources.map((s) => esc(names[s.id]) + (s.owned ? ` (${t("fg_you_have")})` : "")).join(t("fg_or")) };
   }
 
@@ -186,7 +186,7 @@
       meta.push(t("fg_armor_from", { x: a.from }));
       extra = `<div class="fg-chain">${a.src}<span class="fg-arrow up">↑</span>${a.egg}</div><div class="fg-reqs">${a.reqs}</div>
         <div class="fg-reqs fg-where">${t("fg_egg_where")} ${esc(a.where)}</div>`;
-      links = `<a href="${R.tree}#${encodeURIComponent(names[m.sources[0].id])}">${t("fg_tree_of", { x: esc(names[m.sources[0].id]) })}</a>`;
+      links = `<a href="${tree}">${t("fg_how_sources")}</a>`;
     } else if (m.how === "special") {
       const sp = special(m, names);
       if (sp) meta.push(sp);
@@ -273,7 +273,7 @@
       else if (m.how === "scan" && m.scan) line = t("fg_scan", { x: m.scan });
       how = `<div class="dex-how"><b>${label}</b>${line ? `<div>${line}</div>` : ""}<button type="button" class="link" data-goto="${esc(e.id)}">${t("fg_see_how")}</button></div>`;
     }
-    const tree = e.stage === "armor" ? "" : `<a href="${R.tree}#${encodeURIComponent(e.name)}">${t("fg_tree")}</a>`;
+    const tree = `<a href="${R.tree}#${encodeURIComponent(e.name)}">${t("fg_tree")}</a>`;
     $("dex-card").innerHTML = `
       <div class="dex-card-top"><div class="dex-frame ${k}">${k === "miss" ? `<span class="dex-big dex-q" aria-hidden="true">?</span>` : icon(e.id, "dex-big")}</div>
         <div><div class="dex-no">No.${no3(e.no)}</div><h3>${esc(e.name)}</h3><div class="dex-status ${k}">${status}</div></div></div>
