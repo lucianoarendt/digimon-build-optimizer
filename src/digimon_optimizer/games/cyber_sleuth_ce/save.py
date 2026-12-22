@@ -3,16 +3,21 @@
 O site lê o save no navegador (`web/static/fieldguide.js`), sem enviar o arquivo; este módulo é a mesma leitura
 em Python, usada nos testes e para conferir o JS. Onde fica o save no Windows:
   %LOCALAPPDATA%\\BANDAI NAMCO Entertainment\\Digimon Story Cyber Sleuth Complete Edition\\Saved\\SaveGames\\<id Steam>\\
-  0000.bin = slot 1, 0001.bin = slot 2 (os slot_*.bin são só o resumo da tela de carregar).
+  0000.bin = primeiro slot, 0001.bin = segundo (os slot_*.bin são só o resumo da tela de carregar).
+  Cada arquivo guarda os dois jogos: Cyber Sleuth e Hacker's Memory.
 
 Criptografia: algoritmo do DSCSTools (github.com/SydMontague/DSCSTools, MVGLTools/SaveFile.cpp, MIT), com as
 divisões por "número mágico" do original escritas como / e %. A chave depende do nome do arquivo; os saves de
 jogo usam "@Lilimon". Dois passos: rotação de bits em blocos de 16 bytes e XOR com soma acumulada.
 
-Layout (lado Cyber Sleuth; igual ao do Switch, ver github.com/AnalogMan151/DigimonSaveEditor):
-  0x009CC  Field Guide: pares (id u32, estado u32) até id 0. Bit 1 = obtido; bit 0 = visto.
+Layout (igual ao do Switch, ver github.com/AnalogMan151/DigimonSaveEditor):
+  0x009CC  Field Guide, um só para os dois jogos: pares (id u32, estado u32) até id 0. Bit 1 = obtido; bit 0 = visto.
+  Lado Cyber Sleuth (o lado Hacker's Memory é igual, 0x61790 bytes adiante):
   0x0B010  Digiconversão: pares (id u16, % de scan u16), até 200%.
-  0x0B650  Digimon do jogador: 300 vagas de 0x240 bytes. +0x00 ocupada (bit 0), +0x10 espécie, +0x20 apelido.
+  0x0B650  Banco: 300 vagas de 0x240 bytes. +0x00 ocupada (bit 0), +0x10 espécie, +0x20 apelido.
+  0x35954  DigiFarm: 50 vagas de 0x244 bytes. +0x00 ocupada (bit 0), +0x14 espécie, +0x24 apelido.
+  0x3CA9C  Time: 11 vagas de 0x240 bytes, como o banco.
+  Vaga liberada fica com os dados antigos e só o bit 0 desligado.
 """
 from __future__ import annotations
 
@@ -29,6 +34,13 @@ SCAN = 0xB010
 DIGIMON = 0xB650
 DIGIMON_SLOTS = 300
 DIGIMON_SIZE = 0x240
+FARM, FARM_SLOTS, FARM_SIZE = 0x35954, 50, 0x244
+PARTY, PARTY_SLOTS = 0x3CA9C, 11
+HM_SHIFT = 0x61790  # lado Hacker's Memory = lado Cyber Sleuth + isto
+SIDES = {"cs": 0, "hm": HM_SHIFT}
+# (início, vagas, tamanho da vaga, posição da espécie) de cada lugar onde o jogador guarda Digimon
+_HOLDERS = ((PARTY, PARTY_SLOTS, DIGIMON_SIZE, 0x10), (DIGIMON, DIGIMON_SLOTS, DIGIMON_SIZE, 0x10),
+            (FARM, FARM_SLOTS, FARM_SIZE, 0x14))
 
 OBTAINED = 2
 SEEN = 1
@@ -100,8 +112,8 @@ class SaveInfo:
     owned: list[tuple[int, str]] = field(default_factory=list)  # (espécie, apelido) de cada Digimon do jogador
 
 
-def parse(plain: bytes) -> SaveInfo:
-    """Lê o save já decifrado. ValueError se não parecer um save do Cyber Sleuth CE."""
+def parse(plain: bytes, side: str = "cs") -> SaveInfo:
+    """Lê o save já decifrado, do lado `side` ("cs" ou "hm"). ValueError se não parecer um save do CE."""
     if len(plain) != SIZE or struct.unpack_from("<I", plain, FIELD_GUIDE)[0] != 2:
         raise ValueError("Não parece um save do Cyber Sleuth CE (escolha o 0000.bin ou 0001.bin)")
     out = SaveInfo()
@@ -113,18 +125,26 @@ def parse(plain: bytes) -> SaveInfo:
         if state & SEEN:
             out.seen.add(sid)
         o += 8
-    o = SCAN
-    while (sid := struct.unpack_from("<H", plain, o)[0]) and o < DIGIMON:
+    shift = SIDES[side]
+    o = SCAN + shift
+    while (sid := struct.unpack_from("<H", plain, o)[0]) and o < DIGIMON + shift:
         out.scan[sid] = struct.unpack_from("<H", plain, o + 2)[0]
         o += 4
-    for k in range(DIGIMON_SLOTS):
-        o = DIGIMON + k * DIGIMON_SIZE
-        if plain[o] & 1:
-            sid = struct.unpack_from("<I", plain, o + 0x10)[0]
-            nick = plain[o + 0x20:o + 0x40].split(b"\0")[0].decode("utf-8", "replace")
-            out.owned.append((sid, nick))
+    for start, slots, size, sp in _HOLDERS:
+        for k in range(slots):
+            o = start + shift + k * size
+            if plain[o] & 1:
+                sid = struct.unpack_from("<H", plain, o + sp)[0]
+                nick = plain[o + sp + 0x10:o + sp + 0x30].split(b"\0")[0].decode("utf-8", "replace")
+                out.owned.append((sid, nick))
     return out
 
 
-def read(data: bytes) -> SaveInfo:
-    return parse(decrypt(data))
+def has_side(plain: bytes, side: str) -> bool:
+    """O jogo `side` já começou neste slot (tem Digimon ou scan)?"""
+    info = parse(plain, side)
+    return bool(info.owned) or any(info.scan.values())
+
+
+def read(data: bytes, side: str = "cs") -> SaveInfo:
+    return parse(decrypt(data), side)

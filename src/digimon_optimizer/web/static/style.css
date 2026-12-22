@@ -1038,6 +1038,11 @@ html.tema-sistermon .dicon { border-radius: 10px; }
 .fg-jump a:hover { border-color: var(--accent); }
 .fg-jump b { color: var(--accent); margin-left: 2px; }
 .fg-change { position: absolute; top: 18px; right: 18px; }
+.fg-game { display: inline-flex; margin-top: 4px; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); }
+.fg-game-btn { margin: 0; border: 0; border-radius: 999px; padding: 6px 14px; background: none; color: var(--muted); font-weight: 600; font-size: 13px; }
+.fg-game-btn[aria-pressed=true] { background: var(--accent); color: var(--accent-ink); }
+.fg-game-btn:disabled { opacity: .45; cursor: not-allowed; }
+.fg-sum .fg-game-note { margin: 8px 0 0; font-size: 13px; }
 .fg-filter { max-width: 320px; }
 .fg-group h2 { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
 .fg-n { font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }

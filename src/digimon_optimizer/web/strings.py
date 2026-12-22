@@ -316,15 +316,19 @@ S: dict[str, tuple[str, str]] = {
     "fg.where": ("No PC (Steam), o save fica nesta pasta. Cole o endereço na barra da janela de abrir arquivo:",
                  "On PC (Steam), your save is in this folder. Paste the address into the open file window's bar:"),
     "fg.copy": ("Copiar", "Copy"),
-    "fg.slots": ("Dentro dela há uma pasta com números. <b>0000.bin</b> é o slot 1 e <b>0001.bin</b> o slot 2.",
-                 "Inside it there's a folder named with numbers. <b>0000.bin</b> is slot 1 and <b>0001.bin</b> is slot 2."),
+    "fg.slots": ("Dentro dela há uma pasta com números. <b>0000.bin</b> é o primeiro slot e <b>0001.bin</b> o segundo.",
+                 "Inside it there's a folder named with numbers. <b>0000.bin</b> is the first slot and <b>0001.bin</b> the second."),
     "fg.pick": ("Escolher o save", "Choose save file"),
     "fg.drop": ("ou arraste o arquivo para cá", "or drop the file here"),
     "fg.private": ("O arquivo é lido aqui no seu navegador e não é enviado. Só a lista de Digimon vai para o site, "
                    "e nada é gravado no save.",
                    "The file is read right here in your browser and never uploaded. Only the Digimon list goes to the "
                    "site, and nothing is written to the save."),
-    "fg.only_cs": ("Lê o Field Guide do lado Cyber Sleuth.", "Reads the Cyber Sleuth side's Field Guide."),
+    "fg.only_cs": ("Lê o Cyber Sleuth e o Hacker's Memory: depois de abrir, escolha o jogo.", "Reads Cyber Sleuth and Hacker's Memory: pick the game after opening it."),
+    "js.fg_game": ("Jogo", "Game"),
+    "js.fg_hm_empty": ("Este save ainda não tem progresso no Hacker's Memory.", "This save has no Hacker's Memory progress yet."),
+    "js.fg_hm_note": ("O Field Guide é um só para os dois jogos. Aqui entram o scan e os Digimon que você tem no Hacker's Memory.",
+                      "Both games share one Field Guide. This uses your Hacker's Memory scans and Digimon."),
     "js.fg_copy": ("Copiar", "Copy"),
     "js.fg_reading": ("Lendo o save…", "Reading the save…"),
     "js.fg_bad_size": ("Este arquivo não é um save de jogo. Escolha o 0000.bin ou o 0001.bin (os slot_*.bin são só o "

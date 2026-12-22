@@ -19,17 +19,26 @@ JS = Path(__file__).resolve().parents[1] / "src/digimon_optimizer/web/static/fie
 
 
 def _fake_save() -> bytes:
-    """Save decifrado com: Field Guide (2 obtido, 3 só visto), scan 4 = 150%, e dois Digimon (espécies 7 e 9)."""
+    """Save decifrado. Field Guide (comum aos dois jogos): 2 obtido, 3 só visto.
+    Cyber Sleuth: scan 2 = 200% e 4 = 150%; banco com 7 e 9 (e uma vaga liberada com 8), time com 5, fazenda com 6.
+    Hacker's Memory: scan 8 = 120%; fazenda com 11."""
     b = bytearray(save.SIZE)
     for i, (sid, st) in enumerate([(2, 3), (3, 1), (4, 0)]):
         struct.pack_into("<II", b, save.FIELD_GUIDE + 8 * i, sid, st)
     for i, (sid, pct) in enumerate([(2, 200), (4, 150)]):
         struct.pack_into("<HH", b, save.SCAN + 4 * i, sid, pct)
+    def put(o: int, sid: int, sp: int = 0x10, used: int = 1) -> None:
+        b[o] = used
+        struct.pack_into("<H", b, o + sp, sid)
+        b[o + sp + 0x10:o + sp + 0x15] = b"Teste"
+
     for k, sid in enumerate([7, 9]):
-        o = save.DIGIMON + k * save.DIGIMON_SIZE
-        b[o] = 1
-        struct.pack_into("<I", b, o + 0x10, sid)
-        b[o + 0x20:o + 0x25] = b"Teste"
+        put(save.DIGIMON + k * save.DIGIMON_SIZE, sid)
+    put(save.DIGIMON + 2 * save.DIGIMON_SIZE, 8, used=0)  # vaga liberada: não conta
+    put(save.PARTY, 5)
+    put(save.FARM, 6, 0x14)
+    struct.pack_into("<HH", b, save.SCAN + save.HM_SHIFT, 8, 120)
+    put(save.FARM + save.HM_SHIFT, 11, 0x14)
     return bytes(b)
 
 
@@ -41,7 +50,11 @@ def test_encrypt_decrypt_roundtrip():
     info = save.read(enc)
     assert info.obtained == {2} and info.seen == {2, 3}
     assert info.scan == {2: 200, 4: 150}
-    assert info.owned == [(7, "Teste"), (9, "Teste")]
+    assert [s for s, _ in info.owned] == [5, 7, 9, 6] and info.owned[0][1] == "Teste"
+    hm = save.parse(plain, "hm")
+    assert hm.obtained == {2} and hm.scan == {8: 120} and hm.owned == [(11, "Teste")]
+    assert save.has_side(plain, "hm") and not save.has_side(bytes(plain[:save.SCAN + save.HM_SHIFT]) + bytes(
+        save.SIZE - save.SCAN - save.HM_SHIFT), "hm")
 
 
 def test_parse_rejects_other_files():
@@ -68,7 +81,8 @@ console.log(JSON.stringify(out));
     res = subprocess.run(["node", str(runner), str(JS), str(tmp_path / "save.bin")],
                          capture_output=True, text=True, check=True)
     out = json.loads(res.stdout)
-    assert out == {"obtained": [2], "seen": [3], "scan": {"2": 200, "4": 150}, "owned": [7, 9]}
+    assert out == {"obtained": [2], "seen": [3], "cs": {"scan": {"2": 200, "4": 150}, "owned": [5, 7, 9, 6]},
+                   "hm": {"scan": {"8": 120}, "owned": [11]}}
 
 
 def test_plan_categories():

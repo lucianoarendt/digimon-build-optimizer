@@ -13,12 +13,15 @@
   const ATTR = { vaccine: "Vaccine", data: "Data", virus: "Virus", free: "Free", variable: "Variable", none: "—" };
   const cap = (x) => (x ? x[0].toUpperCase() + x.slice(1) : "");
   const KEY = `dbo:fieldguide:${GAME}`;
-  const FORMAT = 2;  // sobe quando o que se guarda do save muda (2: lista dos só vistos)
+  const FORMAT = 3;  // sobe quando o que se guarda do save muda (2: lista dos só vistos; 3: os dois jogos, time e fazenda)
+  const SIDE = "dbo:fg-side";  // jogo escolhido: "cs" (Cyber Sleuth) ou "hm" (Hacker's Memory)
   const narrow = matchMedia("(max-width: 760px)");
   const HM = "dbo:hackers_memory";  // mesma opção do otimizador
 
   // ---------- save: decifrar e ler ----------
-  const SIZE = 843568, FIELD_GUIDE = 0x9cc, SCAN = 0xb010, DIGIMON = 0xb650, SLOTS = 300, SLOT_SIZE = 0x240;
+  const SIZE = 843568, FIELD_GUIDE = 0x9cc, SCAN = 0xb010, DIGIMON = 0xb650, HM_SHIFT = 0x61790;
+  // onde o jogador guarda Digimon: [início, vagas, tamanho da vaga, posição da espécie] (time, banco, DigiFarm)
+  const HOLDERS = [[0x3ca9c, 11, 0x240, 0x10], [DIGIMON, 300, 0x240, 0x10], [0x35954, 50, 0x244, 0x14]];
   const P = 0x7fff7fff, M32 = 4294967296;
 
   function saveKey() {
@@ -58,25 +61,32 @@
   function parse(buf) {
     const dv = new DataView(buf.buffer);
     if (dv.getUint32(FIELD_GUIDE, true) !== 2) throw new Error("data");
-    const obtained = [], seen = [], scan = {}, owned = [];
-    for (let o = FIELD_GUIDE; o < SCAN; o += 8) {
+    const obtained = [], seen = [];
+    for (let o = FIELD_GUIDE; o < SCAN; o += 8) {  // Field Guide: um só para os dois jogos
       const id = dv.getUint32(o, true);
       if (!id) break;
       const st = dv.getUint32(o + 4, true);
       if (st & 2) obtained.push(id);
       else if (st & 1) seen.push(id);
     }
-    for (let o = SCAN; o < DIGIMON; o += 4) {
-      const id = dv.getUint16(o, true);
-      if (!id) break;
-      scan[id] = dv.getUint16(o + 2, true);
-    }
-    for (let k = 0; k < SLOTS; k++) {
-      const o = DIGIMON + k * SLOT_SIZE;
-      if (buf[o] & 1) owned.push(dv.getUint32(o + 0x10, true));
-    }
-    if (!obtained.length || !owned.length) throw new Error("data");
-    return { obtained, seen, scan, owned };
+    const side = (shift) => {  // scan e Digimon de um jogo (Hacker's Memory = Cyber Sleuth + HM_SHIFT)
+      const scan = {}, owned = [];
+      for (let o = SCAN + shift; o < DIGIMON + shift; o += 4) {
+        const id = dv.getUint16(o, true);
+        if (!id) break;
+        scan[id] = dv.getUint16(o + 2, true);
+      }
+      for (const [start, slots, size, sp] of HOLDERS) {
+        for (let k = 0; k < slots; k++) {
+          const o = start + shift + k * size;
+          if (buf[o] & 1) owned.push(dv.getUint16(o + sp, true));  // bit 0 desligado = vaga liberada
+        }
+      }
+      return { scan, owned };
+    };
+    const cs = side(0), hm = side(HM_SHIFT);
+    if (!obtained.length || !cs.owned.length) throw new Error("data");
+    return { obtained, seen, cs, hm };
   }
 
   // ---------- carregar ----------
@@ -98,16 +108,22 @@
     await run(saved);
   }
 
-  let current = null, result = null;
+  let current = null, result = null, side = "cs";
+  try { side = localStorage.getItem(SIDE) === "hm" ? "hm" : "cs"; } catch { /* sem armazenamento */ }
+  // o jogo já começou neste save? (tem Digimon ou scan)
+  const started = (s) => !!s && (s.owned.length > 0 || Object.values(s.scan).some((v) => v > 0));
+  const mine = () => current[side];  // scan e Digimon do jogo escolhido
 
   async function run(saved) {
     current = saved;
-    const hm = $("fg-hm").checked;
+    if (side === "hm" && !started(saved.hm)) side = "cs";
+    const me = mine();
+    const hm = side === "hm" || $("fg-hm").checked;  // jogando o Hacker's Memory, os Digimon dele já existem
     let r;
     try {
       r = await fetch(`/api/${GAME}/field-guide?lang=${I18N.lang}`, {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ obtained: saved.obtained, seen: saved.seen || [], scan: saved.scan, owned: saved.owned, hackers_memory: hm }),
+        body: JSON.stringify({ obtained: saved.obtained, seen: saved.seen || [], scan: me.scan, owned: me.owned, hackers_memory: hm }),
       });
     } catch { r = null; }
     if (!r || !r.ok) { msg(t("fg_load_err"), true); return; }
@@ -176,7 +192,7 @@
   function states() {
     const missing = new Map(result.missing.map((m) => [m.id, m]));
     const count = {};
-    for (const id of current.owned) count[id] = (count[id] || 0) + 1;
+    for (const id of mine().owned) count[id] = (count[id] || 0) + 1;
     const kind = (e) => (count[e.id] ? "now" : !missing.has(e.id) ? "got" : missing.get(e.id).how === "convert" ? "conv" : e.seen && devolveOnly(missing.get(e.id)) ? "devo" : e.seen ? "seen" : "miss");
     return { missing, count, kind };
   }
@@ -279,12 +295,16 @@
     const pct = r.total ? Math.round((100 * r.obtained) / r.total) : 0;
     const by = Object.fromEntries(GROUPS.map((g) => [g, r.missing.filter((m) => m.how === g)]));
     const st = states();
+    const hmOk = started(current.hm);
+    const gameBtn = (id, label) => `<button type="button" class="fg-game-btn" data-side="${id}" aria-pressed="${side === id}"${id === "hm" && !hmOk ? ` disabled title="${esc(t("fg_hm_empty"))}"` : ""}>${label}</button>`;
     const tabBtn = (id, label) => `<button type="button" role="tab" class="fg-tab" id="fg-tab-${id}" data-tab="${id}" aria-selected="${tab === id}" aria-controls="fg-pane-${id}">${label}</button>`;
     $("fg-out").innerHTML = `<section class="card fg-sum">
       <div class="fg-count"><b>${fmt(r.obtained)}</b><span>/ ${fmt(r.total)}</span></div>
       <div class="fg-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${r.total}" aria-valuenow="${r.obtained}" aria-label="${esc(t("fg_progress", { n: r.obtained, total: r.total }))}"><i style="width:${pct}%"></i></div>
-      <p class="muted">${t("fg_progress", { n: fmt(r.obtained), total: fmt(r.total) })} · ${t("fg_missing", { n: r.missing.length })} · ${t("fg_owned", { n: current.owned.length })}</p>
+      <p class="muted">${t("fg_progress", { n: fmt(r.obtained), total: fmt(r.total) })} · ${t("fg_missing", { n: r.missing.length })} · ${t("fg_owned", { n: mine().owned.length })}</p>
       <button type="button" class="link fg-change" id="fg-change">${t("fg_change")}</button>
+      <div class="fg-game" role="group" aria-label="${esc(t("fg_game"))}">${gameBtn("cs", "Cyber Sleuth")}${gameBtn("hm", "Hacker's Memory")}</div>
+      ${side === "hm" ? `<p class="muted fg-game-note">${t("fg_hm_note")}</p>` : ""}
     </section>
     <div class="fg-tabbar">
       <div class="fg-tabs" role="tablist">${tabBtn("collection", t("fg_tab_collection"))}${tabBtn("howto", `${t("fg_tab_howto")} <span class="fg-n">${r.missing.length}</span>`)}</div>
@@ -293,6 +313,12 @@
     <div id="fg-pane-collection" role="tabpanel" aria-labelledby="fg-tab-collection"${tab === "collection" ? "" : " hidden"}>${collection(st)}</div>
     <div id="fg-pane-howto" role="tabpanel" aria-labelledby="fg-tab-howto"${tab === "howto" ? "" : " hidden"}>${howto(by)}</div>`;
     $("fg-load").hidden = true;
+    document.querySelectorAll(".fg-game-btn").forEach((b) => b.addEventListener("click", () => {
+      if (b.dataset.side === side) return;
+      side = b.dataset.side;
+      try { localStorage.setItem(SIDE, side); } catch { /* sem armazenamento */ }
+      run(current);
+    }));
     $("fg-change").addEventListener("click", () => { $("fg-load").hidden = false; $("fg-load").scrollIntoView({ block: "start" }); });
     document.querySelectorAll(".fg-tab").forEach((b) => b.addEventListener("click", () => setTab(b.dataset.tab)));
     document.querySelectorAll(".dex-view").forEach((b) => b.addEventListener("click", () => {
