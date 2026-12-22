@@ -23,6 +23,8 @@ def _step(s: Step, d: GameData) -> dict:
         "max_level_after": s.max_level_after,
         "cam_required": s.cam_required,
         "training": s.training,
+        "item": next((c["item"] for c in d.special.get(s.to or "", ()) if c["kind"] == "item"), None)
+        if s.action == "evolve" else None,  # item que a digievolução pede (Digi-Egg, Espírito)
     }
 
 

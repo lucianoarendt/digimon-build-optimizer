@@ -8,7 +8,7 @@ from __future__ import annotations
 from digimon_optimizer.core.models import GameData, Species
 from digimon_optimizer.core.rules import STATS
 
-STAGE = {"baby": 0, "in_training": 1, "rookie": 2, "champion": 3, "ultimate": 4, "mega": 5, "ultra": 6}
+STAGE = {"baby": 0, "in_training": 1, "rookie": 2, "champion": 3, "ultimate": 4, "mega": 5, "ultra": 6, "armor": 7}
 
 # Tabela padrão (um estágio acima/abaixo): (constante, soma 5 antes de dividir por 10?)
 EVOLVE = {0: (0, True), 1: (1, False), 2: (1, True), 3: (2, False), 4: (2, True), 5: (3, False)}
@@ -22,11 +22,16 @@ SPECIAL = {
     (2, 4): (3, True, 7),  # Lucemon C -> Lucemon FM
     (4, 6): (5, False, 11),  # Lucemon FM -> Lucemon SM
     (2, 5): (6, False, 12),  # Shoutmon -> OmniShoutmon, Hackmon -> Jesmon
+    (2, 7): (2, False, 4),  # Veemon -> Flamedramon/Magnamon, Terriermon -> Rapidmon (Armor)
+    (3, 7): (0, False, 1),  # Guardromon (Gold) -> Magnamon/Rapidmon (Armor)
 }
 # Nível máximo: bônus fixo por troca, indexado pelo estágio ATUAL.
 GEN_UP = {0: 3, 1: 6, 2: 9, 3: 12, 4: 15, 5: 18, 6: 18}
 GEN_DOWN = {1: 0, 2: 1, 3: 1, 4: 2, 5: 2, 6: 3}
 DEVOLVE_PLUS5 = {1, 3, 5}  # Training II, Champion e Mega somam 5 ao nível antes de dividir por 10
+# Armor (docs/regras-cyber-sleuth.md): estágio do outro lado -> bônus ao digievoluir; (bônus, X) ao devolver.
+ARMOR_UP = {2: 12, 3: 3}
+ARMOR_DOWN = {2: (2, 0), 3: (0, 5)}
 
 
 class CyberSleuthRules:
@@ -54,6 +59,11 @@ class CyberSleuthRules:
 
     def extra_max_level_gain(self, cur: Species, tgt: Species, level: int, evolving: bool) -> int:
         a = STAGE[cur.stage]
+        if "armor" in (cur.stage, tgt.stage):
+            if evolving:
+                return level // 5 + ARMOR_UP[a]
+            bonus, x = ARMOR_DOWN[STAGE[tgt.stage]]
+            return (level + x) // 10 + bonus
         if evolving:
             return level // 5 + GEN_UP[a]
         x = 5 if a in DEVOLVE_PLUS5 else 0

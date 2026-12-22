@@ -8,7 +8,8 @@
   "champion",
   "ultimate",
   "mega",
-  "ultra"
+  "ultra",
+  "armor"
  ],
  "exp_curves": {
   "1": [
@@ -1380,6 +1381,11 @@
    "desc": "Increases ATK by 50% when HP drops below 10%.",
    "desc_pt": "Aumenta o ATK em 50% quando o HP fica abaixo de 10%."
   },
+  "59": {
+   "name": "Miracle",
+   "desc": "Has a 10% chance of reducing damage received by 75%.",
+   "desc_pt": "Tem 10% de chance de reduzir em 75% o dano recebido."
+  },
   "60": {
    "name": "Unmatched Cruelty",
    "desc": "Increases damage from attributes with good affinity by 15%.",
@@ -1449,6 +1455,11 @@
    "name": "Parallel World Tactician",
    "desc": "Increases Light and Dark skill damage by 10% and increases HP recovery effects by 10%.",
    "desc_pt": "Aumenta em 10% o dano de skills Luz e Trevas e em 10% os efeitos de recuperação de HP."
+  },
+  "74": {
+   "name": "Destiny",
+   "desc": "Restores 3% of Max HP and SP every turn.",
+   "desc_pt": "Recupera 3% do HP e do SP máximos a cada turno."
   },
   "75": {
    "name": "Innocent Eyes",
@@ -3153,6 +3164,27 @@
    "desc": "Magic attack, 200 Light damage to all foes. Decreases INT by 50%. 90% accuracy.",
    "desc_pt": "Ataque mágico, 200 de dano de Luz em todos os inimigos. Diminui o INT em 50%. 90% de precisão."
   },
+  "1214": {
+   "name": "Flaming Fist",
+   "kind": "fire",
+   "sp": 10,
+   "desc": "Physical attack, 70 Fire damage to all foes.",
+   "desc_pt": "Ataque físico, 70 de dano de Fogo em todos os inimigos."
+  },
+  "1215": {
+   "name": "S-Gold Solar Storm",
+   "kind": "light",
+   "sp": 25,
+   "desc": "Magic attack, 75 Light damage to all foes. Increases DEF by 15%.",
+   "desc_pt": "Ataque mágico, 75 de dano de Luz em todos os inimigos. Aumenta o DEF em 15%."
+  },
+  "1216": {
+   "name": "Golden Triangle",
+   "kind": "light",
+   "sp": 20,
+   "desc": "Magic attack, 110 Light damage to one foe. 20% chance of increases base stats by 10%.",
+   "desc_pt": "Ataque mágico, 110 de dano de Luz em um inimigo. 20% de chance de aumentar os stats básicos em 10%."
+  },
   "1224": {
    "name": "Shield of the Just",
    "kind": "light",
@@ -3180,6 +3212,13 @@
    "sp": 25,
    "desc": "Magic attack, 95 Neutral damage to all foes. 5% chance of instantly killing target.",
    "desc_pt": "Ataque mágico, 95 de dano de Neutro em todos os inimigos. 5% de chance de matar o alvo instantaneamente."
+  },
+  "1228": {
+   "name": "Plasma Shot",
+   "kind": "fire",
+   "sp": 25,
+   "desc": "3 physical attacks, 35 Fire damage to all foes.",
+   "desc_pt": "3 ataques físicos, 35 de dano de Fogo em todos os inimigos."
   },
   "1229": {
    "name": "Odin's Breath",
@@ -8440,7 +8479,9 @@
     "365",
     "16",
     "397",
-    "680"
+    "680",
+    "716",
+    "382"
    ],
    "evolves_from": [
     "438"
@@ -11920,6 +11961,50 @@
     "3024": 15,
     "3025": 35,
     "3131": 25
+   }
+  },
+  "382": {
+   "name": "Magnamon",
+   "stage": "armor",
+   "max_level": 60,
+   "exp_curve": "4",
+   "base_stats": [
+    7500,
+    7500,
+    11500,
+    14500,
+    9500,
+    8500
+   ],
+   "growth_type": "4",
+   "signature_skills": 2,
+   "signature_moves": {
+    "1215": 1,
+    "1228": 1
+   },
+   "support_skill": "59",
+   "memory": 22,
+   "attribute": "earth",
+   "type": "free",
+   "requirements": {
+    "level": 60,
+    "atk": 120,
+    "def": 145,
+    "abi": 80,
+    "cam": 50
+   },
+   "special_requirement": true,
+   "evolves_to": [],
+   "evolves_from": [
+    "114",
+    "760"
+   ],
+   "skills": {
+    "3038": 50,
+    "3043": 20,
+    "3044": 80,
+    "3101": 65,
+    "3114": 35
    }
   },
   "383": {
@@ -16125,7 +16210,8 @@
     "344",
     "710",
     "92",
-    "548"
+    "548",
+    "751"
    ],
    "evolves_from": [
     "515"
@@ -16751,6 +16837,45 @@
     "3038": 35,
     "3078": 15,
     "3079": 45
+   }
+  },
+  "716": {
+   "name": "Flamedramon",
+   "stage": "armor",
+   "max_level": 30,
+   "exp_curve": "2",
+   "base_stats": [
+    6000,
+    4000,
+    7000,
+    5000,
+    4000,
+    8500
+   ],
+   "growth_type": "9",
+   "signature_skills": 1,
+   "signature_moves": {
+    "1214": 1
+   },
+   "support_skill": "43",
+   "memory": 8,
+   "attribute": "fire",
+   "type": "free",
+   "requirements": {
+    "level": 14,
+    "atk": 40,
+    "spd": 40,
+    "cam": 25
+   },
+   "special_requirement": true,
+   "evolves_to": [],
+   "evolves_from": [
+    "114"
+   ],
+   "skills": {
+    "3002": 25,
+    "3124": 18,
+    "3135": 10
    }
   },
   "718": {
@@ -18068,6 +18193,50 @@
     "3098": 12
    }
   },
+  "751": {
+   "name": "Rapidmon (Armor)",
+   "stage": "armor",
+   "max_level": 60,
+   "exp_curve": "3",
+   "base_stats": [
+    6500,
+    6500,
+    10500,
+    11500,
+    10500,
+    8500
+   ],
+   "growth_type": "4",
+   "signature_skills": 1,
+   "signature_moves": {
+    "1216": 1
+   },
+   "support_skill": "74",
+   "memory": 18,
+   "attribute": "light",
+   "type": "vaccine",
+   "requirements": {
+    "level": 50,
+    "atk": 100,
+    "def": 120,
+    "int": 120,
+    "abi": 40,
+    "cam": 50
+   },
+   "special_requirement": true,
+   "evolves_to": [],
+   "evolves_from": [
+    "701",
+    "760"
+   ],
+   "skills": {
+    "3056": 20,
+    "3061": 35,
+    "3062": 80,
+    "3103": 65,
+    "3138": 50
+   }
+  },
   "752": {
    "name": "PlatinumSukamon",
    "stage": "champion",
@@ -18453,7 +18622,9 @@
    "evolves_to": [
     "342",
     "26",
-    "699"
+    "699",
+    "751",
+    "382"
    ],
    "evolves_from": [
     "708",
@@ -19434,9 +19605,6 @@
   }
  },
  "_skipped": [
-  "King Drasil_7D6",
-  "Magnamon",
-  "Flamedramon",
-  "Rapidmon (Armor)"
+  "King Drasil_7D6"
  ]
 }

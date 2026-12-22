@@ -47,9 +47,13 @@ class GameData:
     # Ex.: "hackers_memory" no Cyber Sleuth CE (linha Arcadiamon, Espíritos Lendários...).
     locks: dict[str, tuple[str, ...]] = field(default_factory=dict)
     # O que é o requisito especial de cada espécie (só para mostrar; a busca usa special_requirement).
-    # id -> lista de {"kind": "hm"} | {"kind": "item", "item", "hm_chapter"} | {"kind": "dna", "with": [ids]}
-    #       | {"kind": "mode", "from": id}
+    # id -> lista de {"kind": "hm"} | {"kind": "item", "item", "where": [{"game", "pt", "en"}]}
+    #       | {"kind": "dna", "with": [ids]} | {"kind": "mode", "from": id}, todos com
+    #       "sources": [{"name", "url"}] (de onde veio a informação)
     special: dict[str, list[dict]] = field(default_factory=dict)
+    # Field Guide do jogo, na ordem dele: [{"no", "id", "name", "stage"}]. Pode ter entradas fora de `species`
+    # (os Armor do Cyber Sleuth, stage "armor"). Vazio = o jogo não tem (a página usa as espécies).
+    field_guide: list[dict] = field(default_factory=list)
     # Só para mostrar no site (a busca não usa). Support Skill e skills próprias (Special Moves):
     # support_skills: id -> {"name", "desc", "desc_pt"}; signature_moves: id -> {..., "kind", "sp"};
     # own_skills: espécie -> {"support": id, "signature": [ids]}

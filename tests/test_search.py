@@ -128,3 +128,32 @@ def test_evitar_treino_rust_igual_python():
         pytest.skip("binário Rust não compilado")
     q = Query(target=D.by_name("Titamon").id, step_cost=1000, avoid_training=True)
     assert optimize(R, q, engine="python").total_cost == optimize(R, q, engine="rust").total_cost
+
+
+def test_armor_abi_e_nivel_maximo():
+    vee, gold = D.by_name("Veemon"), D.by_name("Guardromon (Gold)")
+    flame, magna = D.by_name("Flamedramon"), D.by_name("Magnamon")
+    assert flame.stage == magna.stage == "armor" and (flame.max_level, magna.max_level) == (30, 60)
+    for lv in range(1, 100):
+        # fórmulas de nível máximo do GameFAQs, que já somam a diferença entre os níveis base
+        def total(a, b, evo, lv=lv):
+            return b.max_level - a.max_level + R.extra_max_level_gain(a, b, lv, evo)
+        assert total(vee, flame, True) == (lv + 135) // 5
+        assert total(vee, magna, True) == (lv + 285) // 5
+        assert total(gold, magna, True) == (lv + 190) // 5
+        assert total(flame, vee, False) == (lv - 130) // 10
+        assert total(magna, vee, False) == (lv - 430) // 10
+        assert total(magna, gold, False) == (lv - 345) // 10
+        assert R.abi_gain(vee, magna, lv, True) == 2 + lv // 10 and R.abi_gain(magna, vee, lv, False) == 4 + lv // 5
+        assert R.abi_gain(gold, magna, lv, True) == lv // 10 and R.abi_gain(magna, gold, lv, False) == 1 + lv // 5
+
+
+def test_rust_matches_python_com_armor():
+    import pytest
+
+    from digimon_optimizer.core.fast import find_binary
+
+    if not find_binary():
+        pytest.skip("binário Rust não compilado")
+    q = Query(target=D.by_name("Flamedramon").id, target_abi=20, step_cost=1000, special_kinds=frozenset({"item"}))
+    assert optimize(R, q, engine="python").total_cost == optimize(R, q, engine="rust").total_cost

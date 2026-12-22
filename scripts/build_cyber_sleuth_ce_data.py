@@ -34,6 +34,7 @@ STAGES = {
     "ultimate": "mega",
     "ultra": "ultra",
 }
+ARMOR = 8  # estágio Armor na tabela do jogo; o DigiPathFinder não o nomeia, então vem do --stats
 COND_KEYS = {"LVL": "level", "HP": "hp", "SP": "sp", "ATK": "atk", "DEF": "def",
              "INT": "int", "SPD": "spd", "ABI": "abi", "CAM": "cam"}
 
@@ -103,14 +104,17 @@ def build(pathfinder: Path, stats: Path, commands: Path) -> dict:
     skipped = []
     for sid, raw in pf["digiData"].items():
         base = raw.get("baseStats", {})
-        if "level" not in base:  # entradas sem estágio (NPC/inimigos) não são jogáveis
+        stage = STAGES.get(base.get("level", ""))
+        if stage is None and vb.get(int(sid), {}).get("stage") == ARMOR:
+            stage = "armor"
+        if stage is None:  # entradas sem estágio (NPC/inimigos) não são jogáveis
             skipped.append(names.get(sid, sid))
             continue
         conds = raw.get("conditions", {})
         req = {COND_KEYS[k]: int(v) for k, v in conds.items() if k in COND_KEYS}
         species[sid] = {
             "name": names[sid],
-            "stage": STAGES[base["level"]],
+            "stage": stage,
             "max_level": int(base["maxLevel"]),
             "exp_curve": str(vb[int(sid)]["curve"]),
             # stats do jogo em centésimos (HP: exibido = armazenado * 10), ordem HP SP ATK DEF INT SPD
@@ -141,7 +145,7 @@ def build(pathfinder: Path, stats: Path, commands: Path) -> dict:
     return {
         "game": "cyber_sleuth_ce",
         "title": "Digimon Story Cyber Sleuth: Complete Edition",
-        "stages": list(STAGES.values()),
+        "stages": [*STAGES.values(), "armor"],
         "exp_curves": st["expCurves"],  # EXP total para atingir os níveis 1..99
         # ganho de stats por nível (centésimos), ordem HP SP ATK DEF INT SPD
         "growth": st["growth"],

@@ -26,6 +26,16 @@
 Saltos de mais de um estágio têm constantes próprias (ex.: Champion→Mega 4 + L/10, volta 9 + L/5;
 Rookie→Mega 6 + L/10, volta 12 + L/5). ABI máximo: 200.
 
+Armor (Flamedramon, Magnamon, Rapidmon Armor), também do guia de ABI do Karyu Endan:
+
+| Troca | Digievoluir | Devolver |
+|---|---|---|
+| Rookie ↔ Armor | 2 + L/10 | 4 + L/5 |
+| Champion ↔ Armor (Guardromon Gold) | 0 + L/10 | 1 + L/5 |
+
+Uma segunda fonte ([GameFAQs](https://gamefaqs.gamespot.com/boards/268808-digimon-story-cyber-sleuth-complete-edition/78358533))
+dá (L+5)/10 para Champion → Armor; usamos a menor, para nunca prometer ABI a mais.
+
 ## Nível e nível máximo (confirmado pelo Luciano + guia de nível máximo)
 
 - O nível volta para 1 ao digievoluir **e** ao devolver. Por isso cada passo do caminho é
@@ -36,12 +46,15 @@ Rookie→Mega 6 + L/10, volta 12 + L/5). ABI máximo: 200.
   - digievoluir: `extra += floor(L/5) + GenUp[estágio atual]`, GenUp = 3, 6, 9, 12, 15, 18 (Baby..Mega)
   - devolver: `extra += floor((L+X)/10) + GenDown[estágio atual]`, GenDown = 0, 1, 1, 2, 2, 3 (In-Training..Ultra),
     X = 5 se o estágio atual é In-Training, Champion ou Mega
+  - Armor (mesmo tópico do GameFAQs, já descontando a base; Flamedramon 30, Magnamon e Rapidmon 60):
+    Rookie → Armor `floor(L/5) + 12`, Champion → Armor `floor(L/5) + 3`; Armor → Rookie `floor(L/10) + 2`,
+    Armor → Champion `floor((L+5)/10)`
 - ABI não mexe no nível máximo.
 
 ## Stats
 
 - Stats ganhos só upando: `floor((base + crescimento * (L - 1)) / 100)` (HP vezes 10), conferido contra a
-  tabela de stats no nível 99 de todas as 343 espécies. Personalidade (+5%) e equipamentos são ignorados.
+  tabela de stats no nível 99 de todas as 343 espécies (sem contar os Armor). Personalidade (+5%) e equipamentos são ignorados.
 - Se a espécie atual não atinge um requisito de stat nem no nível máximo, o otimizador digievolui no nível
   exigido e mostra quanto falta treinar no DigiFarm. Pontos de treino disponíveis: `ABI/2 + 50`
   (HP custa 1 ponto a cada 10). Se não couber, a evolução é descartada.
@@ -63,5 +76,6 @@ Rookie→Mega 6 + L/10, volta 12 + L/5). ABI máximo: 200.
 
 ## Ainda não modelado
 
-- Evoluções com requisito especial (item, quest, DNA, Mode Change): desligadas por padrão (`--allow-special`).
+- Evoluções com requisito especial (item, DNA, Mode Change): desligadas por padrão (`--allow-special`). Os itens
+  (Digi-Eggs e Espíritos) não são gastos, então o caminho pode repetir a digievolução.
 - Miracle Meat e outras comidas de ABI: o otimizador só conta ABI de digievolução/devolução.

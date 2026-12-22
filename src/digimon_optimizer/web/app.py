@@ -27,12 +27,12 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, StringConstraints
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from digimon_optimizer import grinding, skill_reco
+from digimon_optimizer import field_guide, grinding, skill_reco
 from digimon_optimizer.core.fast import DEADLINE, SearchTimeout, find_binary
 from digimon_optimizer.core.present import group_steps, path_graph
 from digimon_optimizer.core.search import Query, optimize, training_unlocks
 from digimon_optimizer.games import GAMES, load_rules, locked_reason
-from digimon_optimizer.web import grind_page, i18n, tree_page
+from digimon_optimizer.web import fieldguide_page, grind_page, i18n, tree_page
 
 STATIC = Path(__file__).parent / "static"
 
@@ -135,6 +135,8 @@ def _rules(game: str, lang: str = "pt"):
 def _page(page: str, lang: str):
     if page == "tree":
         return HTMLResponse(tree_page.index_page(lang))
+    if page == "fieldguide":
+        return HTMLResponse(fieldguide_page.page(lang))
     return HTMLResponse(grind_page.page(lang) if page == "grind" else i18n.render(page, lang))
 
 
@@ -344,8 +346,9 @@ def _evolutions(game: str, lang: str = "en") -> dict:
             "name": s.name, "slug": slugs[s.id], "stage": s.stage, "max_level": s.max_level, "memory": s.memory,
             "attribute": s.attribute, "type": s.type,
             "requirements": s.requirements, "special": s.special_requirement,
-            # o que o requisito especial pede (item, DNA, Mode Change...) e se a espécie exige o Hacker's Memory
-            "special_detail": d.special.get(s.id, []),
+            # o que o requisito especial pede (item, DNA, Mode Change...), onde conseguir e com que fontes;
+            # e se a espécie exige o Hacker's Memory
+            "special_detail": tree_page.special_detail(d, s.id, lang),
             "hackers_memory": s.id in d.locks.get("hackers_memory", ()),
             "to": [x for x in s.evolves_to if x in d.species],
             "from": [x for x in s.evolves_from if x in d.species],
@@ -420,6 +423,23 @@ def _cached(game: str, key: tuple):
         "steps": group_steps(res, d),
         "graph": path_graph(res, d),
     }
+
+
+class FieldGuideRequest(BaseModel):
+    # lido do save no navegador (o arquivo não vem para o servidor): ids de espécie do jogo
+    obtained: list[int] = Field(default_factory=list, max_length=2000, description="espécies obtidas no Field Guide")
+    seen: list[int] = Field(default_factory=list, max_length=2000, description="espécies já vistas (sem obter)")
+    scan: dict[int, int] = Field(default_factory=dict, max_length=2000, description="espécie -> % de scan")
+    owned: list[int] = Field(default_factory=list, max_length=300, description="espécie de cada Digimon do jogador")
+    hackers_memory: bool = Field(False, description="já completou o Hacker's Memory")
+
+
+@app.post("/api/{game}/field-guide")
+def field_guide_endpoint(game: str, req: FieldGuideRequest, lang: str = "pt"):
+    """Para cada Digimon que falta no Field Guide, o jeito mais fácil de conseguir (ver field_guide.py)."""
+    _rules(game, i18n.lang_of(lang))
+    return field_guide.plan(game, {str(x) for x in req.obtained}, {str(k): v for k, v in req.scan.items()},
+                            {str(x) for x in req.owned}, req.hackers_memory, {str(x) for x in req.seen})
 
 
 @lru_cache(maxsize=8)

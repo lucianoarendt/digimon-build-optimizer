@@ -336,6 +336,7 @@ function stepText(s) {
   if (s.action === "finish") return h + t("step_done");
   h += t(s.action === "evolve" ? "step_evolve" : "step_devolve", { x: named(s.to, s.to_id) });
   if (s.cam_required > 0) h += ` <span class="cam-badge">CAM ${s.cam_required}</span>`;
+  if (s.item) h += ` <span class="badge">${esc(s.item)}</span>`;
   return h;
 }
 
@@ -1128,9 +1129,12 @@ if ($("allow_special").indeterminate) showTypes(true);
 // vindo da árvore de evoluções: /otimizador?alvo=Lilithmon
 // vindo da recomendação de skills: /otimizador?alvo=Lilithmon&skills=Spirit Drain|Acceleration Boost
 // vindo de "Onde upar": /otimizador?epb=45000&lugar=Kowloon Lv. 5
+// vindo do Field Guide: /otimizador?alvo=Andromon&de=Guardromon (Digimon de partida que o jogador tem)
 const params = new URLSearchParams(location.search);
 const alvo = params.get("alvo");
 if (alvo) { $("target").value = alvo; $("target").focus(); }
+const de = params.get("de");
+if (de) { $("start").value = de; $("adv").open = true; }
 const qsk = params.get("skills");
 if (qsk) { skills.splice(0, skills.length, ...qsk.split("|").filter(Boolean)); renderChips(); }
 const epb = +params.get("epb");

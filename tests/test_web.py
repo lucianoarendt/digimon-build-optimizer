@@ -226,11 +226,41 @@ def test_tree_explains_special_requirements():
     by = {v["name"]: v for v in sp.values()}
     # todo requisito especial diz o que pede
     assert all(v["special_detail"] for v in sp.values() if v["special"])
-    assert by["Arcadiamon Rookie"]["special_detail"] == [{"kind": "hm"}] and by["Arcadiamon Rookie"]["hackers_memory"]
-    assert by["Agunimon"]["special_detail"] == [{"kind": "item", "item": "Human Spirit of Flame", "hm_chapter": 7}]
+    assert [c["kind"] for c in by["Arcadiamon Rookie"]["special_detail"]] == ["hm"]
+    assert by["Arcadiamon Rookie"]["hackers_memory"]
+    itens = {v["name"]: c for v in sp.values() for c in v["special_detail"] if c["kind"] == "item"}
+    assert {n: c["item"] for n, c in itens.items()} == {
+        "Flamedramon": "Digi-Egg of Courage", "Magnamon": "Digi-Egg of Miracles",
+        "Rapidmon (Armor)": "Digi-Egg of Destiny", "Agunimon": "Human Spirit of Flame",
+        "Lobomon": "Human Spirit of Light", "BurningGreymon": "Beast Spirit of Flame",
+        "KendoGarurumon": "Beast Spirit of Light"}
+    # e todos dizem de onde veio a informação; os itens, também onde achar em cada jogo
+    assert all(c["sources"] and all(s["url"].startswith("https://") for s in c["sources"])
+               for v in sp.values() for c in v["special_detail"])
+    assert all([w["game"] for w in c["where"]] == ["Cyber Sleuth", "Hacker's Memory"] and
+               all(w["text"] for w in c["where"]) for c in itens.values())
     assert {sp[x]["name"] for x in by["Omnimon"]["special_detail"][0]["with"]} == {"WarGreymon", "MetalGarurumon"}
     assert sp[by["Imperialdramon FM"]["special_detail"][0]["from"]]["name"] == "Imperialdramon DM"
     assert by["KaiserGreymon"]["hackers_memory"] and not by["Leomon"]["hackers_memory"]
+
+
+def test_armor_na_arvore_e_no_otimizador():
+    html = client.get("/pt/arvore/magnamon").text
+    assert "Digi-Egg of Miracles" in html and "Great Challenge 1" in html and "Fontes:" in html
+    assert 'href="/pt/arvore/veemon"' in html and 'href="/pt/arvore/guardromon-gold"' in html
+    # "Como conseguir" abre os detalhes, antes dos stats
+    bloco = html[html.index("Como conseguir Magnamon</h3>"):html.index('class="facts"')]
+    assert "Digi-Egg of Miracles" in bloco and "Fontes:" in bloco
+    assert "Sources:" in client.get("/evolution-tree/flamedramon").text
+    # KaiserGreymon não pede item, mas diz de quem vem e o item que esse pede
+    html = client.get("/pt/arvore/kaisergreymon").text
+    assert "Beast Spirit of Flame" in html and "Fontes:" in html
+    url = "/api/cyber_sleuth_ce/optimize"
+    assert not client.post(url, json={"target": "Flamedramon"}).json()["found"]
+    r = client.post(url, json={"target": "Flamedramon", "special_kinds": ["item"]}).json()
+    passos = [p for s in r["steps"] for p in (s["steps"] if s["kind"] == "loop" else [s])]
+    assert [p["item"] for p in passos if p["to"] == "Flamedramon"][-1] == "Digi-Egg of Courage"
+    assert all(p["item"] is None for p in passos if p["to"] != "Flamedramon")
 
 
 def test_evitar_treino_api():
@@ -313,7 +343,7 @@ def test_arvore_um_endereco_por_digimon():
     assert f'hreflang="pt-BR" href="{i18n.SITE}/pt/arvore/lilithmon"' in en.text
     assert "/lang/pt?next=/pt/arvore/lilithmon" in en.text
     # os detalhes já vêm no HTML, com links para as evoluções
-    assert "To Digivolve into Lilithmon" in en.text and 'href="/evolution-tree/ladydevimon"' in en.text
+    assert "How to get Lilithmon</h3>" in en.text and 'href="/evolution-tree/ladydevimon"' in en.text
     assert client.head("/evolution-tree/lilithmon").status_code == 200
     # outras grafias vão para o endereço certo; o que não existe é 404
     r = client.get("/pt/arvore/MetalGreymon%20(Blue)", follow_redirects=False)
@@ -374,4 +404,4 @@ def test_arvore_lista_todos_por_estagio():
         html = client.get(path).text
         block = html[html.index('id="tree-all"'):html.index("page-about")]
         assert sorted(re.findall(rf'href="{base}/([^"]+)"', block)) == tree_page.sitemap_slugs()
-        assert "<details open" not in block and block.count("ta-stage") == 7
+        assert "<details open" not in block and block.count("ta-stage") == 8

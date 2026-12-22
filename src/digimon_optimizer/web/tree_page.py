@@ -77,7 +77,7 @@ def _icon(sid: str, cls: str = "dicon") -> str:
     return f'<img class="{cls}" src="/static/img/digimon/{sid}.webp" alt="" loading="lazy" decoding="async">'
 
 
-def _link(d: GameData, sid: str, lang: str) -> str:
+def link(d: GameData, sid: str, lang: str) -> str:
     href = i18n.page_url("tree", lang, slugs()[sid])
     return f'<a class="link" href="{href}" data-id="{sid}">{_icon(sid)}{escape(d.species[sid].name)}</a>'
 
@@ -94,30 +94,79 @@ def _req_html(sp: Species, lang: str, special: bool = True) -> str:
     return " · ".join(parts)
 
 
+def special_detail(d: GameData, sid: str, lang: str) -> list[dict]:
+    """GameData.special da espécie com os textos de "where" no idioma da página."""
+    return [{**c, "where": [{"game": w["game"], "text": w[lang]} for w in c["where"]]} if "where" in c else c
+            for c in d.special.get(sid, [])]
+
+
+def _hm_line(d: GameData, sp: Species, lang: str) -> tuple[str, list[dict]]:
+    """Quem só existe depois do Hacker's Memory por causa da linha: de quem vem, o item que esse pede e as fontes."""
+    for x in sp.evolves_from:
+        for c in d.special.get(x, []):
+            if c["kind"] == "item" and x in d.species:
+                return _js("sp_hm_from", lang, x=link(d, x, lang), i=escape(c["item"])), [c]
+    return _js("sp_hm_line", lang), []
+
+
 def _special_html(d: GameData, sp: Species, lang: str) -> str:
-    """O que a evolução especial pede (specialHtml do tree.js)."""
+    """O que a evolução especial pede e como conseguir, com as fontes (specialHtml do tree.js)."""
     lines = []
-    details = d.special.get(sp.id, [])
+    details = special_detail(d, sp.id, lang)
     kinds = {c["kind"] for c in details}
     for c in details:
         if c["kind"] == "hm":
             lines.append(_js("sp_hm", lang))
         elif c["kind"] == "item":
-            lines.append(_js("sp_item", lang, x=escape(c["item"]), n=c["hm_chapter"]))
+            where = "".join(f'<li><b>{escape(w["game"])}:</b> {escape(w["text"])}</li>' for w in c["where"])
+            lines.append(f'{_js("sp_item", lang, x=escape(c["item"]))}<ul>{where}</ul>')
         elif c["kind"] == "dna":
             a, b = c["with"]
-            lines.append(_js("sp_dna", lang, a=_link(d, a, lang), b=_link(d, b, lang)))
+            lines.append(_js("sp_dna", lang, a=link(d, a, lang), b=link(d, b, lang)))
         elif c["kind"] == "mode":
             key = "sp_mode_partial" if _requirements(sp, lang) else "sp_mode"
-            lines.append(_js(key, lang, x=_link(d, c["from"], lang)))
+            lines.append(_js(key, lang, x=link(d, c["from"], lang)))
     if sp.id in d.locks.get("hackers_memory", ()) and not kinds & {"hm", "item"}:
-        lines.insert(0, _js("sp_hm_line", lang))
+        line, origin = _hm_line(d, sp, lang)
+        lines.insert(0, line)
+        details = details + origin
     if not lines and sp.special_requirement:
         lines.append(_js("needs_special", lang))
     if not lines:
         return ""
     return (f'<div class="tspecial"><div class="tspecial-h">{_js("sp_title", lang)}</div>'
-            f'<ul>{"".join(f"<li>{x}</li>" for x in lines)}</ul></div>')
+            f'<ul>{"".join(f"<li>{x}</li>" for x in lines)}</ul>{_sources_html(details, lang)}</div>')
+
+
+def _how_html(d: GameData, sp: Species, lang: str) -> str:
+    """"Como conseguir X": de quem vem, requisitos e, nas especiais, item, onde achar e fontes (howHtml do tree.js)."""
+    details = d.special.get(sp.id, [])
+    partner = {c["from"] for c in details if c["kind"] == "mode"}  # a troca de forma vai explicada no quadro
+    dna = any(c["kind"] == "dna" for c in details)
+
+    def names(ids: list[str]) -> str:
+        ids.sort(key=lambda i: (d.stage_index(d.species[i].stage), d.species[i].name.lower()))
+        return _js("how_or", lang).join(link(d, x, lang) for x in ids)
+
+    out = ""
+    origin = [x for x in sp.evolves_from if x in d.species and x not in partner]
+    if origin and not dna:
+        out += f'<p>{_js("how_from", lang, x=names(origin))}</p>'
+    elif not sp.evolves_from:
+        down = [x for x in sp.evolves_to if x in d.species]
+        out += f'<p>{_js("how_down", lang, x=names(down))}</p>' if down else ""
+    req = _req_html(sp, lang, special=False)
+    if req:
+        out += f'<p>{_js("how_req", lang, x=req)}</p>'
+    return (f'<section class="how" id="how"><h3>{_js("how_h", lang, x=escape(sp.name))}</h3>'
+            f'{out}{_special_html(d, sp, lang)}</section>')
+
+
+def _sources_html(details: list[dict], lang: str) -> str:
+    urls = {s["url"]: s["name"] for c in details for s in c.get("sources", [])}
+    links = " · ".join(f'<a href="{escape(u)}" target="_blank" rel="noopener nofollow">{escape(n)}</a>'
+                       for u, n in urls.items())
+    return f'<p class="tsources">{_js("sp_sources", lang)} {links}</p>' if links else ""
 
 
 def _stats_html(sp: Species, lang: str) -> str:
@@ -169,7 +218,7 @@ def _links_html(d: GameData, ids: tuple[str, ...], lang: str, with_req: bool) ->
     for sid in sorted(ids, key=lambda i: (d.stage_index(d.species[i].stage), d.species[i].name.lower())):
         s = d.species[sid]
         req = _req_html(s, lang) if with_req else ""
-        items.append(f'<li>{_link(d, sid, lang)} <span class="muted">{STAGE_NAMES.get(s.stage, s.stage)}</span>'
+        items.append(f'<li>{link(d, sid, lang)} <span class="muted">{STAGE_NAMES.get(s.stage, s.stage)}</span>'
                      + (f' <span class="treq">{req}</span>' if req else "") + "</li>")
     return f'<ul class="tlist">{"".join(items)}</ul>'
 
@@ -181,9 +230,6 @@ def _detail_html(d: GameData, sp: Species, lang: str) -> str:
     facts = "".join(f"<div><dt>{_js(k, lang)}</dt><dd>{escape(str(v))}</dd></div>" for k, v in (
         ("f_stage", STAGE_NAMES.get(sp.stage, sp.stage)), ("f_attr", sp.attribute.capitalize() or "—"),
         ("f_type", sp.type.capitalize() or "—"), ("f_maxlv", sp.max_level), ("f_memory", sp.memory)))
-    req, special = _req_html(sp, lang, special=False), _special_html(d, sp, lang)
-    if not req and not special:
-        req = f'<span class="muted">{_js("no_reqs", lang)}</span>'
     skills = "".join(
         f'<li><span class="sname">{escape(d.skills.get(k, k))}</span> <span class="muted">{_js("lv", lang)} {lv}'
         f'{_js("needs_abi", lang) if lv > sp.max_level else ""}</span></li>'
@@ -191,11 +237,9 @@ def _detail_html(d: GameData, sp: Species, lang: str) -> str:
     skills = f'<ul class="tlist">{skills}</ul>' if skills else f'<p class="muted">{_js("none_f", lang)}</p>'
     return f"""
     <div class="detail-head"><h2>{_icon(sp.id, "dicon dicon-xl")}{name}</h2></div>
+    {_how_html(d, sp, lang)}
     <dl class="facts">{facts}</dl>
     <div class="detail-top"><div>{_stats_html(sp, lang)}</div>{_own_html(d, sp, lang)}</div>
-    <h3>{_js("to_evolve", lang, x=name)}</h3>
-    {f"<p>{req}</p>" if req else ""}
-    {special}
     <div class="detail-grid">
       <div><h3>{_js("from_h", lang, n=len(evolves_from))}</h3>{_links_html(d, evolves_from, lang, False)}</div>
       <div><h3>{_js("to_h", lang, n=len(evolves_to))}</h3>{_links_html(d, evolves_to, lang, True)}</div>
@@ -209,7 +253,7 @@ def _description(d: GameData, sp: Species, lang: str) -> str:
     names = [d.species[x].name for x in sp.evolves_from if x in d.species]
     if names:
         out += " " + i18n.t("tree.d_from", lang).format(x=", ".join(names[:3]) + ("…" if len(names) > 3 else ""))
-    reqs = _requirements(sp, lang)
+    reqs = _requirements(sp, lang) + [c["item"] for c in d.special.get(sp.id, []) if c["kind"] == "item"]
     if reqs:
         out += " " + i18n.t("tree.d_req", lang).format(x=", ".join(reqs))
     return escape(out + " " + i18n.t("tree.d_end", lang))
@@ -224,7 +268,7 @@ def _all_html(lang: str) -> str:
     for i, stage in enumerate(d.stages):
         group = sorted((s for s in main if s.stage == stage), key=lambda s: s.name.lower())
         if group:
-            links = "".join(f"<li>{_link(d, s.id, lang)}</li>" for s in group)
+            links = "".join(f"<li>{link(d, s.id, lang)}</li>" for s in group)
             groups += (f'<details class="adv ta-stage"><summary><i class="ta-dot" style="background:var(--stage{i})"></i>'
                        f'<span>{STAGE_NAMES.get(stage, stage)}</span><span class="adv-sum muted">{len(group)}</span>'
                        f'</summary><ul class="ta-list">{links}</ul></details>')
@@ -248,6 +292,6 @@ def index_page(lang: str) -> str:
     d = load_game(GAME)
     babies = sorted((s for s in d.species.values() if s.stage == d.stages[0] and s.id in slugs()),
                     key=lambda s: s.name.lower())
-    start = _js("tree_pick", lang) + " " + " · ".join(_link(d, s.id, lang) for s in babies)
+    start = _js("tree_pick", lang) + " " + " · ".join(link(d, s.id, lang) for s in babies)
     return i18n.render("tree", lang, parts={"@tree_box": " hidden", "@tree_detail": "", "@tree_detail_attr": " hidden",
                                             "@tree_status": start, "@tree_all": _all_html(lang)})

@@ -31,23 +31,79 @@ function reqText(sp, { html = true, special = true } = {}) {
   return parts.join(html ? " · " : ", ");
 }
 
-// o que o requisito especial pede, em frases: Hacker's Memory, item, DNA ou Mode Change
+// o que o requisito especial pede, em frases: Hacker's Memory, item, DNA ou Mode Change (_special_html do tree_page.py)
 function specialHtml(sp) {
   const hasNumbers = REQ_ORDER.some((k) => (sp.requirements || {})[k]);
-  const lines = (sp.special_detail || []).map((c) => {
+  const details = [...(sp.special_detail || [])];
+  const lines = details.map((c) => {
     if (c.kind === "hm") return t("sp_hm");
-    if (c.kind === "item") return t("sp_item", { x: esc(c.item), n: c.hm_chapter });
+    if (c.kind === "item") return t("sp_item", { x: esc(c.item) })
+      + `<ul>${c.where.map((w) => `<li><b>${esc(w.game)}:</b> ${esc(w.text)}</li>`).join("")}</ul>`;
     if (c.kind === "dna") return t("sp_dna", { a: link(c.with[0]), b: link(c.with[1]) });
     if (c.kind === "mode") return t(hasNumbers ? "sp_mode_partial" : "sp_mode", { x: link(c.from) });
     return "";
   }).filter(Boolean);
   const kinds = (sp.special_detail || []).map((c) => c.kind);
   // vem de quem só existe depois do Hacker's Memory (KaiserGreymon, Susanomon...)
-  if (sp.hackers_memory && !kinds.includes("hm") && !kinds.includes("item")) lines.unshift(t("sp_hm_line"));
+  if (sp.hackers_memory && !kinds.includes("hm") && !kinds.includes("item")) {
+    const { line, origin } = hmLine(sp);
+    lines.unshift(line);
+    details.push(...origin);
+  }
   if (!lines.length && sp.special) lines.push(t("needs_special"));
   if (!lines.length) return "";
   return `<div class="tspecial"><div class="tspecial-h">${t("sp_title")}</div>`
-    + `<ul>${lines.map((l) => `<li>${l}</li>`).join("")}</ul></div>`;
+    + `<ul>${lines.map((l) => `<li>${l}</li>`).join("")}</ul>${sourcesHtml(details)}</div>`;
+}
+
+// de quem vem e o item que esse pede (KaiserGreymon vem da BurningGreymon, que pede o Beast Spirit of Flame)
+function hmLine(sp) {
+  for (const x of sp.from) {
+    const c = (tree.species[x].special_detail || []).find((d) => d.kind === "item");
+    if (c) return { line: t("sp_hm_from", { x: link(x), i: esc(c.item) }), origin: [c] };
+  }
+  return { line: t("sp_hm_line"), origin: [] };
+}
+
+// "Como conseguir X": primeiro bloco dos detalhes (_how_html do tree_page.py)
+function howParts(sp) {
+  const details = sp.special_detail || [];
+  const partner = details.filter((c) => c.kind === "mode").map((c) => c.from);
+  return { details, dna: details.find((c) => c.kind === "dna"), mode: details.find((c) => c.kind === "mode"),
+    origin: sp.from.filter((x) => !partner.includes(x)).sort(byStageName) };
+}
+
+function howHtml(sp) {
+  const { dna, origin } = howParts(sp);
+  const names = (ids) => ids.map((x) => link(x)).join(t("how_or"));
+  let out = "";
+  if (origin.length && !dna) out += `<p>${t("how_from", { x: names(origin) })}</p>`;
+  else if (!sp.from.length && sp.to.length) out += `<p>${t("how_down", { x: names([...sp.to].sort(byStageName)) })}</p>`;
+  const req = reqText(sp, { special: false });
+  if (req) out += `<p>${t("how_req", { x: req })}</p>`;
+  return `<section class="how" id="how"><h3>${t("how_h", { x: esc(sp.name) })}</h3>${out}${specialHtml(sp)}</section>`;
+}
+
+// resumo de uma linha em cima da árvore; o clique leva ao bloco completo
+function howBar(sp) {
+  const { details, dna, mode, origin } = howParts(sp);
+  const name = (x) => esc(tree.species[x].name);
+  const some = (ids) => ids.slice(0, 3).map(name).join(t("how_or")) + (ids.length > 3 ? "…" : "");
+  const item = details.find((c) => c.kind === "item");
+  let x;
+  if (dna) x = t("how_dna", { a: name(dna.with[0]), b: name(dna.with[1]) });
+  else if (origin.length) x = some(origin);
+  else if (mode) x = t("how_mode", { x: name(mode.from) });
+  else x = t("how_down_short", { x: some([...sp.to].sort(byStageName)) });
+  if (item) x += ` + <b class="how-item">${esc(item.item)}</b>`;
+  if (details.some((c) => c.kind === "hm")) x += ` + <b class="how-item">${t("how_hm")}</b>`;
+  $("tree-how").innerHTML = `<span><b>${t("how_h", { x: esc(sp.name) })}:</b> ${x}</span><em><i>${t(details.length ? "how_where" : "how_more")}</i> ↓</em>`;
+}
+
+function sourcesHtml(details) {
+  const urls = new Map(details.flatMap((c) => c.sources || []).map((s) => [s.url, s.name]));
+  const links = [...urls].map(([u, n]) => `<a href="${esc(u)}" target="_blank" rel="noopener nofollow">${esc(n)}</a>`);
+  return links.length ? `<p class="tsources">${t("sp_sources")} ${links.join(" · ")}</p>` : "";
 }
 
 // colunas: [..., de², de¹, centro, para¹, para², ...]; cada nó aparece só na coluna mais próxima do centro
@@ -218,7 +274,7 @@ function backToPath() {
 
 function renderDetail(id) {
   const sp = tree.species[id];
-  const req = reqText(sp, { special: false });  // o especial vai explicado no quadro logo abaixo
+  howBar(sp);
   const facts = [
     [t("f_stage"), stageName(sp.stage)],
     [t("f_attr"), cap(sp.attribute) || "—"],
@@ -234,11 +290,9 @@ function renderDetail(id) {
         <a href="${I18N.routes.skills}?digimon=${encodeURIComponent(sp.name)}">${t("recommend_skills")}</a>
       </span>
     </div>
+    ${howHtml(sp)}
     <dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
     <div class="detail-top"><div>${statsHtml(sp)}</div>${ownHtml(sp)}</div>
-    <h3>${t("to_evolve", { x: esc(sp.name) })}</h3>
-    ${req || !specialHtml(sp) ? `<p>${req || `<span class="muted">${t("no_reqs")}</span>`}</p>` : ""}
-    ${specialHtml(sp)}
     <div class="detail-grid">
       <div><h3>${t("from_h", { n: sp.from.length })}</h3>${linkList(sp.from, false)}</div>
       <div><h3>${t("to_h", { n: sp.to.length })}</h3>${linkList(sp.to, true)}</div>
@@ -436,6 +490,12 @@ const canHover = matchMedia("(hover: hover)");
 $("tree-cols").addEventListener("mouseover", (e) => { if (canHover.matches && !drag) hover(e.target.closest(".tnode")?.dataset.id || ""); });
 $("tree-cols").addEventListener("mouseleave", () => hover(""));
 // passar o mouse num Digimon da lista dos detalhes acende ele na árvore (se estiver nela)
+$("tree-how").addEventListener("click", (e) => {
+  e.preventDefault();
+  const box = $("tree-box");
+  if (box.classList.contains("fs") && !$("det-pane").offsetWidth) $("det-show").click();
+  $("how")?.scrollIntoView({ behavior: "smooth", block: "center" });
+});
 $("tree-detail").addEventListener("mouseover", (e) => {
   if (!canHover.matches) return;
   const id = e.target.closest(".link[data-id]")?.dataset.id || "";
