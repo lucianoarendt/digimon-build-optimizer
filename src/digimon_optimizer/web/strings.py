@@ -382,7 +382,7 @@ S: dict[str, tuple[str, str]] = {
     "js.fg_or": (" ou ", " or "),
     "js.fg_tree_of": ("{x} na árvore", "{x} in the tree"),
     "js.fg_egg_where": ("Onde achar o ovo:", "Where to find the egg:"),
-    "js.fg_egg_courage_cs": ("batalha opcional com Flamedramon em Kowloon.", "optional battle with Flamedramon in Kowloon."),
+    "js.fg_egg_courage_cs": ("capítulo 7, Kowloon Lv. 4.", "chapter 7, Kowloon Lv. 4."),
     "js.fg_egg_courage_hm": ("Gold Cup do Coliseu offline (capítulo 6).", "offline Colosseum Gold Cup (chapter 6)."),
     "js.fg_egg_miracles_cs": ("Great Challenge 1, no fim do capítulo 19.", "Great Challenge 1, at the end of chapter 19."),
     "js.fg_egg_miracles_hm": ("caso \"Beat Aloof Hacker Kazuyoshi!\" (por volta do capítulo 15).",

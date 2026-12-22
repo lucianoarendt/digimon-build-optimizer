@@ -98,7 +98,7 @@ FIELD_GUIDE = (
 ARMOR = {"Flamedramon": "716", "Magnamon": "382", "Rapidmon (Armor)": "751"}
 # Como se chega a cada Armor: digievolução com um Digi-Egg (item), a partir de um destes Digimon, com estes
 # requisitos. Dados do jogo via DigiPathFinder (game_data.json, digiData 716/382/751: neighBours.prev e
-# conditions, com "Other" = o Digi-Egg). Não há volta: Armor não devolve nem digievolui.
+# conditions, com "Other" = o Digi-Egg). Armor devolve para as origens e não digievolui; o ovo não é gasto.
 ARMOR_EVOLUTION = {
     "716": {"egg": "Digi-Egg of Courage", "from": ["114"],
             "req": {"level": 14, "atk": 40, "spd": 40, "cam": 25}},
