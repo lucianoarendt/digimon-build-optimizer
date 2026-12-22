@@ -17,8 +17,8 @@ S: dict[str, tuple[str, str]] = {
                     "Where to Grind EXP in Digimon Cyber Sleuth · DigiRoute"),
     "title.tree": ("Árvore de evoluções de Digimon Cyber Sleuth · DigiRoute",
                    "Digimon Cyber Sleuth Evolution Tree · DigiRoute"),
-    "title.fieldguide": ("Field Guide de Digimon Cyber Sleuth pelo seu save · DigiRoute",
-                         "Digimon Cyber Sleuth Field Guide from Your Save · DigiRoute"),
+    "title.fieldguide": ("Field Guide de Digimon Cyber Sleuth: os 341 e o que falta · DigiRoute",
+                         "Digimon Cyber Sleuth Field Guide: All 341 and What You're Missing · DigiRoute"),
     "title.notfound": ("Página não encontrada · DigiRoute", "Page not found · DigiRoute"),
     # descrição (meta description e og:description) de cada página
     "desc.home": (
@@ -42,10 +42,10 @@ S: dict[str, tuple[str, str]] = {
         "The best places to grind EXP in Digimon Story Cyber Sleuth and Hacker&#x27;s Memory, chapter by chapter, "
         "with PlatinumNumemon and Tactician USBs."),
     "desc.fieldguide": (
-        "Complete o Field Guide de Digimon Cyber Sleuth: abra o seu save do PC e veja quem falta, quem dá para "
-        "digiconverter já e o caminho mais curto a partir dos Digimon que você tem.",
-        "Complete the Digimon Cyber Sleuth Field Guide: open your PC save and see who is missing, who you can "
-        "DigiConvert right now and the shortest path from the Digimon you own."),
+        "Complete o Field Guide de Digimon Cyber Sleuth e Hacker&#x27;s Memory: abra o save do PC e veja quais dos 341 "
+        "Digimon faltam, quem dá para digiconverter já e o caminho mais curto a partir dos que você tem.",
+        "Complete the Digimon Cyber Sleuth and Hacker&#x27;s Memory Field Guide: open your PC save and see which of the "
+        "341 Digimon are missing, who you can DigiConvert now and the shortest path from the ones you own."),
     "desc.tree": (
         "Árvore de evoluções interativa de Digimon Cyber Sleuth Complete Edition: digievoluções, devoluções, "
         "requisitos de nível, ABI e CAM e evoluções especiais de cada Digimon.",
@@ -310,7 +310,25 @@ S: dict[str, tuple[str, str]] = {
     "grind.pn": ("PlatinumNumemon na equipe", "PlatinumNumemon in the party"),
     "grind.usb": ("Tactician USBs equipados", "Tactician USBs equipped"),
     # ---------- field guide ----------
-    "fg.h1": ("Field Guide", "Field Guide"),
+    "fg.h1": ("Field Guide de Cyber Sleuth", "Cyber Sleuth Field Guide"),
+    "fg.all_t": ("Os Digimon do Field Guide", "Field Guide Digimon list"),
+    "fg.all_note": ("Na ordem do jogo, por estágio. Cada nome abre o Digimon na Árvore, com de onde ele vem e o que pede.",
+                    "In the game&#x27;s order, by stage. Each name opens the Digimon in the Evolution Tree, with where it comes from and what it needs."),
+    "fg.about_t": ("Como completar o Field Guide", "How to complete the Field Guide"),
+    "fg.about_1": (
+        "O Field Guide de Digimon Story Cyber Sleuth Complete Edition tem 341 Digimon, contados juntos no Cyber Sleuth e no "
+        "Hacker&#x27;s Memory. Um Digimon entra quando você o obtém: digiconvertendo no DigiLab depois de chegar a 100% de "
+        "scan, digievoluindo ou devolvendo um que você já tem.",
+        "The Digimon Story Cyber Sleuth Complete Edition Field Guide has 341 Digimon, shared between Cyber Sleuth and "
+        "Hacker&#x27;s Memory. A Digimon is added when you obtain it: by DigiConverting it at the DigiLab once its scan "
+        "reaches 100%, or by Digivolving or De-Digivolving one you already own."),
+    "fg.about_2": (
+        "Alguns pedem mais: os Armor (Flamedramon, Magnamon e Rapidmon) precisam de um Digi-Egg, os de DNA de dois Digimon "
+        "com CAM 100%, e Arcadiamon e Hudiemon só aparecem depois do Hacker&#x27;s Memory. Esta página lê o seu save no "
+        "navegador e mostra o jeito mais barato de conseguir cada um que falta.",
+        "Some need more: the Armor ones (Flamedramon, Magnamon and Rapidmon) need a Digi-Egg, DNA ones need two Digimon "
+        "at 100% CAM, and Arcadiamon and Hudiemon only show up after Hacker&#x27;s Memory. This page reads your save in "
+        "the browser and shows the cheapest way to get each one you are missing."),
     "fg.sub": ("Abra o seu save e veja, para cada Digimon que falta, o jeito mais fácil de conseguir.",
                "Open your save and see the easiest way to get each Digimon you're missing."),
     "fg.load": ("Seu save", "Your save"),

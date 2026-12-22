@@ -139,3 +139,6 @@ def test_api_and_pages():
     for path in ("/field-guide", "/pt/field-guide"):
         page = client.get(path)
         assert page.status_code == 200 and "fieldguide.js" in page.text
+        # sem save a página já traz, recolhida, a lista dos 341 com link para a Árvore (para o Google)
+        assert page.text.count('class="fg-all-no"') == 341 and "No.341" in page.text
+        assert ("/pt/arvore/magnamon" if path.startswith("/pt") else "/evolution-tree/magnamon") in page.text

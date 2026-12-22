@@ -77,7 +77,7 @@ def _icon(sid: str, cls: str = "dicon") -> str:
     return f'<img class="{cls}" src="/static/img/digimon/{sid}.webp" alt="" loading="lazy" decoding="async">'
 
 
-def _link(d: GameData, sid: str, lang: str) -> str:
+def link(d: GameData, sid: str, lang: str) -> str:
     href = i18n.page_url("tree", lang, slugs()[sid])
     return f'<a class="link" href="{href}" data-id="{sid}">{_icon(sid)}{escape(d.species[sid].name)}</a>'
 
@@ -105,7 +105,7 @@ def _hm_line(d: GameData, sp: Species, lang: str) -> tuple[str, list[dict]]:
     for x in sp.evolves_from:
         for c in d.special.get(x, []):
             if c["kind"] == "item" and x in d.species:
-                return _js("sp_hm_from", lang, x=_link(d, x, lang), i=escape(c["item"])), [c]
+                return _js("sp_hm_from", lang, x=link(d, x, lang), i=escape(c["item"])), [c]
     return _js("sp_hm_line", lang), []
 
 
@@ -122,10 +122,10 @@ def _special_html(d: GameData, sp: Species, lang: str) -> str:
             lines.append(f'{_js("sp_item", lang, x=escape(c["item"]))}<ul>{where}</ul>')
         elif c["kind"] == "dna":
             a, b = c["with"]
-            lines.append(_js("sp_dna", lang, a=_link(d, a, lang), b=_link(d, b, lang)))
+            lines.append(_js("sp_dna", lang, a=link(d, a, lang), b=link(d, b, lang)))
         elif c["kind"] == "mode":
             key = "sp_mode_partial" if _requirements(sp, lang) else "sp_mode"
-            lines.append(_js(key, lang, x=_link(d, c["from"], lang)))
+            lines.append(_js(key, lang, x=link(d, c["from"], lang)))
     if sp.id in d.locks.get("hackers_memory", ()) and not kinds & {"hm", "item"}:
         line, origin = _hm_line(d, sp, lang)
         lines.insert(0, line)
@@ -146,7 +146,7 @@ def _how_html(d: GameData, sp: Species, lang: str) -> str:
 
     def names(ids: list[str]) -> str:
         ids.sort(key=lambda i: (d.stage_index(d.species[i].stage), d.species[i].name.lower()))
-        return _js("how_or", lang).join(_link(d, x, lang) for x in ids)
+        return _js("how_or", lang).join(link(d, x, lang) for x in ids)
 
     out = ""
     origin = [x for x in sp.evolves_from if x in d.species and x not in partner]
@@ -218,7 +218,7 @@ def _links_html(d: GameData, ids: tuple[str, ...], lang: str, with_req: bool) ->
     for sid in sorted(ids, key=lambda i: (d.stage_index(d.species[i].stage), d.species[i].name.lower())):
         s = d.species[sid]
         req = _req_html(s, lang) if with_req else ""
-        items.append(f'<li>{_link(d, sid, lang)} <span class="muted">{STAGE_NAMES.get(s.stage, s.stage)}</span>'
+        items.append(f'<li>{link(d, sid, lang)} <span class="muted">{STAGE_NAMES.get(s.stage, s.stage)}</span>'
                      + (f' <span class="treq">{req}</span>' if req else "") + "</li>")
     return f'<ul class="tlist">{"".join(items)}</ul>'
 
@@ -268,7 +268,7 @@ def _all_html(lang: str) -> str:
     for i, stage in enumerate(d.stages):
         group = sorted((s for s in main if s.stage == stage), key=lambda s: s.name.lower())
         if group:
-            links = "".join(f"<li>{_link(d, s.id, lang)}</li>" for s in group)
+            links = "".join(f"<li>{link(d, s.id, lang)}</li>" for s in group)
             groups += (f'<details class="adv ta-stage"><summary><i class="ta-dot" style="background:var(--stage{i})"></i>'
                        f'<span>{STAGE_NAMES.get(stage, stage)}</span><span class="adv-sum muted">{len(group)}</span>'
                        f'</summary><ul class="ta-list">{links}</ul></details>')
@@ -292,6 +292,6 @@ def index_page(lang: str) -> str:
     d = load_game(GAME)
     babies = sorted((s for s in d.species.values() if s.stage == d.stages[0] and s.id in slugs()),
                     key=lambda s: s.name.lower())
-    start = _js("tree_pick", lang) + " " + " · ".join(_link(d, s.id, lang) for s in babies)
+    start = _js("tree_pick", lang) + " " + " · ".join(link(d, s.id, lang) for s in babies)
     return i18n.render("tree", lang, parts={"@tree_box": " hidden", "@tree_detail": "", "@tree_detail_attr": " hidden",
                                             "@tree_status": start, "@tree_all": _all_html(lang)})
