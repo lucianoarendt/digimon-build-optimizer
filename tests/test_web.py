@@ -281,6 +281,7 @@ def test_texto_sobre_apoio_e_cdn(monkeypatch):
     en, pt = client.get("/").text, client.get("/pt").text
     assert "ko-fi.com/exemplo" in en and "chave-aleatoria" not in en
     assert "ko-fi.com/exemplo" in pt and "chave-aleatoria" in pt
+    assert "<dialog" not in en and '<svg class="pix-qr"' in pt
     # CDN: vazio no PC (imagens do próprio servidor); com commit, as mídias da home vêm do jsDelivr
     assert 'src="/static/img/otimizador-en.mp4"' in en
     monkeypatch.setattr(i18n, "CDN", "https://cdn.jsdelivr.net/gh/x/y@abc/src/digimon_optimizer/web")
