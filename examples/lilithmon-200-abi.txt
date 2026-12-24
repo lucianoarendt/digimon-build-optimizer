@@ -26,4 +26,4 @@ Maior CAM exigido no caminho: 10
 23. LadyDevimon até nível 60 (226.973 EXP), aprende Spirit Drain, digievolui para Lilithmon. ABI 200, nível máx. 99. Precisa de treino no DigiFarm: SP +24, INT +79
 24. Lilithmon no nível 1. Pronto!
 
-(16.2s, 293 estados expandidos)
+(0.2s, 293 estados expandidos)
