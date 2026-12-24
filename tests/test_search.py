@@ -157,3 +157,55 @@ def test_rust_matches_python_com_armor():
         pytest.skip("binário Rust não compilado")
     q = Query(target=D.by_name("Flamedramon").id, target_abi=20, step_cost=1000, special_kinds=frozenset({"item"}))
     assert optimize(R, q, engine="python").total_cost == optimize(R, q, engine="rust").total_cost
+
+
+def _confere_caminho(rules, q, res):
+    """Refaz o caminho pelas regras do jogo: níveis, ABI exigido, trocas que existem, skills e ABI final."""
+    d = rules.data
+    abi, extra, skills = q.start_abi, 0, set()
+    for i, s in enumerate(res.steps):
+        sp = d.species[s.species]
+        assert 1 <= s.level <= rules.max_level(sp, extra)
+        skills |= {k for k, lv in sp.skills.items() if lv <= s.level}
+        if s.action == "finish":
+            assert i == len(res.steps) - 1 and s.species == q.target
+            break
+        tgt = d.species[s.to]
+        evo = s.action == "evolve"
+        assert s.to in (sp.evolves_to if evo else sp.evolves_from) and res.steps[i + 1].species == s.to
+        if evo:
+            assert abi >= tgt.requirements.get("abi", 0) and s.level >= tgt.requirements.get("level", 1)
+            assert tgt.cam_required <= res.cam_limit
+        abi = min(rules.abi_cap, abi + rules.abi_gain(sp, tgt, s.level, evo))
+        extra = min(rules.max_extra, extra + rules.extra_max_level_gain(sp, tgt, s.level, evo))
+    assert abi >= q.target_abi and set(q.skills) <= skills
+
+
+def test_menos_digimons_diferentes_com_as_mesmas_batalhas_e_trocas(monkeypatch):
+    import pytest
+
+    from digimon_optimizer.core.fast import find_binary
+
+    if not find_binary():
+        pytest.skip("binário Rust não compilado")
+    hm = load_rules("cyber_sleuth_ce", ())
+    # a primeira é a busca do dono que mostrou o problema: 31 batalhas e 35 trocas passando por 26 Digimons
+    casos = [
+        ("Lilithmon", ["Character Reversal", "Acceleration Boost", "Spirit Drain", "Mental Charge Field",
+                       "Power Energy III"], 76320, True, 20),
+        ("Lilithmon", [], 45000, True, 9),
+        ("Greymon", [], 45000, True, 7),
+        ("Greymon", [], 45000, False, 7),  # upar o alvo no fim também gasta batalhas
+    ]
+    for alvo, skills, epb, livre, maximo in casos:
+        q = Query(target=hm.data.by_name(alvo).id, skills=tuple(hm.data.skill_id(s) for s in skills), target_abi=200,
+                  cam_max=0, exp_per_battle=epb, special_kinds=frozenset({"item", "mode", "hm"}),
+                  avoid_training=True, training_ok=frozenset({"int"}), free_target_leveling=livre)
+        monkeypatch.setenv("DBO_NO_SIMPLIFY", "1")
+        antes = optimize(hm, q, engine="rust")
+        monkeypatch.delenv("DBO_NO_SIMPLIFY")
+        depois = optimize(hm, q, engine="rust")
+        _confere_caminho(hm, q, depois)
+        assert (depois.battles, depois.transformations) == (antes.battles, antes.transformations)
+        n_antes, n_depois = (len({s.species for s in r.steps}) for r in (antes, depois))
+        assert n_depois <= maximo < n_antes, (alvo, n_antes, n_depois)
