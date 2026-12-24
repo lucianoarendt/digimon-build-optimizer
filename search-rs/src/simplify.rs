@@ -14,16 +14,17 @@
 use crate::{levels_for, Problem, INF};
 use std::cmp::Reverse;
 use std::collections::{BinaryHeap, HashMap, VecDeque};
+use std::hash::{BuildHasherDefault, Hasher};
 
 const WORDS: usize = 16;
 /// Máximo de espécies que cabem no conjunto de bits.
 const MAX_SPECIES: usize = WORDS * 64;
-/// Larguras do feixe: 64, 256, 1024...
-const FIRST_WIDTH: usize = 64;
+/// Larguras do feixe: 128, 512, 2048...
+const FIRST_WIDTH: usize = 128;
 const WIDTH_FACTOR: usize = 4;
-/// Expansões (~40 ms de um núcleo inteiro): uma passada nova só começa se couber no que sobra, supondo que
+/// Expansões (~20 ms de um núcleo inteiro): uma passada nova só começa se couber no que sobra, supondo que
 /// ela cresce como a largura. Enquanto nenhum conjunto foi achado, vale o orçamento maior.
-const BUDGET: usize = 16_000;
+const BUDGET: usize = 8_000;
 const BUDGET_NOTHING_FOUND: usize = 30_000;
 
 type Set = [u64; WORDS];
@@ -45,10 +46,28 @@ fn count(s: &Set) -> u32 {
     s.iter().map(|w| w.count_ones()).sum()
 }
 
+/// Hash dos conjuntos: o padrão do Rust protege contra entrada maliciosa, o que aqui só custa tempo.
+#[derive(Default)]
+struct SetHasher(u64);
+
+impl Hasher for SetHasher {
+    fn finish(&self) -> u64 {
+        self.0
+    }
+    fn write(&mut self, bytes: &[u8]) {
+        for word in bytes.chunks(8) {
+            let mut w = [0; 8];
+            w[..word.len()].copy_from_slice(word);
+            self.0 = (self.0.rotate_left(5) ^ u64::from_le_bytes(w)).wrapping_mul(0x9E37_79B9_7F4A_7C15);
+        }
+        self.0 ^= self.0 >> 32;
+    }
+}
+
 /// Conjuntos já vistos. `to_target[id][v]` = quantas espécies novas, no mínimo, entram no conjunto
 /// `id` para ir de `v` até o alvo (ignorando nível, ABI e skills).
 struct Sets {
-    ids: HashMap<Set, u32>,
+    ids: HashMap<Set, u32, BuildHasherDefault<SetHasher>>,
     sets: Vec<Set>,
     to_target: Vec<Vec<u8>>,
     /// quem tem troca direta para cada espécie
@@ -68,7 +87,7 @@ impl Sets {
             v.sort_unstable();
             v.dedup();
         }
-        Sets { ids: HashMap::new(), sets: Vec::new(), to_target: Vec::new(), preds, stack: Vec::new() }
+        Sets { ids: HashMap::default(), sets: Vec::new(), to_target: Vec::new(), preds, stack: Vec::new() }
     }
 
     fn insert(&mut self, set: Set, dist: Vec<u8>) -> u32 {
@@ -167,7 +186,8 @@ fn visits_left(p: &Problem) -> Vec<u8> {
 /// Rótulo na fila de uma camada; a ordem dos campos é a ordem de prioridade.
 #[derive(PartialEq, Eq, PartialOrd, Ord)]
 struct Label {
-    /// estimativa de espécies do caminho completo: as do conjunto + `visits_left` (nunca menos que `least`)
+    /// estimativa de espécies do caminho completo: as do conjunto + `visits_left` (nunca menos que `least`),
+    /// vezes 4, menos o desempate `ways_back`
     rank: u32,
     /// mínimo de espécies diferentes do caminho completo (limite inferior)
     least: u32,
@@ -196,6 +216,9 @@ pub fn fewer_species(
     let cost_left = |s: usize, m: u32, a: usize| Some(cost_left(s, m as usize, a)).filter(|&v| v < INF);
     let visits = visits_left(p);
     let nmask = p.full as usize + 1;
+    // desempate: trocas que ficam no conjunto (até 4). Com mais delas, dá para completar os passos que faltam
+    // sem espécie nova.
+    let ways_back = |set: &Set, s: usize| p.species[s].edges.iter().filter(|e| has(set, e.to)).take(4).count() as u32;
     // níveis que valem a pena por espécie e nível máximo: pelas mesmas batalhas, o mais alto nunca é pior
     let levels_by_cap: Vec<Vec<Vec<usize>>> = p.species.iter().map(|sp| {
         (0..=p.level_cap).map(|cap| {
@@ -292,9 +315,10 @@ pub fn fewer_species(
                         if least >= limit {
                             continue;
                         }
+                        let estimate = least.max(count(nset) + visits[e.to * nmask + nm as usize] as u32);
                         layers[t + 1].push(Reverse(Label {
-                            rank: least.max(count(nset) + visits[e.to * nmask + nm as usize] as u32), least, cost_left: left, spent: cost, species: e.to, mask: nm,
-                            abi: Reverse(na), extra: Reverse(nx), set: ns,
+                            rank: 4 * estimate - ways_back(nset, e.to), least, cost_left: left, spent: cost,
+                            species: e.to, mask: nm, abi: Reverse(na), extra: Reverse(nx), set: ns,
                         }));
                     }
                 }

@@ -27,9 +27,9 @@ do caminho inteiro, então não cabe no custo do A*; a escolha das espécies fic
    Com custo tão pequeno a tabela da heurística cabe em `i32` e tem bem menos opções por aresta: sai umas 5x mais
    rápida que a completa.
 2. `simplify::fewer_species` procura um conjunto pequeno de espécies que ainda permita `C`. É uma busca em feixe, uma
-   camada por troca feita, com largura 64, 256, 1024...; só ficam rótulos em que custo gasto + heurística ≤ `C`. A fila
+   camada por troca feita, com largura 128, 512, 2048...; só ficam rótulos em que custo gasto + heurística ≤ `C`. A fila
    é ordenada por espécies já usadas + `visits_left` (mínimo de visitas para pegar as skills que faltam e chegar ao
-   alvo). Essa estimativa só ordena; quem corta é o limite inferior `least`.
+   alvo); no empate, ganha quem tem mais trocas que ficam no conjunto (`ways_back`). Isso só ordena; quem corta é o limite inferior `least`.
 3. O A* completo (batalhas, trocas, EXP) roda só com essas espécies (`restrict`) e dá o caminho.
 
 Se o passo 2 não achar nada no orçamento, vale o A* completo sobre todas as espécies, como antes.
@@ -38,17 +38,18 @@ Se o passo 2 não achar nada no orçamento, vale o A* completo sobre todas as es
 nenhuma camada foi cortada; senão é o melhor achado no orçamento (`BUDGET`, em expansões, para a mesma consulta dar
 sempre o mesmo caminho). `DBO_NO_SIMPLIFY=1` desliga, para comparar. No modo EXP a ordem do custo não muda.
 
-Tempo do binário com 0,1 CPU (cgroup), ABI 200, só A* → com menos espécies: Lilithmon com 5 skills e 76.320 EXP por
-batalha 2,7 → 1,0 s (26 → 20 espécies); Lilithmon com 4 skills e 45.000 1,2 → 0,6 s (22 → 19); Greymon sem skills
-0,3 → 0,4 s (23 → 14). Pôr espécies antes de trocas daria 18 na primeira, mas com 39 trocas em vez de 35.
+Busca inteira (Python + Rust) com 0,1 CPU (cgroup), servidor já aquecido, ABI 200, original → atual: Lilithmon com 5
+skills e 76.320 EXP por batalha 4,5 → 1,0 s (26 → 20 espécies); Lilithmon com 4 skills e 45.000 2,0 → 0,8 s (23 → 16);
+Greymon sem skills 0,9 → 0,5 s (13 → 7). Pôr espécies antes de trocas daria 18 na primeira, mas com 39 trocas em vez
+de 35. Tentado sem ganho: orçamento 20x maior (só ~1% menos espécies) e outros pesos na ordem da fila.
 
 ## Onde está cada parte
 
 | Parte | Python (`core/search.py`) | Rust (`search-rs/src/main.rs`) |
 |---|---|---|
-| pré-cálculo por espécie/aresta | `Search.prepare`, `training_deficit`, `fast._cached_edge` | recebe pronto |
+| pré-cálculo por espécie/aresta | `Search.prepare`, `training_deficit`, `fast._edge_vectors` | recebe pronto |
 | níveis candidatos de uma aresta | dentro de `Search.run` | `levels_for`, `options` |
-| heurística | `_relaxed_costs`, `_abi_costs`, `h` | `relaxed_layers` (`relaxed` = versão antiga, que usa `abi_costs`), `group_destinations` |
+| heurística | `_relaxed_costs`, `_abi_costs`, `h` | `relaxed_layers` (`relaxed` = versão antiga, que usa `abi_costs`), `pull_rows`, `top_layer` |
 | laço do A* | `Search.run` | `astar` |
 | menos espécies diferentes | não tem | `simplify.rs`, `few_species_path` |
 | resultado | `Search.build_result` (também usado após o Rust) | `Output` |
@@ -60,16 +61,17 @@ lista `ids` que o Python guarda para traduzir a resposta. Vetores "por nível" t
 
 | Campo | Tipo | Significado |
 |---|---|---|
+| `tables[]` | u64[][] | vetores por nível, cada um uma vez só; os campos marcados com → guardam a posição aqui |
 | `species[]` | lista | uma entrada por espécie, na ordem de `GameData.species` |
-| `species[].exp` | u64[] | EXP acumulada até o nível L (no modo batalhas já vem com o peso das batalhas) |
+| `species[].exp` | → u64[] | EXP acumulada até o nível L (no modo batalhas já vem com o peso das batalhas) |
 | `species[].base_max` | usize | nível máximo base |
-| `species[].mask_at` | u32[] | bitmask das skills-alvo aprendidas até o nível L |
+| `species[].mask_at` | → u32[] | bitmask das skills-alvo aprendidas até o nível L |
 | `species[].skill_levels` | usize[] | níveis em que alguma skill-alvo é aprendida |
-| `species[].edges[]` | lista | trocas possíveis a partir desta espécie |
+| `species[].edges[]` | lista | trocas possíveis a partir desta espécie, cada uma uma lista [to, evo, min_level, abi_req, train, abi_gain, extra_gain] |
 | `edges[].to`, `.evo` | usize, bool | destino; `true` = digievoluir, `false` = devolver |
 | `edges[].min_level`, `.abi_req` | usize | nível e ABI exigidos (devolver: 1 e 0) |
-| `edges[].train` | u32[] | pontos de treino exigidos se trocar no nível L |
-| `edges[].abi_gain`, `.extra_gain` | u16[] | ABI e bônus de nível máximo ganhos trocando no nível L |
+| `edges[].train` | → u32[] | pontos de treino exigidos se trocar no nível L |
+| `edges[].abi_gain`, `.extra_gain` | → u16[] | ABI e bônus de nível máximo ganhos trocando no nível L |
 | `target`, `full` | usize, u32 | índice do alvo; bitmask com todas as skills pedidas |
 | `target_abi`, `abi_max` | usize | ABI pedido; teto útil de ABI (maior ABI exigido no jogo) |
 | `max_extra`, `level_cap` | usize | teto do bônus de nível máximo; nível máximo do jogo (99) |

@@ -394,8 +394,9 @@ class Search:
         self.mask_at = {}
         for sid, sp in d.species.items():
             arr = [0] * (self.r.level_cap + 1)
-            for L in range(1, self.r.level_cap + 1):
-                arr[L] = self.learned_mask(sp, L)
+            if any(k in sp.skills for k in self.skill_bit):
+                for L in range(1, self.r.level_cap + 1):
+                    arr[L] = self.learned_mask(sp, L)
             self.mask_at[sid] = arr
         self.skill_levels = {sid: sorted(set(sp.skills.values())) for sid, sp in d.species.items()}
         # arestas de evolução válidas: (destino, nível mínimo, precisa de treino?)

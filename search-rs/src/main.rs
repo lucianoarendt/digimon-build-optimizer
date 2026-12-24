@@ -16,39 +16,84 @@ mod simplify;
 
 use serde::{Deserialize, Serialize};
 use std::cmp::Reverse;
-use std::collections::{BTreeMap, BinaryHeap, HashMap};
+use std::collections::{BinaryHeap, HashMap};
 use std::io::Read;
+use std::rc::Rc;
 use std::time::Instant;
 
 const INF: u64 = u64::MAX / 4;
 
 
-#[derive(Clone, Deserialize)]
+#[derive(Clone)]
 struct Edge {
     to: usize,
     evo: bool,
     min_level: usize,
     abi_req: usize,
     /// pontos de treino exigidos se digievoluir no nível L (índice = L)
-    train: Vec<u32>,
-    abi_gain: Vec<u16>,
-    extra_gain: Vec<u16>,
+    train: Rc<[u32]>,
+    abi_gain: Rc<[u16]>,
+    extra_gain: Rc<[u16]>,
 }
 
-#[derive(Deserialize)]
 struct Species {
     /// EXP acumulada até o nível L (índice = L, posição 0 sem uso)
-    exp: Vec<u64>,
+    exp: Rc<[u64]>,
     base_max: usize,
     /// skills-alvo aprendidas até o nível L (índice = L)
-    mask_at: Vec<u32>,
+    mask_at: Rc<[u32]>,
     /// níveis em que alguma skill-alvo é aprendida
     skill_levels: Vec<usize>,
     edges: Vec<Edge>,
 }
 
+/// Entrada como vem no JSON: os vetores por nível se repetem muito, então cada um vem uma vez só em
+/// `tables` e as espécies e arestas guardam a posição dele.
+#[derive(Deserialize)]
+struct Input {
+    tables: Vec<Vec<u64>>,
+    species: Vec<SpeciesInput>,
+    #[serde(flatten)]
+    rest: Problem,
+}
+
+#[derive(Deserialize)]
+struct SpeciesInput {
+    exp: usize,
+    base_max: usize,
+    mask_at: usize,
+    skill_levels: Vec<usize>,
+    /// (to, evo, min_level, abi_req, train, abi_gain, extra_gain)
+    edges: Vec<(usize, bool, usize, usize, usize, usize, usize)>,
+}
+
+impl Input {
+    fn problem(self) -> Problem {
+        fn convert<T: TryFrom<u64>>(tables: &[Vec<u64>]) -> Vec<Rc<[T]>> {
+            // um valor grande demais para `T` só aparece em tabela que não é usada com esse tipo
+            tables.iter().map(|t| t.iter().filter_map(|&v| T::try_from(v).ok()).collect()).collect()
+        }
+        let (t64, t32, t16) = (convert::<u64>(&self.tables), convert::<u32>(&self.tables), convert::<u16>(&self.tables));
+        let species = self.species.into_iter().map(|sp| Species {
+            exp: t64[sp.exp].clone(),
+            base_max: sp.base_max,
+            mask_at: t32[sp.mask_at].clone(),
+            skill_levels: sp.skill_levels,
+            edges: sp.edges.into_iter().map(|(to, evo, min_level, abi_req, train, abi_gain, extra_gain)| Edge {
+                to, evo, min_level, abi_req,
+                train: t32[train].clone(),
+                abi_gain: t16[abi_gain].clone(),
+                extra_gain: t16[extra_gain].clone(),
+            }).collect(),
+        }).collect();
+        Problem { species, ..self.rest }
+    }
+}
+
 #[derive(Deserialize)]
 struct Problem {
+    /// preenchido por `Input::problem`
+    #[serde(skip)]
     species: Vec<Species>,
     target: usize,
     full: u32,
@@ -146,35 +191,44 @@ fn reverse_options(p: &Problem, use_mask: bool) -> Vec<Vec<Opt>> {
     rev
 }
 
+fn same_edge(a: &Opt, b: &Opt) -> bool {
+    (a.from, a.to, a.evo) == (b.from, b.to, b.evo)
+}
+
+/// Linha auxiliar de uma camada: (destinos, skills aprendidas na troca).
+type PullRow = (Vec<usize>, u32);
+
 /// Junta as arestas de uma espécie que têm as mesmas opções e só mudam de destino (ex.: devolver para qualquer
-/// um do estágio de baixo). Devolve as opções com `to` = destino, ou `n + i` para o i-ésimo grupo de destinos.
-fn group_destinations(opts: &[Opt], n: usize) -> (Vec<Opt>, Vec<Vec<usize>>) {
-    type Key = (u64, u32, usize, usize, u32, bool);
-    let mut edges: BTreeMap<(usize, usize, bool), Vec<Key>> = BTreeMap::new();
-    for o in opts {
-        edges.entry((o.from, o.to, o.evo)).or_default().push((o.cost, o.mask, o.gain, o.abi_req, o.train, o.evo));
+/// um do estágio de baixo). Devolve as opções com `to` = destino, ou `n + i` para a i-ésima linha auxiliar.
+fn pull_rows(opts: &[Opt], n: usize) -> (Vec<Opt>, Vec<PullRow>) {
+    type Key = (u64, u32, usize, usize, u32);
+    let mut edges: HashMap<(usize, bool, Vec<Key>), usize> = HashMap::new();
+    let mut groups: Vec<(&[Opt], Vec<usize>)> = Vec::new();
+    for edge in opts.chunk_by(same_edge) {
+        let key = edge.iter().map(|o| (o.cost, o.mask, o.gain, o.abi_req, o.train)).collect();
+        let g = *edges.entry((edge[0].from, edge[0].evo, key)).or_insert_with(|| {
+            groups.push((edge, Vec::new()));
+            groups.len() - 1
+        });
+        groups[g].1.push(edge[0].to);
     }
-    let mut same: BTreeMap<(usize, Vec<Key>), Vec<usize>> = BTreeMap::new();
-    for ((from, to, _), key) in edges {
-        same.entry((from, key)).or_default().push(to);
-    }
-    let mut groups: Vec<Vec<usize>> = Vec::new();
-    let mut index: HashMap<Vec<usize>, usize> = HashMap::new();
+    let mut rows: Vec<PullRow> = Vec::new();
+    let mut index: HashMap<PullRow, usize> = HashMap::new();
     let mut out = Vec::new();
-    for ((from, key), dests) in same {
-        let to = if dests.len() == 1 {
-            dests[0]
-        } else {
-            n + *index.entry(dests).or_insert_with_key(|d| {
-                groups.push(d.clone());
-                groups.len() - 1
-            })
-        };
-        out.extend(key.into_iter().map(|(cost, mask, gain, abi_req, train, evo)| {
-            Opt { from, to, cost, mask, gain, abi_req, train, evo }
-        }));
+    for (edge, dests) in groups {
+        for o in edge {
+            let to = if dests.len() == 1 && o.mask == 0 {
+                dests[0]
+            } else {
+                n + *index.entry((dests.clone(), o.mask)).or_insert_with_key(|k| {
+                    rows.push(k.clone());
+                    rows.len() - 1
+                })
+            };
+            out.push(Opt { to, ..*o });
+        }
     }
-    (out, groups)
+    (out, rows)
 }
 
 /// Todas as opções não dominadas, aresta por aresta.
@@ -200,6 +254,15 @@ fn options(p: &Problem, use_mask: bool) -> Vec<Opt> {
                     evo: e.evo,
                 });
             }
+            // o nível seguinte costuma dominar (mesmas batalhas, mais ganho): tira esses antes, que é barato
+            cand.dedup_by(|next, o| {
+                let better = next.cost <= o.cost && next.gain >= o.gain && next.train <= o.train
+                    && next.mask & o.mask == o.mask;
+                if better {
+                    std::mem::swap(next, o);
+                }
+                better
+            });
             let mut keep: Vec<Opt> = Vec::new();
             for (i, o) in cand.iter().enumerate() {
                 let dominated = cand.iter().enumerate().any(|(j, q)| {
@@ -351,8 +414,7 @@ impl Cost for i32 {
 /// O ABI nunca diminui, então o custo com ABI `a` só depende das camadas acima de `a`
 /// (mais as trocas que não dão ABI, resolvidas com um Dijkstra pequeno dentro da camada).
 /// Sem a fila gigante do Dijkstra sobre todos os estados: dezenas de vezes mais rápido.
-/// Layout: dist[a * tamanho da camada + s * nmask + m]. Depois das `n` espécies, cada camada guarda o mínimo
-/// de cada grupo de destinos (`group_destinations`), para não repetir a mesma conta por destino.
+/// Layout: dist[a * tamanho da camada + s * nmask + m].
 ///
 /// `T` é o tipo do custo: `u64` em geral; `i32` quando ele só conta batalhas e trocas
 /// (`without_exp`), que o compilador soma e compara de 4 em 4.
@@ -362,18 +424,30 @@ fn relaxed_layers<T: Cost>(p: &Problem) -> (Vec<T>, usize) {
     let nmask = (full as usize) + 1;
     let am = p.abi_max;
     let opts = options(p, true);
-    let (up_opts, groups) = group_destinations(&opts, n);
-    let ls = (n + groups.len()) * nmask; // tamanho de uma camada
+    // linhas auxiliares: o melhor destino de cada opção já com as skills aprendidas, para não repetir a
+    // mesma conta por opção. Só as camadas que ainda podem ser puxadas ficam guardadas (em anel).
+    let (up_opts, rows) = pull_rows(&opts, n);
+    let ring = up_opts.iter().map(|o| o.gain).max().unwrap_or(0) + 1;
+    let rs = rows.len() * nmask;
+    let mut best_to = vec![T::INFINITE; rs * ring];
+    let ls = n * nmask; // tamanho de uma camada
     let mut dist = vec![T::INFINITE; ls * (am + 1)];
     let mut fwd: Vec<Vec<usize>> = vec![Vec::new(); n];
-    let mut rev_zero: Vec<Vec<usize>> = vec![Vec::new(); n];
-    let mut rev_all: Vec<Vec<usize>> = vec![Vec::new(); n];
-    for (i, o) in opts.iter().enumerate() {
-        rev_all[o.to].push(i);
-        if o.gain == 0 {
-            rev_zero[o.to].push(i);
+    let mut rev_top: Vec<Vec<usize>> = vec![Vec::new(); n];
+    // no teto o ganho de ABI não importa: das opções de uma aresta com as mesmas skills, basta a mais barata
+    for edge in (0..opts.len()).collect::<Vec<_>>().chunk_by(|&a, &b| same_edge(&opts[a], &opts[b])) {
+        for &i in edge {
+            let o = &opts[i];
+            let cheaper = |&&j: &&usize| {
+                let q = &opts[j];
+                q.mask == o.mask && q.train == o.train && (q.cost, j) < (o.cost, i)
+            };
+            if !edge.iter().any(|j| cheaper(&j)) {
+                rev_top[o.to].push(i);
+            }
         }
     }
+    let zero: Vec<&Opt> = opts.iter().filter(|o| o.gain == 0).collect();
     for (i, o) in up_opts.iter().enumerate() {
         fwd[o.from].push(i);
     }
@@ -393,7 +467,6 @@ fn relaxed_layers<T: Cost>(p: &Problem) -> (Vec<T>, usize) {
         }
     }
 
-    let mut heap: BinaryHeap<Reverse<(T, u32)>> = BinaryHeap::new();
     for a in (0..=am).rev() {
         let (lower, upper) = dist.split_at_mut((a + 1) * ls);
         let layer = &mut lower[a * ls..];
@@ -409,69 +482,95 @@ fn relaxed_layers<T: Cost>(p: &Problem) -> (Vec<T>, usize) {
                         continue;
                     }
                     let a2 = (a + o.gain).min(am);
-                    let up = &upper[(a2 - a - 1) * ls + o.to * nmask..];
-                    let row = &mut layer[s * nmask..(s + 1) * nmask];
-                    let cost = T::from_u64(o.cost);
-                    if o.mask == 0 {
-                        for (v, &d) in row.iter_mut().zip(&up[..nmask]) {
-                            *v = (*v).min(d.plus(cost));
-                        }
+                    let up = if o.to < n {
+                        &upper[(a2 - a - 1) * ls + o.to * nmask..][..nmask]
                     } else {
-                        for (m, v) in row.iter_mut().enumerate() {
-                            *v = (*v).min(up[m | o.mask as usize].plus(cost));
+                        &best_to[(a2 % ring) * rs + (o.to - n) * nmask..][..nmask]
+                    };
+                    let cost = T::from_u64(o.cost);
+                    for (v, &d) in layer[s * nmask..(s + 1) * nmask].iter_mut().zip(up) {
+                        *v = (*v).min(d.plus(cost));
+                    }
+                }
+            }
+        }
+        if a < am {
+            // trocas sem ganho de ABI ficam na camada: são poucas, repete até nada melhorar
+            let mut changed = true;
+            while changed {
+                changed = false;
+                for o in zero.iter().filter(|o| ok(o, a)) {
+                    let cost = T::from_u64(o.cost);
+                    for m in 0..nmask {
+                        let c = layer[o.to * nmask + (m | o.mask as usize)].plus(cost);
+                        let v = &mut layer[o.from * nmask + m];
+                        if c < *v {
+                            *v = c;
+                            changed = true;
                         }
                     }
                 }
             }
+        } else {
+            // no teto toda troca fica na camada: Dijkstra reverso
+            top_layer(layer, &opts, &rev_top, nmask, |o| ok(o, a));
         }
-        // trocas dentro da camada (sem ganho de ABI; no teto, todas): Dijkstra reverso
-        let rev = if a == am { &rev_all } else { &rev_zero };
-        heap.clear();
-        for (k, &v) in layer.iter().enumerate() {
-            if v < T::INFINITE && !rev[k / nmask].is_empty() {
-                heap.push(Reverse((v, k as u32)));
-            }
-        }
-        while let Some(Reverse((c, k))) = heap.pop() {
-            let k = k as usize;
-            if c > layer[k] {
-                continue;
-            }
-            let (t2, m2) = (k / nmask, k % nmask);
-            for &oi in &rev[t2] {
-                let o = &opts[oi];
-                let mo = o.mask as usize;
-                if mo & !m2 != 0 || !ok(o, a) {
-                    continue;
-                }
-                let nc = c.plus(T::from_u64(o.cost));
-                let base = m2 & !mo;
-                let free = m2 & mo;
-                let mut sub = free;
-                loop {
-                    let k2 = o.from * nmask + (base | sub);
-                    if nc < layer[k2] {
-                        layer[k2] = nc;
-                        heap.push(Reverse((nc, k2 as u32)));
-                    }
-                    if sub == 0 {
-                        break;
-                    }
-                    sub = (sub - 1) & free;
-                }
-            }
-        }
-        // camada pronta: mínimo de cada grupo de destinos
-        let (rows, mins) = layer.split_at_mut(n * nmask);
-        for (dests, min) in groups.iter().zip(mins.chunks_mut(nmask)) {
+        // camada pronta: linhas auxiliares
+        for ((dests, mask), row) in rows.iter().zip(best_to[(a % ring) * rs..].chunks_mut(nmask)) {
+            row.fill(T::INFINITE);
             for &t in dests {
-                for (v, &d) in min.iter_mut().zip(&rows[t * nmask..(t + 1) * nmask]) {
+                for (v, &d) in row.iter_mut().zip(&layer[t * nmask..(t + 1) * nmask]) {
                     *v = (*v).min(d);
+                }
+            }
+            if *mask != 0 {
+                // m | mask >= m: indo do menor para o maior, a posição lida ainda não foi trocada
+                for m in 0..nmask {
+                    row[m] = row[m | *mask as usize];
                 }
             }
         }
     }
     (dist, ls)
+}
+
+/// Dijkstra reverso dentro da camada do teto de ABI. `rev` = opções por destino.
+fn top_layer<T: Cost>(layer: &mut [T], opts: &[Opt], rev: &[Vec<usize>], nmask: usize, ok: impl Fn(&Opt) -> bool) {
+    let mut heap: BinaryHeap<Reverse<(T, u32)>> = BinaryHeap::new();
+    for (k, &v) in layer.iter().enumerate() {
+        if v < T::INFINITE {
+            heap.push(Reverse((v, k as u32)));
+        }
+    }
+    while let Some(Reverse((c, k))) = heap.pop() {
+        let k = k as usize;
+        if c > layer[k] {
+            continue;
+        }
+        let (t2, m2) = (k / nmask, k % nmask);
+        for &oi in &rev[t2] {
+            let o = &opts[oi];
+            let mo = o.mask as usize;
+            if mo & !m2 != 0 || !ok(o) {
+                continue;
+            }
+            let nc = c.plus(T::from_u64(o.cost));
+            let base = m2 & !mo;
+            let free = m2 & mo;
+            let mut sub = free;
+            loop {
+                let k2 = o.from * nmask + (base | sub);
+                if nc < layer[k2] {
+                    layer[k2] = nc;
+                    heap.push(Reverse((nc, k2 as u32)));
+                }
+                if sub == 0 {
+                    break;
+                }
+                sub = (sub - 1) & free;
+            }
+        }
+    }
 }
 
 /// abi_cost[d] = custo mínimo para ganhar d de ABI olhando só o ABI (mochila sem limite).
@@ -768,9 +867,7 @@ fn without_exp(p: &Problem) -> Problem {
     let all: Vec<usize> = (0..p.species.len()).collect();
     let mut b = restrict(p, &all);
     for sp in &mut b.species {
-        for e in &mut sp.exp {
-            *e = *e / p.battle_unit * COARSE_BATTLE;
-        }
+        sp.exp = sp.exp.iter().map(|e| e / p.battle_unit * COARSE_BATTLE).collect();
     }
     b.step_cost = 1;
     b.battle_unit = COARSE_BATTLE;
@@ -817,7 +914,7 @@ fn few_species_path(p: &Problem) -> (Option<Solution>, Timing) {
 fn main() {
     let mut input = String::new();
     std::io::stdin().read_to_string(&mut input).expect("stdin");
-    let p: Problem = serde_json::from_str(&input).expect("problema inválido");
+    let p = serde_json::from_str::<Input>(&input).expect("problema inválido").problem();
 
     let simplify = p.battle_unit > 0 && std::env::var("DBO_NO_SIMPLIFY").is_err();
     let (path, (mut heuristic_ms, mut search_ms, simplify_ms)) =
