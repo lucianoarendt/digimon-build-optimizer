@@ -17,6 +17,26 @@ Resumo para humanos em `README.md` ("Como a busca funciona"); aqui fica o que é
   quase exata. No Rust é calculada por camadas de ABI (`relaxed_layers`), porque o ABI nunca diminui;
   `DBO_OLD_H=1` usa o Dijkstra reverso antigo e `DBO_CHECK_H=1` compara os dois.
 
+## Menos espécies diferentes (só no modo batalhas)
+
+Muitos caminhos empatam no mínimo de batalhas `B`, e o A* escolhia um sem olhar quantos Digimons diferentes
+apareciam. A ordem do modo batalhas agora é: batalhas → espécies diferentes → trocas → EXP. O segundo critério depende
+do caminho inteiro, então não cabe no custo do A*; ele roda depois, em `search-rs/src/simplify.rs`:
+
+1. O A* acha `B`, como antes.
+2. `simplify::fewer_species` procura um conjunto menor de espécies que ainda permita `B` batalhas. É uma busca em
+   feixe, uma camada por batalha gasta, com largura 64, 256, 1024...; só ficam rótulos em que batalhas gastas +
+   heurística ≤ `B`.
+3. O A* roda de novo só com essas espécies (`restrict`) e devolve o caminho com menos trocas e EXP.
+
+**Garantido**: o número de batalhas nunca muda e o número de espécies nunca aumenta. **Aproximado**: o mínimo de
+espécies só é exato quando nenhuma camada foi cortada; senão é o melhor achado no orçamento (`BUDGET`, em expansões,
+para a mesma consulta dar sempre o mesmo caminho). `DBO_NO_SIMPLIFY=1` desliga, para comparar. No modo EXP nada muda.
+
+Tempo do binário com 0,1 CPU (cgroup), antes → depois, ABI 200: Lilithmon com 5 skills e 76.320 EXP por batalha
+2,6 → 3,7 s (26 → 19 espécies); Lilithmon com 4 skills e 45.000 1,1 → 1,5 s (22 → 19); Greymon sem skills
+0,3 → 0,8 s (23 → 10).
+
 ## Onde está cada parte
 
 | Parte | Python (`core/search.py`) | Rust (`search-rs/src/main.rs`) |
@@ -24,7 +44,8 @@ Resumo para humanos em `README.md` ("Como a busca funciona"); aqui fica o que é
 | pré-cálculo por espécie/aresta | `Search.prepare`, `training_deficit`, `fast._cached_edge` | recebe pronto |
 | níveis candidatos de uma aresta | dentro de `Search.run` | `levels_for`, `options` |
 | heurística | `_relaxed_costs`, `_abi_costs`, `h` | `relaxed_layers` (`relaxed` = versão antiga), `abi_costs` |
-| laço do A* | `Search.run` | `main` |
+| laço do A* | `Search.run` | `astar` |
+| menos espécies diferentes | não tem | `simplify.rs`, `prefer_fewer_species` |
 | resultado | `Search.build_result` (também usado após o Rust) | `Output` |
 
 ## Contrato JSON
@@ -54,9 +75,10 @@ lista `ids` que o Python guarda para traduzir a resposta. Vetores "por nível" t
 | `max_expansions` | u64 | orçamento da busca |
 | `free_target` | bool | upar o alvo no fim não custa (padrão `false` no Rust) |
 | `abi_bucket` | usize | faixa de ABI da heurística; o Python manda sempre 1 (exata) |
+| `battle_unit` | u64 | custo de 1 batalha (10¹²); > 0 liga "menos espécies diferentes"; 0 no modo EXP |
 
 Saída (`struct Output`, stdout): `found`, `cost`, `moves[]` (`species`, `level`, `to` ou `null`, `action` =
-`evolve`/`devolve`/`finish`), `expansions`, `heuristic_ms`, `search_ms`, `h_start` (não usado pelo Python).
+`evolve`/`devolve`/`finish`), `expansions`, `heuristic_ms`, `search_ms`, `simplify_ms`, `h_start` (não usado pelo Python).
 `fast.run_rust` traduz índices em ids e chama `Search.build_result`, que recalcula EXP, skills, ABI e treino de cada passo.
 
 ## Mudando a busca

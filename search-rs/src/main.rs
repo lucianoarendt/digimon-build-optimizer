@@ -9,6 +9,10 @@
 //! Heurística: custo exato do problema relaxado sem nível máximo, sobre (espécie, skills, ABI),
 //! calculado por camadas de ABI (`relaxed_layers`). `DBO_OLD_H=1` usa o Dijkstra reverso antigo e
 //! `DBO_CHECK_H=1` calcula os dois e avisa no stderr se diferirem (para conferir mudanças).
+//! No modo batalhas, `simplify` troca o caminho por um com as mesmas batalhas e menos espécies
+//! diferentes (`DBO_NO_SIMPLIFY=1` desliga, para comparar).
+
+mod simplify;
 
 use serde::{Deserialize, Serialize};
 use std::cmp::Reverse;
@@ -19,7 +23,7 @@ use std::time::Instant;
 const INF: u64 = u64::MAX / 4;
 
 
-#[derive(Deserialize)]
+#[derive(Clone, Deserialize)]
 struct Edge {
     to: usize,
     evo: bool,
@@ -64,6 +68,10 @@ struct Problem {
     /// 0 = ignora ABI (barata, expande mais). Valores no meio equilibram os dois.
     #[serde(default = "default_bucket")]
     abi_bucket: usize,
+    /// Quanto vale 1 batalha no custo (modo batalhas). > 0 = entre os caminhos com o mínimo de
+    /// batalhas, preferir o que passa por menos espécies diferentes. 0 = não mexe.
+    #[serde(default)]
+    battle_unit: u64,
 }
 
 fn default_bucket() -> usize {
@@ -87,6 +95,8 @@ struct Output {
     heuristic_ms: u128,
     search_ms: u128,
     h_start: u64,
+    /// tempo gasto procurando o caminho com menos espécies diferentes (não entra em search_ms)
+    simplify_ms: u128,
 }
 
 fn levels_for(sp: &Species, cap: usize, extra_min: Option<usize>) -> Vec<usize> {
@@ -425,50 +435,70 @@ struct Node {
     action: u8, // 0 início, 1 evolve, 2 devolve, 3 finish
 }
 
-fn main() {
-    let mut input = String::new();
-    std::io::stdin().read_to_string(&mut input).expect("stdin");
-    let p: Problem = serde_json::from_str(&input).expect("problema inválido");
+/// Heurística pronta para consulta: custo mínimo restante de (espécie, skills, ABI).
+struct Heuristic {
+    h: Vec<u64>,
+    layers: bool,
+    bw: usize,
+    nmask: usize,
+    /// nº de faixas de ABI (versão antiga) e tamanho de uma camada (`relaxed_layers`)
+    nb: usize,
+    ls: usize,
+    acost: Vec<u64>,
+    abi_max: usize,
+    target_abi: usize,
+}
 
-    let t0 = Instant::now();
-    let bw = p.abi_bucket;
-    if std::env::var("DBO_CHECK_H").is_ok() {
-        let (d1, ls) = relaxed_layers(&p);
-        let (d0, nm, nb0) = relaxed(&p, 1, true);
-        let mut bad = 0;
-        for s in 0..p.species.len() { for m in 0..nm { for a in 0..nb0 {
-            if d0[(s * nm + m) * nb0 + a] != d1[a * ls + s * nm + m] { bad += 1; }
-        }}}
-        eprintln!("CHECK diferenças: {bad} de {}", d0.len());
-    }
-    let layers = bw == 1 && std::env::var("DBO_OLD_H").is_err();
-    let (h, hm, nb, ls) = if layers {
-        let (d, ls) = relaxed_layers(&p);
-        (d, 0, 0, ls)
-    } else {
-        let (d, hm, nb) = relaxed(&p, bw, true);
-        (d, hm, nb, 0)
-    };
-    let acost = abi_costs(&p);
-    let heuristic_ms = t0.elapsed().as_millis();
-    let t1 = Instant::now();
-
-    let _ = hm;
-    let nmask = (p.full as usize) + 1;
-    let am = p.abi_max;
-    let hv = |s: usize, m: usize, a: usize| {
-        let v = if layers {
-            h[a.min(am) * ls + s * nmask + m]
+impl Heuristic {
+    fn new(p: &Problem) -> Self {
+        let bw = p.abi_bucket;
+        if std::env::var("DBO_CHECK_H").is_ok() {
+            let (d1, ls) = relaxed_layers(p);
+            let (d0, nm, nb0) = relaxed(p, 1, true);
+            let mut bad = 0;
+            for s in 0..p.species.len() { for m in 0..nm { for a in 0..nb0 {
+                if d0[(s * nm + m) * nb0 + a] != d1[a * ls + s * nm + m] { bad += 1; }
+            }}}
+            eprintln!("CHECK diferenças: {bad} de {}", d0.len());
+        }
+        let layers = bw == 1 && std::env::var("DBO_OLD_H").is_err();
+        let (h, nb, ls) = if layers {
+            let (d, ls) = relaxed_layers(p);
+            (d, 0, ls)
         } else {
-            let b = if bw == 0 { 0 } else { a.min(am) / bw };
-            h[(s * nmask + m) * nb + b]
+            let (d, _, nb) = relaxed(p, bw, true);
+            (d, nb, 0)
+        };
+        let acost = abi_costs(p);
+        Heuristic { h, layers, bw, nmask: p.full as usize + 1, nb, ls, acost, abi_max: p.abi_max, target_abi: p.target_abi }
+    }
+
+    fn get(&self, s: usize, m: usize, a: usize) -> u64 {
+        let v = if self.layers {
+            self.h[a.min(self.abi_max) * self.ls + s * self.nmask + m]
+        } else {
+            let b = if self.bw == 0 { 0 } else { a.min(self.abi_max) / self.bw };
+            self.h[(s * self.nmask + m) * self.nb + b]
         };
         if v >= INF {
             return INF;
         }
-        let ab = if a < p.target_abi { acost[p.target_abi - a] } else { 0 };
+        let ab = if a < self.target_abi { self.acost[self.target_abi - a] } else { 0 };
         v.max(ab)
-    };
+    }
+}
+
+struct Solution {
+    found: bool,
+    cost: u64,
+    moves: Vec<Move>,
+    expansions: u64,
+    h_start: u64,
+}
+
+fn astar(p: &Problem, heur: &Heuristic) -> Solution {
+    let am = p.abi_max;
+    let hv = |s: usize, m: usize, a: usize| heur.get(s, m, a);
     let goal = usize::MAX;
 
     let mut nodes: Vec<Node> = Vec::new();
@@ -594,14 +624,82 @@ fn main() {
         }
         moves.reverse();
     }
+    Solution { found: found.is_some(), cost, moves, expansions, h_start }
+}
+
+/// O mesmo problema só com as espécies de `keep` (índices trocados para a posição em `keep`).
+fn restrict(p: &Problem, keep: &[usize]) -> Problem {
+    let index: HashMap<usize, usize> = keep.iter().enumerate().map(|(new, &old)| (old, new)).collect();
+    let species = keep
+        .iter()
+        .map(|&old| {
+            let sp = &p.species[old];
+            let edges = sp.edges.iter().filter_map(|e| index.get(&e.to).map(|&to| Edge { to, ..e.clone() })).collect();
+            Species {
+                exp: sp.exp.clone(),
+                base_max: sp.base_max,
+                mask_at: sp.mask_at.clone(),
+                skill_levels: sp.skill_levels.clone(),
+                edges,
+            }
+        })
+        .collect();
+    Problem {
+        species,
+        target: index[&p.target],
+        starts: p.starts.iter().filter_map(|&(s, a)| index.get(&s).map(|&s| (s, a))).collect(),
+        training_points: p.training_points.clone(),
+        ..*p
+    }
+}
+
+/// Troca a solução por outra com as mesmas batalhas e menos espécies diferentes, se achar uma.
+/// `simplify` só escolhe as espécies; o caminho sai do A* restrito a elas, que volta a minimizar
+/// batalhas, depois trocas, depois EXP.
+fn prefer_fewer_species(p: &Problem, heur: &Heuristic, sol: Solution) -> Solution {
+    let battles = sol.cost / p.battle_unit;
+    let mut visited: Vec<usize> = sol.moves.iter().map(|m| m.species).collect();
+    visited.sort_unstable();
+    visited.dedup();
+    let Some(keep) = simplify::fewer_species(p, |s, m, a| heur.get(s, m, a), battles, visited.len()) else {
+        return sol;
+    };
+    let small = restrict(p, &keep);
+    let mut new = astar(&small, &Heuristic::new(&small));
+    if !new.found || new.cost / p.battle_unit > battles {
+        return sol; // não deveria acontecer; na dúvida, fica o caminho original
+    }
+    for m in &mut new.moves {
+        m.species = keep[m.species];
+        m.to = m.to.map(|t| keep[t]);
+    }
+    Solution { expansions: sol.expansions + new.expansions, h_start: sol.h_start, ..new }
+}
+
+fn main() {
+    let mut input = String::new();
+    std::io::stdin().read_to_string(&mut input).expect("stdin");
+    let p: Problem = serde_json::from_str(&input).expect("problema inválido");
+
+    let t0 = Instant::now();
+    let heur = Heuristic::new(&p);
+    let heuristic_ms = t0.elapsed().as_millis();
+    let t1 = Instant::now();
+    let mut sol = astar(&p, &heur);
+    let search_ms = t1.elapsed().as_millis();
+    let t2 = Instant::now();
+    if sol.found && p.battle_unit > 0 && std::env::var("DBO_NO_SIMPLIFY").is_err() {
+        sol = prefer_fewer_species(&p, &heur, sol);
+    }
     let out = Output {
-        found: found.is_some(),
-        cost,
-        moves,
-        expansions,
+        found: sol.found,
+        cost: sol.cost,
+        moves: sol.moves,
+        expansions: sol.expansions,
         heuristic_ms,
-        search_ms: t1.elapsed().as_millis(),
-        h_start,
+        search_ms,
+        h_start: sol.h_start,
+        simplify_ms: t2.elapsed().as_millis(),
     };
     println!("{}", serde_json::to_string(&out).unwrap());
 }

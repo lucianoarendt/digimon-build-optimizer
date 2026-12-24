@@ -17,6 +17,7 @@ from digimon_optimizer.core.search import Result, Search, game_cache
 
 ROOT = Path(__file__).resolve().parents[3]
 # Modo batalhas: minimiza batalhas, depois trocas de espécie, depois EXP (ordem lexicográfica).
+# Entre batalhas e trocas entra ainda "menos espécies diferentes", que não cabe no custo (search-rs/src/simplify.rs).
 BATTLE_WEIGHT = 10**12  # 1 batalha pesa mais que qualquer número de trocas
 TRADE_WEIGHT = 10**7  # 1 troca pesa mais que qualquer diferença de EXP
 
@@ -87,6 +88,8 @@ def build_problem(search: Search) -> tuple[dict, list[str]]:
         "max_expansions": q.max_expansions,
         # 1 = heurística exata sem nível máximo (o A* quase não expande estados)
         "abi_bucket": 1,
+        # > 0 = entre os caminhos com o mínimo de batalhas, prefere menos espécies diferentes
+        "battle_unit": BATTLE_WEIGHT if q.exp_per_battle else 0,
     }
     return problem, ids
 
@@ -141,7 +144,8 @@ def run_rust(search: Search, binary: str) -> Result | None:
     moves = [(ids[m["species"]], m["level"], ids[m["to"]] if m["to"] is not None else None, m["action"])
              for m in res["moves"]]
     result = search.build_result(moves, res["cost"], res["expansions"])
-    result.timing_ms = {"heuristic": res["heuristic_ms"], "search": res["search_ms"]}
+    result.timing_ms = {"heuristic": res["heuristic_ms"], "search": res["search_ms"],
+                        "simplify": res.get("simplify_ms", 0)}
     if search.q.exp_per_battle:
         result.battles = sum(battles(s.exp, search.q.exp_per_battle) for s in result.steps)
     return result

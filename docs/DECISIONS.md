@@ -6,6 +6,7 @@ Por que as coisas são como são. Antes de "simplificar" algo listado aqui, leia
 |---|---|---|
 | **Custo = EXP total** (não nº de passos), mais `step_cost` por troca (padrão do site 1000) | "mais rápido" no jogo é upar menos; sem custo por troca o A* achava caminhos com centenas de trocas que economizam pouca EXP | todo custo novo precisa entrar nos dois motores |
 | **Modo batalhas** (`exp_per_battle`) com custo lexicográfico | uso típico de late game: upar o máximo que uma batalha dá e trocar | só existe no Rust |
+| **Menos Digimons diferentes** desempata caminhos com as mesmas batalhas, antes de trocas e EXP | pedido do dono: com ABI 200 o grafo passava por 26 Digimons quando 19 bastavam | roda depois do A*, em `simplify.rs`; as batalhas não mudam, mas trocas e EXP podem subir um pouco |
 | **CAM sobe sozinho** até o mínimo obrigatório, com aviso | pedido do dono: não passar de X, salvo se obrigatório | CAM 0 no site = "o menor possível", sem aviso |
 | **A* em Rust por subprocess + JSON**, Python continua com o A* de referência | Render free tem 0,1 CPU; o Python levava dezenas de segundos. Subprocess evita binding (PyO3) e build complicado no Windows | regra do jogo fica no Python (`build_problem` pré-calcula tudo); paridade testada em `test_rust_matches_python` |
 | **Heurística exata por camadas de ABI** | ABI nunca diminui; mesmos valores do Dijkstra reverso e ~150x mais rápida (Lilithmon 4 skills: 239 s → 2,2 s com `--cpus=0.1`) | `DBO_CHECK_H=1` compara com a antiga ao mexer |

@@ -21,6 +21,7 @@ aceita outros jogos. Site: FastAPI (PT e EN) hospedado no Render (Docker, plano 
 | `src/digimon_optimizer/field_guide.py` | página Field Guide (o save é lido no navegador; formato em `games/cyber_sleuth_ce/save.py`) |
 | `src/digimon_optimizer/web/` | `app.py` (rotas e API), `i18n.py` (render), `strings.py` (textos PT/EN), `templates/`, `static/` |
 | `search-rs/src/main.rs` | A* em Rust (mesmo algoritmo do `search.py`) |
+| `search-rs/src/simplify.rs` | modo batalhas: caminho com menos Digimons diferentes, mesmas batalhas |
 | `scripts/` | gerar dados, inspecionar dados, mapa do repo |
 | `docs/` | documentação sob demanda (abaixo) |
 
