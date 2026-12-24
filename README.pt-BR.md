@@ -10,7 +10,7 @@
 **DigiRoute** (antes Digimon Build Optimizer): otimizador de builds de Digimon usando A*. Começa pelo **Digimon Story Cyber Sleuth: Complete Edition**,
 com a arquitetura pronta para outros jogos (ex.: Time Stranger).
 
-**🌐 Use online: [digimon-build-optimizer.onrender.com](https://digimon-build-optimizer.onrender.com)** (em inglês; em português: [/pt](https://digimon-build-optimizer.onrender.com/pt)). Plano free do Render: o primeiro acesso depois de um tempo parado leva uns 30-60 s para acordar; depois disso, uma build como a do exemplo abaixo sai em uns 2 s.
+**🌐 Use online: [digimon-build-optimizer.onrender.com](https://digimon-build-optimizer.onrender.com)** (em inglês; em português: [/pt](https://digimon-build-optimizer.onrender.com/pt)). Plano free do Render: o primeiro acesso depois de um tempo parado leva uns 30-60 s para acordar; depois disso, uma build como a do exemplo abaixo sai em menos de 1 s.
 
 Exemplo de pergunta que o otimizador responde:
 
@@ -37,7 +37,10 @@ Exemplo de pergunta que o otimizador responde:
 3. **Serviço web** (feito): API (FastAPI) + site em inglês (padrão) e português (`/pt`), com seletor de
    idioma no rodapé. Detalhes em [O site](#o-site).
 4. **Busca rápida** (feito): heurística calculada por camadas de ABI e cache entre pedidos; a Lilithmon
-   do exemplo caiu de ~19 s para ~0,13 s no PC e de ~4 min para ~2 s no Render.
+   do exemplo caiu de ~19 s para ~0,13 s no PC e de ~4 min para menos de 1 s no Render.
+5. **Caminhos mais simples** (feito): no modo batalhas, entre caminhos com as mesmas batalhas e as mesmas
+   trocas, fica o que passa por menos Digimons diferentes. Detalhes em
+   [Como a busca funciona](#como-a-busca-funciona).
 
 ## O site
 
@@ -56,8 +59,9 @@ Exemplo de pergunta que o otimizador responde:
 Destaques:
 
 - **Modo batalhas por padrão**: o otimizador abre minimizando o número de batalhas com 45.000 de EXP
-  cada (late game, ex.: Kowloon Lv. 5 com PlatinumNumemon e Tactician USBs). Dá para trocar para "só EXP"
-  ou EXP + custo por troca.
+  cada (late game, ex.: Kowloon Lv. 5 com PlatinumNumemon e Tactician USBs). Empates são decididos por
+  menos trocas, depois por menos Digimons diferentes (um grafo mais simples) e só então por menos EXP. Dá
+  para trocar para "só EXP" ou EXP + custo por troca.
 - **Seletor de Digimons** com busca (ignora acentos), teclado, toque e o ícone de cada Digimon; funciona
   no celular, onde o `<datalist>` nativo quase não mostra opções. Os outros campos usam números com − e +,
   opções segmentadas e interruptores. Os ícones aparecem também no passo a passo, nas builds salvas, no
@@ -91,7 +95,7 @@ src/digimon_optimizer/
   web/i18n.py                  # textos e rotas em inglês e português
   web/templates/               # páginas (início, otimizador, skills, árvore, onde upar)
   web/static/                  # JS, CSS, ícones dos Digimon (img/digimon/), GIFs e imagens
-search-rs/                     # núcleo do A* em Rust
+search-rs/                     # núcleo do A* em Rust (src/simplify.rs: caminhos com menos Digimons)
 scripts/build_cyber_sleuth_ce_data.py   # regenera o JSON a partir das fontes
 docs/regras-cyber-sleuth.md             # mecânicas usadas e o que ainda falta confirmar
 tests/
@@ -107,7 +111,8 @@ Para adicionar um jogo: crie `games/<jogo>/` com `load()` (devolve `GameData`) e
 </p>
 
 O A* roda num núcleo em Rust (`search-rs/`), chamado pelo Python. Sem o binário, o Python usa a
-implementação própria (bem mais lenta).
+implementação própria (bem mais lenta e sem o modo batalhas). Ao atualizar o repositório, compile de novo:
+o Python e o binário precisam ser da mesma versão.
 
 ```
 cargo build --release --manifest-path search-rs/Cargo.toml
@@ -121,7 +126,7 @@ python -m digimon_optimizer.cli --target Lilithmon --abi 200 --cam 100 \
 Opções: `--start Agumon --start-abi 10` (Digimon inicial; padrão é o Baby mais próximo),
 `--step-cost 1000` (custo extra em EXP por troca de espécie, evita centenas de ciclos de farm de ABI;
 0 = só EXP), `--exp-per-battle 45000` (late game: minimiza o número de batalhas, cada uma dando essa EXP,
-e só depois a EXP), `--weight 1.0` (A* ponderado; 1.0 garante o ótimo), `--allow-special` (aceita
+depois as trocas, os Digimons diferentes e, por último, a EXP), `--weight 1.0` (A* ponderado; 1.0 garante o ótimo), `--allow-special` (aceita
 evoluções com item/quest/DNA), `--json`.
 
 ### Serviço web
@@ -170,15 +175,15 @@ o que abre em breve e dicas do ponto do jogo. API: `GET /api/grinding` e
   <img src="https://media.tenor.com/rwanYxzlU7kAAAAd/lilithmon.gif" alt="Lilithmon" width="320">
 </p>
 
-Exemplos (Lilithmon com Acceleration Boost, Mental Charge, Safety Guard e Spirit Drain, CAM 100, todos
-ótimos exatos; tempo do comando inteiro no PC, incluindo abrir o Python):
+Exemplos (Lilithmon com Acceleration Boost, Mental Charge, Safety Guard e Spirit Drain, CAM 100; os três
+primeiros são ótimos exatos e, no último, batalhas e trocas são o mínimo; tempo do comando inteiro no PC, incluindo abrir o Python):
 
 | Exemplo | Modo | Resultado | Tempo |
 |---|---|---|---|
 | [lilithmon-200-abi.txt](examples/lilithmon-200-abi.txt) | ABI 200, só EXP | 521.511 EXP, 289 trocas | ~0,4 s |
 | [lilithmon-200-abi-custo-por-troca.txt](examples/lilithmon-200-abi-custo-por-troca.txt) | ABI 200, 1000 por troca | 533.861 EXP, 81 trocas | ~0,4 s |
 | [lilithmon-abi-0.txt](examples/lilithmon-abi-0.txt) | ABI 0, 1000 por troca | 525.575 EXP, 37 trocas | ~0,4 s |
-| [lilithmon-abi-0-late-game.txt](examples/lilithmon-abi-0-late-game.txt) | ABI 0, 45.000 EXP por batalha | 23 batalhas | ~0,4 s |
+| [lilithmon-abi-0-late-game.txt](examples/lilithmon-abi-0-late-game.txt) | ABI 0, 45.000 EXP por batalha | 23 batalhas, 15 trocas, 14 Digimons | ~0,4 s |
 
 
 ## Como a busca funciona
@@ -196,6 +201,17 @@ Exemplos (Lilithmon com Acceleration Boost, Mental Charge, Safety Guard e Spirit
   rápida: era 6 a 20 s na Lilithmon, agora ~0,13 s.
 - Níveis dominados de cada troca são descartados antes da busca, e limites de CAM em que o alvo nem é
   alcançável são pulados sem montar a busca.
+- **Modo batalhas**: os critérios valem nesta ordem: batalhas, trocas, Digimons diferentes, EXP. O número de
+  Digimons diferentes depende do caminho inteiro, então não cabe no custo do A*. A busca tem três etapas:
+  1. um A* só com batalhas e trocas acha o mínimo das duas;
+  2. uma busca em feixe (beam search), limitada a esse mínimo, procura um conjunto pequeno de Digimons que
+     ainda chega lá;
+  3. o A* completo roda só com esses Digimons e escolhe o caminho com menos EXP.
+
+  Batalhas e trocas são sempre o mínimo. O número de Digimons é o melhor achado dentro de um limite fixo de
+  trabalho, sem garantia de ser o menor possível, e a EXP total pode subir um pouco em troca. Exemplo:
+  Lilithmon com ABI 200 e 5 skills foi de 26 para 20 Digimons, com as mesmas 31 batalhas e 35 trocas e 0,8%
+  a mais de EXP. Os modos de EXP não têm esse desempate.
 - No servidor, arestas, treino e nível de digievolução ficam em cache entre pedidos.
 
 ## Fontes dos dados

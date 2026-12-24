@@ -21,6 +21,6 @@ Maior CAM exigido no caminho: 10
 18. Biyomon até nível 14 (2.686 EXP), aprende Mental Charge, digievolui para Kyubimon. ABI 187, nível máx. 99
 19. Kyubimon até nível 30 (29.783 EXP), digievolui para LadyDevimon. ABI 192, nível máx. 99
 20. LadyDevimon até nível 60 (226.973 EXP), aprende Spirit Drain, digievolui para Lilithmon. ABI 200, nível máx. 99. Precisa de treino no DigiFarm: SP +24, INT +79
-21. Lilithmon até nível 1 (0 EXP). Pronto!
+21. Lilithmon no nível 1. Pronto!
 
-(23.5s, 82 estados expandidos)
+(0.2s, 82 estados expandidos)
