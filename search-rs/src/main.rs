@@ -16,7 +16,7 @@ mod simplify;
 
 use serde::{Deserialize, Serialize};
 use std::cmp::Reverse;
-use std::collections::{BinaryHeap, HashMap};
+use std::collections::{BTreeMap, BinaryHeap, HashMap};
 use std::io::Read;
 use std::time::Instant;
 
@@ -124,8 +124,8 @@ fn levels_for(sp: &Species, cap: usize, extra_min: Option<usize>) -> Vec<usize> 
 }
 
 /// Uma opção de "upar a espécie de origem até o nível L e trocar por esta aresta", já filtrada:
-/// só fica o nível que nenhum outro nível da mesma aresta domina (mesmas skills, EXP menor ou
-/// igual, ganho de ABI maior ou igual, treino menor ou igual).
+/// só fica o nível que nenhum outro nível da mesma aresta domina (as mesmas skills ou mais, custo menor
+/// ou igual, ganho de ABI maior ou igual, treino menor ou igual).
 struct Opt {
     from: usize,
     to: usize,
@@ -144,6 +144,37 @@ fn reverse_options(p: &Problem, use_mask: bool) -> Vec<Vec<Opt>> {
         rev[o.to].push(o);
     }
     rev
+}
+
+/// Junta as arestas de uma espécie que têm as mesmas opções e só mudam de destino (ex.: devolver para qualquer
+/// um do estágio de baixo). Devolve as opções com `to` = destino, ou `n + i` para o i-ésimo grupo de destinos.
+fn group_destinations(opts: &[Opt], n: usize) -> (Vec<Opt>, Vec<Vec<usize>>) {
+    type Key = (u64, u32, usize, usize, u32, bool);
+    let mut edges: BTreeMap<(usize, usize, bool), Vec<Key>> = BTreeMap::new();
+    for o in opts {
+        edges.entry((o.from, o.to, o.evo)).or_default().push((o.cost, o.mask, o.gain, o.abi_req, o.train, o.evo));
+    }
+    let mut same: BTreeMap<(usize, Vec<Key>), Vec<usize>> = BTreeMap::new();
+    for ((from, to, _), key) in edges {
+        same.entry((from, key)).or_default().push(to);
+    }
+    let mut groups: Vec<Vec<usize>> = Vec::new();
+    let mut index: HashMap<Vec<usize>, usize> = HashMap::new();
+    let mut out = Vec::new();
+    for ((from, key), dests) in same {
+        let to = if dests.len() == 1 {
+            dests[0]
+        } else {
+            n + *index.entry(dests).or_insert_with_key(|d| {
+                groups.push(d.clone());
+                groups.len() - 1
+            })
+        };
+        out.extend(key.into_iter().map(|(cost, mask, gain, abi_req, train, evo)| {
+            Opt { from, to, cost, mask, gain, abi_req, train, evo }
+        }));
+    }
+    (out, groups)
 }
 
 /// Todas as opções não dominadas, aresta por aresta.
@@ -173,7 +204,7 @@ fn options(p: &Problem, use_mask: bool) -> Vec<Opt> {
             for (i, o) in cand.iter().enumerate() {
                 let dominated = cand.iter().enumerate().any(|(j, q)| {
                     j != i
-                        && q.mask == o.mask
+                        && q.mask & o.mask == o.mask
                         && q.cost <= o.cost
                         && q.gain >= o.gain
                         && q.train <= o.train
@@ -288,28 +319,63 @@ fn relaxed(p: &Problem, bw: usize, use_mask: bool) -> (Vec<u64>, usize, usize) {
 }
 
 
+/// Custo guardado na tabela da heurística. `INFINITE` = não chega ao alvo.
+trait Cost: Copy + Ord {
+    const INFINITE: Self;
+    fn from_u64(v: u64) -> Self;
+    /// soma que não passa de `INFINITE`
+    fn plus(self, other: Self) -> Self;
+}
+
+impl Cost for u64 {
+    const INFINITE: u64 = INF;
+    fn from_u64(v: u64) -> u64 {
+        v
+    }
+    fn plus(self, other: u64) -> u64 {
+        (self + other).min(INF)
+    }
+}
+
+impl Cost for i16 {
+    const INFINITE: i16 = i16::MAX;
+    fn from_u64(v: u64) -> i16 {
+        v.min(i16::MAX as u64) as i16
+    }
+    fn plus(self, other: i16) -> i16 {
+        self.saturating_add(other)
+    }
+}
+
 /// Mesma heurística exata de `relaxed(p, 1, true)`, calculada por camadas de ABI.
 /// O ABI nunca diminui, então o custo com ABI `a` só depende das camadas acima de `a`
 /// (mais as trocas que não dão ABI, resolvidas com um Dijkstra pequeno dentro da camada).
 /// Sem a fila gigante do Dijkstra sobre todos os estados: dezenas de vezes mais rápido.
-/// Layout: dist[(a * n + s) * nmask + m].
-fn relaxed_layers(p: &Problem) -> (Vec<u64>, usize) {
+/// Layout: dist[a * tamanho da camada + s * nmask + m]. Depois das `n` espécies, cada camada guarda o mínimo
+/// de cada grupo de destinos (`group_destinations`), para não repetir a mesma conta por destino.
+///
+/// `T` é o tipo do custo: `u64` em geral; `i16` quando o custo é o número de batalhas (`battles_only`),
+/// que o compilador soma e compara de 8 em 8.
+fn relaxed_layers<T: Cost>(p: &Problem) -> (Vec<T>, usize) {
     let n = p.species.len();
     let full = p.full;
     let nmask = (full as usize) + 1;
     let am = p.abi_max;
-    let ls = n * nmask; // tamanho de uma camada
-    let mut dist = vec![INF; ls * (am + 1)];
     let opts = options(p, true);
+    let (up_opts, groups) = group_destinations(&opts, n);
+    let ls = (n + groups.len()) * nmask; // tamanho de uma camada
+    let mut dist = vec![T::INFINITE; ls * (am + 1)];
     let mut fwd: Vec<Vec<usize>> = vec![Vec::new(); n];
     let mut rev_zero: Vec<Vec<usize>> = vec![Vec::new(); n];
     let mut rev_all: Vec<Vec<usize>> = vec![Vec::new(); n];
     for (i, o) in opts.iter().enumerate() {
-        fwd[o.from].push(i);
         rev_all[o.to].push(i);
         if o.gain == 0 {
             rev_zero[o.to].push(i);
         }
+    }
+    for (i, o) in up_opts.iter().enumerate() {
+        fwd[o.from].push(i);
     }
     let tp = &p.training_points;
     let ok = |o: &Opt, a: usize| !o.evo || (a >= o.abi_req && o.train <= tp[a]);
@@ -317,17 +383,17 @@ fn relaxed_layers(p: &Problem) -> (Vec<u64>, usize) {
     // custo final na alvo, por máscara
     let t = p.target;
     let tsp = &p.species[t];
-    let mut goal = vec![INF; nmask];
+    let mut goal = vec![T::INFINITE; nmask];
     for (m, gm) in goal.iter_mut().enumerate() {
         for &l in &levels_for(tsp, p.level_cap, None) {
             if (m as u32 | tsp.mask_at[l]) == full {
-                *gm = if p.free_target { 0 } else { tsp.exp[l] };
+                *gm = T::from_u64(if p.free_target { 0 } else { tsp.exp[l] });
                 break;
             }
         }
     }
 
-    let mut heap: BinaryHeap<Reverse<(u64, u32)>> = BinaryHeap::new();
+    let mut heap: BinaryHeap<Reverse<(T, u32)>> = BinaryHeap::new();
     for a in (0..=am).rev() {
         let (lower, upper) = dist.split_at_mut((a + 1) * ls);
         let layer = &mut lower[a * ls..];
@@ -338,17 +404,21 @@ fn relaxed_layers(p: &Problem) -> (Vec<u64>, usize) {
             // trocas que sobem o ABI: puxa das camadas de cima (já prontas)
             for s in 0..n {
                 for &oi in &fwd[s] {
-                    let o = &opts[oi];
+                    let o = &up_opts[oi];
                     if o.gain == 0 || !ok(o, a) {
                         continue;
                     }
                     let a2 = (a + o.gain).min(am);
                     let up = &upper[(a2 - a - 1) * ls + o.to * nmask..];
                     let row = &mut layer[s * nmask..(s + 1) * nmask];
-                    for (m, v) in row.iter_mut().enumerate() {
-                        let d = up[m | o.mask as usize];
-                        if d < INF && d + o.cost < *v {
-                            *v = d + o.cost;
+                    let cost = T::from_u64(o.cost);
+                    if o.mask == 0 {
+                        for (v, &d) in row.iter_mut().zip(&up[..nmask]) {
+                            *v = (*v).min(d.plus(cost));
+                        }
+                    } else {
+                        for (m, v) in row.iter_mut().enumerate() {
+                            *v = (*v).min(up[m | o.mask as usize].plus(cost));
                         }
                     }
                 }
@@ -358,7 +428,7 @@ fn relaxed_layers(p: &Problem) -> (Vec<u64>, usize) {
         let rev = if a == am { &rev_all } else { &rev_zero };
         heap.clear();
         for (k, &v) in layer.iter().enumerate() {
-            if v < INF && !rev[k / nmask].is_empty() {
+            if v < T::INFINITE && !rev[k / nmask].is_empty() {
                 heap.push(Reverse((v, k as u32)));
             }
         }
@@ -374,7 +444,7 @@ fn relaxed_layers(p: &Problem) -> (Vec<u64>, usize) {
                 if mo & !m2 != 0 || !ok(o, a) {
                     continue;
                 }
-                let nc = c + o.cost;
+                let nc = c.plus(T::from_u64(o.cost));
                 let base = m2 & !mo;
                 let free = m2 & mo;
                 let mut sub = free;
@@ -388,6 +458,15 @@ fn relaxed_layers(p: &Problem) -> (Vec<u64>, usize) {
                         break;
                     }
                     sub = (sub - 1) & free;
+                }
+            }
+        }
+        // camada pronta: mínimo de cada grupo de destinos
+        let (rows, mins) = layer.split_at_mut(n * nmask);
+        for (dests, min) in groups.iter().zip(mins.chunks_mut(nmask)) {
+            for &t in dests {
+                for (v, &d) in min.iter_mut().zip(&rows[t * nmask..(t + 1) * nmask]) {
+                    *v = (*v).min(d);
                 }
             }
         }
@@ -435,9 +514,24 @@ struct Node {
     action: u8, // 0 início, 1 evolve, 2 devolve, 3 finish
 }
 
+enum Table {
+    Wide(Vec<u64>),
+    /// só batalhas (ver `battles_only`): 4x menor e bem mais rápida de calcular
+    Battles(Vec<i16>),
+}
+
+impl Table {
+    fn at(&self, i: usize) -> u64 {
+        match self {
+            Table::Wide(h) => h[i],
+            Table::Battles(h) => if h[i] == i16::MAX { INF } else { h[i] as u64 },
+        }
+    }
+}
+
 /// Heurística pronta para consulta: custo mínimo restante de (espécie, skills, ABI).
 struct Heuristic {
-    h: Vec<u64>,
+    h: Table,
     layers: bool,
     bw: usize,
     nmask: usize,
@@ -453,7 +547,7 @@ impl Heuristic {
     fn new(p: &Problem) -> Self {
         let bw = p.abi_bucket;
         if std::env::var("DBO_CHECK_H").is_ok() {
-            let (d1, ls) = relaxed_layers(p);
+            let (d1, ls) = relaxed_layers::<u64>(p);
             let (d0, nm, nb0) = relaxed(p, 1, true);
             let mut bad = 0;
             for s in 0..p.species.len() { for m in 0..nm { for a in 0..nb0 {
@@ -469,22 +563,35 @@ impl Heuristic {
             let (d, _, nb) = relaxed(p, bw, true);
             (d, nb, 0)
         };
-        let acost = abi_costs(p);
-        Heuristic { h, layers, bw, nmask: p.full as usize + 1, nb, ls, acost, abi_max: p.abi_max, target_abi: p.target_abi }
+        // a versão por camadas já conta o custo exato do ABI; a mochila só ajuda as antigas
+        let acost = if layers { Vec::new() } else { abi_costs(p) };
+        Heuristic { h: Table::Wide(h), layers, bw, nmask: p.full as usize + 1, nb, ls, acost, abi_max: p.abi_max, target_abi: p.target_abi }
+    }
+
+    /// Heurística de um problema em que o custo é o número de batalhas. Quem falta 32.767 batalhas ou mais
+    /// vira "não chega": se a busca achar caminho mesmo assim, ele é o ótimo (um melhor não passaria por ali).
+    fn battles(p: &Problem) -> Self {
+        let (h, ls) = relaxed_layers::<i16>(p);
+        Heuristic {
+            h: Table::Battles(h), layers: true, bw: 1, nmask: p.full as usize + 1, nb: 0, ls, acost: Vec::new(),
+            abi_max: p.abi_max, target_abi: p.target_abi,
+        }
     }
 
     fn get(&self, s: usize, m: usize, a: usize) -> u64 {
         let v = if self.layers {
-            self.h[a.min(self.abi_max) * self.ls + s * self.nmask + m]
+            self.h.at(a.min(self.abi_max) * self.ls + s * self.nmask + m)
         } else {
             let b = if self.bw == 0 { 0 } else { a.min(self.abi_max) / self.bw };
-            self.h[(s * self.nmask + m) * self.nb + b]
+            self.h.at((s * self.nmask + m) * self.nb + b)
         };
         if v >= INF {
             return INF;
         }
-        let ab = if a < self.target_abi { self.acost[self.target_abi - a] } else { 0 };
-        v.max(ab)
+        match self.acost.get(self.target_abi.saturating_sub(a)) {
+            Some(&abi_only) => v.max(abi_only),
+            None => v,
+        }
     }
 }
 
@@ -653,27 +760,55 @@ fn restrict(p: &Problem, keep: &[usize]) -> Problem {
     }
 }
 
-/// Troca a solução por outra com as mesmas batalhas e menos espécies diferentes, se achar uma.
-/// `simplify` só escolhe as espécies; o caminho sai do A* restrito a elas, que volta a minimizar
-/// batalhas, depois trocas, depois EXP.
-fn prefer_fewer_species(p: &Problem, heur: &Heuristic, sol: Solution) -> Solution {
-    let battles = sol.cost / p.battle_unit;
-    let mut visited: Vec<usize> = sol.moves.iter().map(|m| m.species).collect();
-    visited.sort_unstable();
-    visited.dedup();
-    let Some(keep) = simplify::fewer_species(p, |s, m, a| heur.get(s, m, a), battles, visited.len()) else {
-        return sol;
-    };
-    let small = restrict(p, &keep);
-    let mut new = astar(&small, &Heuristic::new(&small));
-    if !new.found || new.cost / p.battle_unit > battles {
-        return sol; // não deveria acontecer; na dúvida, fica o caminho original
+/// O mesmo problema com o custo reduzido ao número de batalhas (sem trocas nem EXP).
+fn battles_only(p: &Problem) -> Problem {
+    let all: Vec<usize> = (0..p.species.len()).collect();
+    let mut b = restrict(p, &all);
+    for sp in &mut b.species {
+        for e in &mut sp.exp {
+            *e /= p.battle_unit;
+        }
     }
-    for m in &mut new.moves {
-        m.species = keep[m.species];
-        m.to = m.to.map(|t| keep[t]);
+    b.step_cost = 0;
+    b.battle_unit = 1;
+    b
+}
+
+/// Tempos em ms para a saída: heurística, A* e escolha das espécies.
+type Timing = (u128, u128, u128);
+
+/// Caminho com o mínimo de batalhas e poucas espécies diferentes:
+/// 1. A* só com batalhas (heurística pequena e rápida) acha o mínimo `B`;
+/// 2. `simplify` escolhe um conjunto pequeno de espécies que ainda permite `B` batalhas;
+/// 3. o A* completo (batalhas, trocas, EXP), restrito a essas espécies, dá o caminho.
+/// `None` = use o A* completo sobre todas as espécies (sem solução aqui, ou nenhum conjunto achado no orçamento).
+fn few_species_path(p: &Problem) -> (Option<Solution>, Timing) {
+    let t0 = Instant::now();
+    let coarse = battles_only(p);
+    let heur = Heuristic::battles(&coarse);
+    let t_heur = t0.elapsed().as_millis();
+    let t1 = Instant::now();
+    let first = astar(&coarse, &heur);
+    let t_astar = t1.elapsed().as_millis();
+    if !first.found {
+        return (None, (t_heur, t_astar, 0));
     }
-    Solution { expansions: sol.expansions + new.expansions, h_start: sol.h_start, ..new }
+    let t2 = Instant::now();
+    let keep = simplify::fewer_species(&coarse, |s, m, a| heur.get(s, m, a), first.cost);
+    let path = keep.and_then(|keep| {
+        let small = restrict(p, &keep);
+        let mut sol = astar(&small, &Heuristic::new(&small));
+        if !sol.found || sol.cost / p.battle_unit > first.cost {
+            return None; // não deveria acontecer; na dúvida, o caminho de sempre
+        }
+        for m in &mut sol.moves {
+            m.species = keep[m.species];
+            m.to = m.to.map(|t| keep[t]);
+        }
+        sol.expansions += first.expansions;
+        Some(sol)
+    });
+    (path, (t_heur, t_astar, t2.elapsed().as_millis()))
 }
 
 fn main() {
@@ -681,16 +816,18 @@ fn main() {
     std::io::stdin().read_to_string(&mut input).expect("stdin");
     let p: Problem = serde_json::from_str(&input).expect("problema inválido");
 
-    let t0 = Instant::now();
-    let heur = Heuristic::new(&p);
-    let heuristic_ms = t0.elapsed().as_millis();
-    let t1 = Instant::now();
-    let mut sol = astar(&p, &heur);
-    let search_ms = t1.elapsed().as_millis();
-    let t2 = Instant::now();
-    if sol.found && p.battle_unit > 0 && std::env::var("DBO_NO_SIMPLIFY").is_err() {
-        sol = prefer_fewer_species(&p, &heur, sol);
-    }
+    let simplify = p.battle_unit > 0 && std::env::var("DBO_NO_SIMPLIFY").is_err();
+    let (path, (mut heuristic_ms, mut search_ms, simplify_ms)) =
+        if simplify { few_species_path(&p) } else { (None, (0, 0, 0)) };
+    let sol = path.unwrap_or_else(|| {
+        let t0 = Instant::now();
+        let heur = Heuristic::new(&p);
+        heuristic_ms += t0.elapsed().as_millis();
+        let t1 = Instant::now();
+        let sol = astar(&p, &heur);
+        search_ms += t1.elapsed().as_millis();
+        sol
+    });
     let out = Output {
         found: sol.found,
         cost: sol.cost,
@@ -699,7 +836,7 @@ fn main() {
         heuristic_ms,
         search_ms,
         h_start: sol.h_start,
-        simplify_ms: t2.elapsed().as_millis(),
+        simplify_ms,
     };
     println!("{}", serde_json::to_string(&out).unwrap());
 }

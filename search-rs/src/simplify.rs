@@ -21,9 +21,10 @@ const MAX_SPECIES: usize = WORDS * 64;
 /// Larguras do feixe: 64, 256, 1024...
 const FIRST_WIDTH: usize = 64;
 const WIDTH_FACTOR: usize = 4;
-/// Total de expansões (~100 ms de um núcleo inteiro no pior caso). Uma passada nova só começa se couber
-/// no que sobra, supondo que ela cresce como a largura.
-const BUDGET: usize = 30_000;
+/// Expansões (~40 ms de um núcleo inteiro): uma passada nova só começa se couber no que sobra, supondo que
+/// ela cresce como a largura. Enquanto nenhum conjunto foi achado, vale o orçamento maior.
+const BUDGET: usize = 16_000;
+const BUDGET_NOTHING_FOUND: usize = 30_000;
 
 type Set = [u64; WORDS];
 
@@ -124,10 +125,49 @@ impl Sets {
     }
 }
 
+/// Estimativa de quantas espécies ainda entram, por (espécie, skills aprendidas): o menor número de visitas
+/// para passar por quem ensina o que falta e chegar ao alvo, ignorando nível e ABI. Conta de novo quem já foi
+/// visitado, então não é limite inferior: serve para ordenar a fila, nunca para cortar. É ela que faz a busca
+/// ir atrás das skills que faltam em vez de só do alvo. Tabela única por consulta: [espécie * máscaras + skills].
+fn visits_left(p: &Problem) -> Vec<u8> {
+    let nmask = p.full as usize + 1;
+    let mut visits = vec![u8::MAX; p.species.len() * nmask];
+    let preds = Sets::new(p).preds;
+    let teaches = |s: usize| (p.species[s].mask_at[p.level_cap] & p.full) as usize;
+    let mut queue = VecDeque::new();
+    for m in (0..nmask).filter(|m| m | teaches(p.target) == nmask - 1) {
+        visits[p.target * nmask + m] = 0;
+        queue.push_back((p.target, m));
+    }
+    while let Some((v, after)) = queue.pop_front() {
+        let c = visits[v * nmask + after].saturating_add(1);
+        for &u in &preds[v] {
+            let learns = teaches(u);
+            if learns & !after != 0 {
+                continue;
+            }
+            // antes de `u`: as skills de `after` sem as que ele ensina, mais qualquer parte delas
+            let mut sub = learns;
+            loop {
+                let before = after & !learns | sub;
+                if c < visits[u * nmask + before] {
+                    visits[u * nmask + before] = c;
+                    queue.push_back((u, before));
+                }
+                if sub == 0 {
+                    break;
+                }
+                sub = (sub - 1) & learns;
+            }
+        }
+    }
+    visits
+}
+
 /// Rótulo na fila de uma camada; a ordem dos campos é a ordem de prioridade.
 #[derive(PartialEq, Eq, PartialOrd, Ord)]
 struct Label {
-    /// `least` + skills que faltam e que nenhuma espécie do conjunto ensina
+    /// estimativa de espécies do caminho completo: as do conjunto + `visits_left` (nunca menos que `least`)
     rank: u32,
     /// mínimo de espécies diferentes do caminho completo (limite inferior)
     least: u32,
@@ -139,40 +179,36 @@ struct Label {
     set: u32,
 }
 
-/// Procura um conjunto com menos de `current` espécies que ainda permita um caminho de `max_battles`
-/// batalhas. `cost_left(espécie, skills, ABI)` é a heurística do A* (custo, não batalhas).
-/// Devolve as espécies do melhor conjunto, ou `None` se nenhum menor foi achado.
+/// Procura um conjunto pequeno de espécies que ainda permita um caminho de `max_battles` batalhas.
+/// `p` já tem o custo em batalhas; `battles_left(espécie, skills, ABI)` é a heurística do A* (`INF` = impossível).
+/// Devolve as espécies do melhor conjunto, ou `None` se o orçamento acabou sem achar nenhum.
 pub fn fewer_species(
     p: &Problem,
-    cost_left: impl Fn(usize, usize, usize) -> u64,
+    battles_left: impl Fn(usize, usize, usize) -> u64,
     max_battles: u64,
-    current: usize,
 ) -> Option<Vec<usize>> {
     let n = p.species.len();
     if n > MAX_SPECIES {
         return None;
     }
-    let unit = p.battle_unit;
-    let battles_left = |s: usize, m: u32, a: usize| match cost_left(s, m as usize, a) {
-        v if v >= INF => None,
-        v => Some(v / unit),
-    };
-    // quem ensina cada skill pedida
-    let teachers: Vec<(u32, Set)> = (0..u32::BITS)
-        .map(|k| 1u32 << k)
-        .filter(|bit| p.full & bit != 0)
-        .map(|bit| {
-            let who = (0..n).filter(|&i| p.species[i].mask_at[p.level_cap] & bit != 0);
-            (bit, who.fold([0; WORDS], with))
-        })
-        .collect();
-    let untaught = |m: u32, set: &Set| {
-        teachers.iter().filter(|(bit, t)| m & bit == 0 && t.iter().zip(set).all(|(x, y)| x & y == 0)).count() as u32
-    };
+    let battles_left = |s: usize, m: u32, a: usize| Some(battles_left(s, m as usize, a)).filter(|&v| v < INF);
+    let visits = visits_left(p);
+    let nmask = p.full as usize + 1;
+    // níveis que valem a pena por espécie e nível máximo: pelas mesmas batalhas, o mais alto nunca é pior
+    let levels_by_cap: Vec<Vec<Vec<usize>>> = p.species.iter().map(|sp| {
+        (0..=p.level_cap).map(|cap| {
+            if cap < sp.base_max.min(p.level_cap) {
+                return Vec::new();
+            }
+            let all = levels_for(sp, cap, None);
+            let next = all.iter().skip(1).map(|&lv| sp.exp[lv]).chain([u64::MAX]);
+            all.iter().zip(next).filter(|&(&lv, next)| sp.exp[lv] < next).map(|(&lv, _)| lv).collect()
+        }).collect()
+    }).collect();
 
     let mut sets = Sets::new(p);
     let mut best: Option<Set> = None;
-    let mut limit = current as u32; // só interessa menos que isto
+    let mut limit = u32::MAX; // só interessa menos que isto
     let mut width = FIRST_WIDTH;
     let mut spent = 0;
     loop {
@@ -221,36 +257,27 @@ pub fn fewer_species(
 
                 let sp = &p.species[s];
                 let cap = (sp.base_max + x).min(p.level_cap);
-                let levels = levels_for(sp, cap, None);
+                let levels = &levels_by_cap[s][cap];
                 if s == p.target && a >= p.target_abi {
-                    if let Some(&lv) = levels.iter().find(|&&lv| (m | sp.mask_at[lv]) == p.full) {
-                        let finish = if p.free_target { 0 } else { sp.exp[lv] / unit };
-                        if g + finish <= max_battles {
-                            limit = count(&set);
-                            best = Some(set);
-                            continue;
-                        }
+                    let lv = levels_for(sp, cap, None).into_iter().find(|&lv| (m | sp.mask_at[lv]) == p.full);
+                    if lv.is_some_and(|lv| p.free_target || g + sp.exp[lv] <= max_battles) {
+                        limit = count(&set);
+                        best = Some(set);
+                        continue;
                     }
                 }
                 for e in &sp.edges {
                     if e.evo && (a < e.abi_req || e.min_level > cap) {
                         continue;
                     }
-                    let extra_level = Some(e.min_level).filter(|lv| !levels.contains(lv));
-                    let mut options = levels.clone();
-                    if let Some(lv) = extra_level {
-                        options.push(lv);
-                        options.sort_unstable();
-                    }
-                    for (i, &lv) in options.iter().enumerate() {
-                        if lv < e.min_level || (e.evo && e.train[lv] > p.training_points[a]) {
+                    let first = levels.partition_point(|&lv| lv < e.min_level);
+                    // o nível mínimo só entra se gastar menos batalhas que o próximo da lista
+                    let min_level = Some(e.min_level).filter(|&lv| sp.exp[lv] < sp.exp[levels[first]]);
+                    for &lv in min_level.iter().chain(&levels[first..]) {
+                        if e.evo && e.train[lv] > p.training_points[a] {
                             continue;
                         }
-                        let b = sp.exp[lv] / unit;
-                        // pelas mesmas batalhas, o nível mais alto nunca é pior
-                        if options.get(i + 1).is_some_and(|&next| sp.exp[next] / unit == b) {
-                            continue;
-                        }
+                        let b = sp.exp[lv];
                         let na = (a + e.abi_gain[lv] as usize).min(p.abi_max);
                         let nx = (x + e.extra_gain[lv] as usize).min(p.max_extra);
                         let nm = m | sp.mask_at[lv];
@@ -265,7 +292,7 @@ pub fn fewer_species(
                             continue;
                         }
                         layers[(g + b) as usize].push(Reverse(Label {
-                            rank: least + untaught(nm, nset), least, battles_left: left, species: e.to, mask: nm,
+                            rank: least.max(count(nset) + visits[e.to * nmask + nm as usize] as u32), least, battles_left: left, species: e.to, mask: nm,
                             abi: Reverse(na), extra: Reverse(nx), set: ns,
                         }));
                     }
@@ -276,7 +303,8 @@ pub fn fewer_species(
         if !truncated {
             break; // nada ficou de fora: é o mínimo
         }
-        if spent + (spent - before) * WIDTH_FACTOR > BUDGET {
+        let budget = if best.is_some() { BUDGET } else { BUDGET_NOTHING_FOUND };
+        if spent + (spent - before) * WIDTH_FACTOR > budget {
             break;
         }
         width *= WIDTH_FACTOR;

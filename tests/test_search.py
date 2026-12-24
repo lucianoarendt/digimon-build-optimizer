@@ -192,7 +192,7 @@ def test_menos_digimons_diferentes_com_as_mesmas_batalhas(monkeypatch):
     # a primeira é a busca do dono que mostrou o problema: 31 batalhas passando por 26 Digimons
     casos = [
         ("Lilithmon", ["Character Reversal", "Acceleration Boost", "Spirit Drain", "Mental Charge Field",
-                       "Power Energy III"], 76320, True, 19),
+                       "Power Energy III"], 76320, True, 18),
         ("Lilithmon", [], 45000, True, 6),
         ("Greymon", [], 45000, True, 10),
         ("Greymon", [], 45000, False, 10),  # upar o alvo no fim também gasta batalhas

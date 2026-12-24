@@ -35,7 +35,7 @@ Regra de dependência: `core/` só importa `core/`; `games/` importa `core/model
 | `web/strings.py` | textos PT/EN | `S` |
 | `web/static/*.js` | uma página cada: `app.js` otimizador, `tree.js` árvore, `skills.js`, `grind.js`; `combo.js` seletor de Digimon em todas; `chase.js` animação | lê a API com `fetch` |
 | `search-rs/src/main.rs` | A* rápido (mesmo algoritmo) | stdin `Problem` → stdout `Output` (ver `docs/busca.md`) |
-| `search-rs/src/simplify.rs` | modo batalhas: menos espécies diferentes com as mesmas batalhas | chamado pelo `main.rs` depois do A* |
+| `search-rs/src/simplify.rs` | modo batalhas: menos espécies diferentes com as mesmas batalhas | chamado pelo `main.rs` (`few_species_path`) |
 
 ## Fluxo 1: otimizar uma build
 

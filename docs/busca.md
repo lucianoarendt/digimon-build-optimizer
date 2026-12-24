@@ -21,21 +21,26 @@ Resumo para humanos em `README.md` ("Como a busca funciona"); aqui fica o que é
 
 Muitos caminhos empatam no mínimo de batalhas `B`, e o A* escolhia um sem olhar quantos Digimons diferentes
 apareciam. A ordem do modo batalhas agora é: batalhas → espécies diferentes → trocas → EXP. O segundo critério depende
-do caminho inteiro, então não cabe no custo do A*; ele roda depois, em `search-rs/src/simplify.rs`:
+do caminho inteiro, então não cabe no custo do A*;
+a escolha das espécies fica em `search-rs/src/simplify.rs`:
 
-1. O A* acha `B`, como antes.
-2. `simplify::fewer_species` procura um conjunto menor de espécies que ainda permita `B` batalhas. É uma busca em
+1. O problema é reduzido a batalhas (`battles_only`: sem trocas nem EXP) e o A* acha `B`. Com custo tão pequeno a
+   tabela da heurística cabe em `i16` e tem bem menos opções por aresta: sai umas 7x mais rápida que a completa.
+2. `simplify::fewer_species` procura um conjunto pequeno de espécies que ainda permita `B` batalhas. É uma busca em
    feixe, uma camada por batalha gasta, com largura 64, 256, 1024...; só ficam rótulos em que batalhas gastas +
-   heurística ≤ `B`.
-3. O A* roda de novo só com essas espécies (`restrict`) e devolve o caminho com menos trocas e EXP.
+   heurística ≤ `B`. A fila é ordenada por espécies já usadas + `visits_left` (mínimo de visitas para pegar as skills
+   que faltam e chegar ao alvo). Essa estimativa só ordena; quem corta é o limite inferior `least`.
+3. O A* completo (batalhas, trocas, EXP) roda só com essas espécies (`restrict`) e dá o caminho.
 
-**Garantido**: o número de batalhas nunca muda e o número de espécies nunca aumenta. **Aproximado**: o mínimo de
-espécies só é exato quando nenhuma camada foi cortada; senão é o melhor achado no orçamento (`BUDGET`, em expansões,
-para a mesma consulta dar sempre o mesmo caminho). `DBO_NO_SIMPLIFY=1` desliga, para comparar. No modo EXP nada muda.
+Se o passo 2 não achar nada no orçamento, vale o A* completo sobre todas as espécies, como antes.
 
-Tempo do binário com 0,1 CPU (cgroup), antes → depois, ABI 200: Lilithmon com 5 skills e 76.320 EXP por batalha
-2,6 → 3,7 s (26 → 19 espécies); Lilithmon com 4 skills e 45.000 1,1 → 1,5 s (22 → 19); Greymon sem skills
-0,3 → 0,8 s (23 → 10).
+**Garantido**: o número de batalhas nunca muda. **Aproximado**: o mínimo de espécies só é exato quando nenhuma camada
+foi cortada; senão é o melhor achado no orçamento (`BUDGET`, em expansões, para a mesma consulta dar sempre o mesmo
+caminho). `DBO_NO_SIMPLIFY=1` desliga, para comparar. No modo EXP a ordem do custo não muda.
+
+Tempo do binário com 0,1 CPU (cgroup), ABI 200, só A* → com menos espécies: Lilithmon com 5 skills e 76.320 EXP por
+batalha 2,5 → 0,7 s (26 → 18 espécies); Lilithmon com 4 skills e 45.000 1,2 → 0,6 s (22 → 19); Greymon sem skills
+0,3 → 0,7 s (23 → 10).
 
 ## Onde está cada parte
 
@@ -43,9 +48,9 @@ Tempo do binário com 0,1 CPU (cgroup), antes → depois, ABI 200: Lilithmon com
 |---|---|---|
 | pré-cálculo por espécie/aresta | `Search.prepare`, `training_deficit`, `fast._cached_edge` | recebe pronto |
 | níveis candidatos de uma aresta | dentro de `Search.run` | `levels_for`, `options` |
-| heurística | `_relaxed_costs`, `_abi_costs`, `h` | `relaxed_layers` (`relaxed` = versão antiga), `abi_costs` |
+| heurística | `_relaxed_costs`, `_abi_costs`, `h` | `relaxed_layers` (`relaxed` = versão antiga, que usa `abi_costs`), `group_destinations` |
 | laço do A* | `Search.run` | `astar` |
-| menos espécies diferentes | não tem | `simplify.rs`, `prefer_fewer_species` |
+| menos espécies diferentes | não tem | `simplify.rs`, `few_species_path` |
 | resultado | `Search.build_result` (também usado após o Rust) | `Output` |
 
 ## Contrato JSON
