@@ -181,7 +181,7 @@ def _confere_caminho(rules, q, res):
     assert abi >= q.target_abi and set(q.skills) <= skills
 
 
-def test_menos_digimons_diferentes_com_as_mesmas_batalhas(monkeypatch):
+def test_menos_digimons_diferentes_com_as_mesmas_batalhas_e_trocas(monkeypatch):
     import pytest
 
     from digimon_optimizer.core.fast import find_binary
@@ -189,13 +189,13 @@ def test_menos_digimons_diferentes_com_as_mesmas_batalhas(monkeypatch):
     if not find_binary():
         pytest.skip("binário Rust não compilado")
     hm = load_rules("cyber_sleuth_ce", ())
-    # a primeira é a busca do dono que mostrou o problema: 31 batalhas passando por 26 Digimons
+    # a primeira é a busca do dono que mostrou o problema: 31 batalhas e 35 trocas passando por 26 Digimons
     casos = [
         ("Lilithmon", ["Character Reversal", "Acceleration Boost", "Spirit Drain", "Mental Charge Field",
-                       "Power Energy III"], 76320, True, 18),
-        ("Lilithmon", [], 45000, True, 6),
-        ("Greymon", [], 45000, True, 10),
-        ("Greymon", [], 45000, False, 10),  # upar o alvo no fim também gasta batalhas
+                       "Power Energy III"], 76320, True, 20),
+        ("Lilithmon", [], 45000, True, 9),
+        ("Greymon", [], 45000, True, 7),
+        ("Greymon", [], 45000, False, 7),  # upar o alvo no fim também gasta batalhas
     ]
     for alvo, skills, epb, livre, maximo in casos:
         q = Query(target=hm.data.by_name(alvo).id, skills=tuple(hm.data.skill_id(s) for s in skills), target_abi=200,
@@ -206,6 +206,6 @@ def test_menos_digimons_diferentes_com_as_mesmas_batalhas(monkeypatch):
         monkeypatch.delenv("DBO_NO_SIMPLIFY")
         depois = optimize(hm, q, engine="rust")
         _confere_caminho(hm, q, depois)
-        assert depois.battles == antes.battles
+        assert (depois.battles, depois.transformations) == (antes.battles, antes.transformations)
         n_antes, n_depois = (len({s.species for s in r.steps}) for r in (antes, depois))
         assert n_depois <= maximo < n_antes, (alvo, n_antes, n_depois)

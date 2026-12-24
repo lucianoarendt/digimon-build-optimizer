@@ -17,7 +17,7 @@ from digimon_optimizer.core.search import Result, Search, game_cache
 
 ROOT = Path(__file__).resolve().parents[3]
 # Modo batalhas: minimiza batalhas, depois trocas de espécie, depois EXP (ordem lexicográfica).
-# Entre batalhas e trocas entra ainda "menos espécies diferentes", que não cabe no custo (search-rs/src/simplify.rs).
+# Entre trocas e EXP entra ainda "menos espécies diferentes", que não cabe no custo (search-rs/src/simplify.rs).
 BATTLE_WEIGHT = 10**12  # 1 batalha pesa mais que qualquer número de trocas
 TRADE_WEIGHT = 10**7  # 1 troca pesa mais que qualquer diferença de EXP
 
@@ -88,7 +88,7 @@ def build_problem(search: Search) -> tuple[dict, list[str]]:
         "max_expansions": q.max_expansions,
         # 1 = heurística exata sem nível máximo (o A* quase não expande estados)
         "abi_bucket": 1,
-        # > 0 = entre os caminhos com o mínimo de batalhas, prefere menos espécies diferentes
+        # > 0 = entre os caminhos com o mínimo de batalhas e trocas, prefere menos espécies diferentes
         "battle_unit": BATTLE_WEIGHT if q.exp_per_battle else 0,
     }
     return problem, ids

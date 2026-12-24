@@ -9,7 +9,7 @@
 //! Heurística: custo exato do problema relaxado sem nível máximo, sobre (espécie, skills, ABI),
 //! calculado por camadas de ABI (`relaxed_layers`). `DBO_OLD_H=1` usa o Dijkstra reverso antigo e
 //! `DBO_CHECK_H=1` calcula os dois e avisa no stderr se diferirem (para conferir mudanças).
-//! No modo batalhas, `simplify` troca o caminho por um com as mesmas batalhas e menos espécies
+//! No modo batalhas, `simplify` troca o caminho por um com as mesmas batalhas e trocas e menos espécies
 //! diferentes (`DBO_NO_SIMPLIFY=1` desliga, para comparar).
 
 mod simplify;
@@ -69,7 +69,7 @@ struct Problem {
     #[serde(default = "default_bucket")]
     abi_bucket: usize,
     /// Quanto vale 1 batalha no custo (modo batalhas). > 0 = entre os caminhos com o mínimo de
-    /// batalhas, preferir o que passa por menos espécies diferentes. 0 = não mexe.
+    /// batalhas e de trocas, preferir o que passa por menos espécies diferentes. 0 = não mexe.
     #[serde(default)]
     battle_unit: u64,
 }
@@ -337,12 +337,12 @@ impl Cost for u64 {
     }
 }
 
-impl Cost for i16 {
-    const INFINITE: i16 = i16::MAX;
-    fn from_u64(v: u64) -> i16 {
-        v.min(i16::MAX as u64) as i16
+impl Cost for i32 {
+    const INFINITE: i32 = i32::MAX;
+    fn from_u64(v: u64) -> i32 {
+        v.min(i32::MAX as u64) as i32
     }
-    fn plus(self, other: i16) -> i16 {
+    fn plus(self, other: i32) -> i32 {
         self.saturating_add(other)
     }
 }
@@ -354,8 +354,8 @@ impl Cost for i16 {
 /// Layout: dist[a * tamanho da camada + s * nmask + m]. Depois das `n` espécies, cada camada guarda o mínimo
 /// de cada grupo de destinos (`group_destinations`), para não repetir a mesma conta por destino.
 ///
-/// `T` é o tipo do custo: `u64` em geral; `i16` quando o custo é o número de batalhas (`battles_only`),
-/// que o compilador soma e compara de 8 em 8.
+/// `T` é o tipo do custo: `u64` em geral; `i32` quando ele só conta batalhas e trocas
+/// (`without_exp`), que o compilador soma e compara de 4 em 4.
 fn relaxed_layers<T: Cost>(p: &Problem) -> (Vec<T>, usize) {
     let n = p.species.len();
     let full = p.full;
@@ -516,15 +516,15 @@ struct Node {
 
 enum Table {
     Wide(Vec<u64>),
-    /// só batalhas (ver `battles_only`): 4x menor e bem mais rápida de calcular
-    Battles(Vec<i16>),
+    /// batalhas e trocas (ver `without_exp`): metade do tamanho e bem mais rápida de calcular
+    Coarse(Vec<i32>),
 }
 
 impl Table {
     fn at(&self, i: usize) -> u64 {
         match self {
             Table::Wide(h) => h[i],
-            Table::Battles(h) => if h[i] == i16::MAX { INF } else { h[i] as u64 },
+            Table::Coarse(h) => if h[i] == i32::MAX { INF } else { h[i] as u64 },
         }
     }
 }
@@ -568,12 +568,12 @@ impl Heuristic {
         Heuristic { h: Table::Wide(h), layers, bw, nmask: p.full as usize + 1, nb, ls, acost, abi_max: p.abi_max, target_abi: p.target_abi }
     }
 
-    /// Heurística de um problema em que o custo é o número de batalhas. Quem falta 32.767 batalhas ou mais
+    /// Heurística de um problema `without_exp`. Quem falta mais do que cabe em `i32` (~500 mil batalhas)
     /// vira "não chega": se a busca achar caminho mesmo assim, ele é o ótimo (um melhor não passaria por ali).
-    fn battles(p: &Problem) -> Self {
-        let (h, ls) = relaxed_layers::<i16>(p);
+    fn coarse(p: &Problem) -> Self {
+        let (h, ls) = relaxed_layers::<i32>(p);
         Heuristic {
-            h: Table::Battles(h), layers: true, bw: 1, nmask: p.full as usize + 1, nb: 0, ls, acost: Vec::new(),
+            h: Table::Coarse(h), layers: true, bw: 1, nmask: p.full as usize + 1, nb: 0, ls, acost: Vec::new(),
             abi_max: p.abi_max, target_abi: p.target_abi,
         }
     }
@@ -760,32 +760,35 @@ fn restrict(p: &Problem, keep: &[usize]) -> Problem {
     }
 }
 
-/// O mesmo problema com o custo reduzido ao número de batalhas (sem trocas nem EXP).
-fn battles_only(p: &Problem) -> Problem {
+/// Peso de 1 batalha em `without_exp`: 1 batalha vale mais que qualquer número de trocas de um caminho.
+const COARSE_BATTLE: u64 = 4096;
+
+/// O mesmo problema com o custo reduzido a batalhas e trocas (sem EXP): batalhas × `COARSE_BATTLE` + trocas.
+fn without_exp(p: &Problem) -> Problem {
     let all: Vec<usize> = (0..p.species.len()).collect();
     let mut b = restrict(p, &all);
     for sp in &mut b.species {
         for e in &mut sp.exp {
-            *e /= p.battle_unit;
+            *e = *e / p.battle_unit * COARSE_BATTLE;
         }
     }
-    b.step_cost = 0;
-    b.battle_unit = 1;
+    b.step_cost = 1;
+    b.battle_unit = COARSE_BATTLE;
     b
 }
 
 /// Tempos em ms para a saída: heurística, A* e escolha das espécies.
 type Timing = (u128, u128, u128);
 
-/// Caminho com o mínimo de batalhas e poucas espécies diferentes:
-/// 1. A* só com batalhas (heurística pequena e rápida) acha o mínimo `B`;
-/// 2. `simplify` escolhe um conjunto pequeno de espécies que ainda permite `B` batalhas;
+/// Caminho com o mínimo de batalhas, depois de trocas, e poucas espécies diferentes:
+/// 1. A* só com batalhas e trocas (heurística pequena e rápida) acha os mínimos;
+/// 2. `simplify` escolhe um conjunto pequeno de espécies que ainda permite esses mínimos;
 /// 3. o A* completo (batalhas, trocas, EXP), restrito a essas espécies, dá o caminho.
 /// `None` = use o A* completo sobre todas as espécies (sem solução aqui, ou nenhum conjunto achado no orçamento).
 fn few_species_path(p: &Problem) -> (Option<Solution>, Timing) {
     let t0 = Instant::now();
-    let coarse = battles_only(p);
-    let heur = Heuristic::battles(&coarse);
+    let coarse = without_exp(p);
+    let heur = Heuristic::coarse(&coarse);
     let t_heur = t0.elapsed().as_millis();
     let t1 = Instant::now();
     let first = astar(&coarse, &heur);
@@ -794,11 +797,11 @@ fn few_species_path(p: &Problem) -> (Option<Solution>, Timing) {
         return (None, (t_heur, t_astar, 0));
     }
     let t2 = Instant::now();
-    let keep = simplify::fewer_species(&coarse, |s, m, a| heur.get(s, m, a), first.cost);
+    let keep = simplify::fewer_species(&coarse, |s, m, a| heur.get(s, m, a), first.cost, first.moves.len() - 1);
     let path = keep.and_then(|keep| {
         let small = restrict(p, &keep);
         let mut sol = astar(&small, &Heuristic::new(&small));
-        if !sol.found || sol.cost / p.battle_unit > first.cost {
+        if !sol.found || sol.cost / p.battle_unit > first.cost / COARSE_BATTLE || sol.moves.len() > first.moves.len() {
             return None; // não deveria acontecer; na dúvida, o caminho de sempre
         }
         for m in &mut sol.moves {

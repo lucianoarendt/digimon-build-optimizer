@@ -1,13 +1,13 @@
-//! Caminhos com menos espécies diferentes, sem gastar uma batalha a mais.
+//! Caminhos com menos espécies diferentes, sem gastar uma batalha nem uma troca a mais.
 //!
-//! O A* acha o mínimo de batalhas `B`, mas costuma haver muitos caminhos empatados em `B`, e ele
-//! escolhe um sem olhar quantas espécies diferentes aparecem. Aqui procuramos, entre os que gastam
-//! no máximo `B` batalhas, um conjunto pequeno de espécies que baste.
+//! O A* acha o mínimo de batalhas e, com ele, o mínimo de trocas; mas costuma haver muitos caminhos
+//! empatados nos dois, e ele escolhe um sem olhar quantas espécies diferentes aparecem. Aqui
+//! procuramos, entre os empatados, um conjunto pequeno de espécies que baste.
 //!
 //! "Espécies diferentes" depende de tudo que já foi visitado, então o estado precisa do conjunto
-//! inteiro e o problema exato explode. A busca é em feixe (beam): uma camada por batalha gasta, só os
+//! inteiro e o problema exato explode. A busca é em feixe (beam): uma camada por troca feita, só os
 //! `w` rótulos mais promissores por camada, repetindo com `w` maior. Só entram rótulos que ainda
-//! cabem em `B` (a heurística do A* dá o mínimo de batalhas que falta). Quando nenhum rótulo foi
+//! cabem no custo mínimo (a heurística do A* dá o mínimo que falta). Quando nenhum rótulo foi
 //! cortado por largura, o conjunto é o mínimo garantido; senão é o melhor achado no orçamento.
 //! Tudo é contado em expansões, não em tempo: a mesma consulta dá sempre o mesmo caminho.
 
@@ -171,7 +171,8 @@ struct Label {
     rank: u32,
     /// mínimo de espécies diferentes do caminho completo (limite inferior)
     least: u32,
-    battles_left: u64,
+    cost_left: u64,
+    spent: u64,
     species: usize,
     mask: u32,
     abi: Reverse<usize>,
@@ -179,19 +180,20 @@ struct Label {
     set: u32,
 }
 
-/// Procura um conjunto pequeno de espécies que ainda permita um caminho de `max_battles` batalhas.
-/// `p` já tem o custo em batalhas; `battles_left(espécie, skills, ABI)` é a heurística do A* (`INF` = impossível).
+/// Procura um conjunto pequeno de espécies que ainda permita um caminho de custo `max_cost`, com `trades` trocas.
+/// `p` já tem o custo só com batalhas e trocas; `cost_left(espécie, skills, ABI)` é a heurística do A* (`INF` = impossível).
 /// Devolve as espécies do melhor conjunto, ou `None` se o orçamento acabou sem achar nenhum.
 pub fn fewer_species(
     p: &Problem,
-    battles_left: impl Fn(usize, usize, usize) -> u64,
-    max_battles: u64,
+    cost_left: impl Fn(usize, usize, usize) -> u64,
+    max_cost: u64,
+    trades: usize,
 ) -> Option<Vec<usize>> {
     let n = p.species.len();
     if n > MAX_SPECIES {
         return None;
     }
-    let battles_left = |s: usize, m: u32, a: usize| Some(battles_left(s, m as usize, a)).filter(|&v| v < INF);
+    let cost_left = |s: usize, m: u32, a: usize| Some(cost_left(s, m as usize, a)).filter(|&v| v < INF);
     let visits = visits_left(p);
     let nmask = p.full as usize + 1;
     // níveis que valem a pena por espécie e nível máximo: pelas mesmas batalhas, o mais alto nunca é pior
@@ -214,31 +216,30 @@ pub fn fewer_species(
     loop {
         let mut truncated = false;
         let before = spent;
-        let mut layers: Vec<BinaryHeap<Reverse<Label>>> = (0..=max_battles).map(|_| BinaryHeap::new()).collect();
-        // expandidos por (espécie, skills): (abi, extra, conjunto). As camadas vão em ordem de
-        // batalhas, então quem já está aqui nunca gastou mais.
-        let mut seen: HashMap<(usize, u32), Vec<(usize, usize, u32)>> = HashMap::new();
+        let mut layers: Vec<BinaryHeap<Reverse<Label>>> = (0..=trades).map(|_| BinaryHeap::new()).collect();
+        // expandidos por (espécie, skills): (abi, extra, custo, conjunto)
+        let mut seen: HashMap<(usize, u32), Vec<(usize, usize, u64, u32)>> = HashMap::new();
         for &(s, a) in &p.starts {
-            let Some(left) = battles_left(s, 0, a).filter(|&b| b <= max_battles) else { continue };
+            let Some(left) = cost_left(s, 0, a).filter(|&c| c <= max_cost) else { continue };
             let set = sets.single(s, p.target);
             let least = 1 + sets.to_target[set as usize][s] as u32;
             layers[0].push(Reverse(Label {
-                rank: least, least, battles_left: left, species: s, mask: 0, abi: Reverse(a), extra: Reverse(0), set,
+                rank: least, least, cost_left: left, spent: 0, species: s, mask: 0, abi: Reverse(a), extra: Reverse(0), set,
             }));
         }
-        for g in 0..=max_battles {
+        for t in 0..=trades {
             let mut expanded = 0;
             // variedade: uma mesma (espécie, skills) não toma a camada inteira
             let mut per_state: HashMap<(usize, u32), usize> = HashMap::new();
-            while let Some(Reverse(l)) = layers[g as usize].pop() {
+            while let Some(Reverse(l)) = layers[t].pop() {
                 if l.least >= limit {
                     continue;
                 }
-                let (s, m, a, x) = (l.species, l.mask, l.abi.0, l.extra.0);
+                let (s, m, a, x, g) = (l.species, l.mask, l.abi.0, l.extra.0, l.spent);
                 let set = sets.sets[l.set as usize];
                 let same = seen.entry((s, m)).or_default();
-                if same.iter().any(|&(sa, sx, ss)| {
-                    sa >= a && sx >= x && (ss == l.set || is_subset(&sets.sets[ss as usize], &set))
+                if same.iter().any(|&(sa, sx, sg, ss)| {
+                    sa >= a && sx >= x && sg <= g && (ss == l.set || is_subset(&sets.sets[ss as usize], &set))
                 }) {
                     continue;
                 }
@@ -252,7 +253,7 @@ pub fn fewer_species(
                     continue;
                 }
                 *used += 1;
-                same.push((a, x, l.set));
+                same.push((a, x, g, l.set));
                 expanded += 1;
 
                 let sp = &p.species[s];
@@ -260,7 +261,7 @@ pub fn fewer_species(
                 let levels = &levels_by_cap[s][cap];
                 if s == p.target && a >= p.target_abi {
                     let lv = levels_for(sp, cap, None).into_iter().find(|&lv| (m | sp.mask_at[lv]) == p.full);
-                    if lv.is_some_and(|lv| p.free_target || g + sp.exp[lv] <= max_battles) {
+                    if lv.is_some_and(|lv| p.free_target || g + sp.exp[lv] <= max_cost) {
                         limit = count(&set);
                         best = Some(set);
                         continue;
@@ -277,12 +278,12 @@ pub fn fewer_species(
                         if e.evo && e.train[lv] > p.training_points[a] {
                             continue;
                         }
-                        let b = sp.exp[lv];
+                        let cost = g + sp.exp[lv] + p.step_cost;
                         let na = (a + e.abi_gain[lv] as usize).min(p.abi_max);
                         let nx = (x + e.extra_gain[lv] as usize).min(p.max_extra);
                         let nm = m | sp.mask_at[lv];
-                        let Some(left) = battles_left(e.to, nm, na) else { continue };
-                        if g + b + left > max_battles {
+                        let Some(left) = cost_left(e.to, nm, na) else { continue };
+                        if t == trades || cost + left > max_cost {
                             continue;
                         }
                         let ns = sets.extend(l.set, e.to);
@@ -291,8 +292,8 @@ pub fn fewer_species(
                         if least >= limit {
                             continue;
                         }
-                        layers[(g + b) as usize].push(Reverse(Label {
-                            rank: least.max(count(nset) + visits[e.to * nmask + nm as usize] as u32), least, battles_left: left, species: e.to, mask: nm,
+                        layers[t + 1].push(Reverse(Label {
+                            rank: least.max(count(nset) + visits[e.to * nmask + nm as usize] as u32), least, cost_left: left, spent: cost, species: e.to, mask: nm,
                             abi: Reverse(na), extra: Reverse(nx), set: ns,
                         }));
                     }
